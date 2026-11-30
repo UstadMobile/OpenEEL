@@ -1,6 +1,5 @@
 package org.openeel.app.view.assignment.list
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -10,12 +9,13 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.CalendarMonth
-import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.TaskAlt
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
@@ -144,26 +144,28 @@ fun AssignmentListItem(
                     .width(48.dp),
                 contentAlignment = Alignment.Center
             ) {
-                Box(modifier = Modifier.size(36.dp)) {
-                    manifestIconUrl?.also { icon ->
-                        OpenEelAsyncImage(
-                            uri = icon.toString(),
-                            contentDescription = "",
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier.size(36.dp)
-                        )
+                BadgedBox(
+                    badge = {
+                        if(showCompletedCheck) {
+                            Badge(containerColor = MaterialTheme.colorScheme.primary) {
+                                Icon(
+                                    imageVector = Icons.Filled.Check,
+                                    contentDescription = stringResource(Res.string.completed_status),
+                                    modifier = Modifier.size(12.dp),
+                                )
+                            }
+                        }
                     }
-
-                    if(showCompletedCheck) {
-                        Icon(
-                            imageVector = Icons.Filled.CheckCircle,
-                            contentDescription = stringResource(Res.string.completed_status),
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier
-                                .align(Alignment.BottomStart)
-                                .size(20.dp)
-                                .background(MaterialTheme.colorScheme.surface, CircleShape)
-                        )
+                ) {
+                    Box(modifier = Modifier.size(36.dp)) {
+                        manifestIconUrl?.also { icon ->
+                            OpenEelAsyncImage(
+                                uri = icon.toString(),
+                                contentDescription = "",
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.size(36.dp)
+                            )
+                        }
                     }
                 }
             }
