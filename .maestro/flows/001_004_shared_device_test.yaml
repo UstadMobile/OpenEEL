@@ -56,6 +56,7 @@ onFlowComplete:
       USERNAME: "teacherauser"
       PASSWORD: "test123"
 # Add Family member to Student profile
+# This is being added only to validate that parent user profile is not displayed to the student in accounts screen when the student is in shared device mode.
 - tapOn: "People"
 - tapOn: "StudentA User"
 - tapOn:
