@@ -55,6 +55,37 @@ onFlowComplete:
       CLASSNAME: "TestClass"
       USERNAME: "teacherauser"
       PASSWORD: "test123"
+# Add Family member to Student profile
+- tapOn: "People"
+- tapOn: "StudentA User"
+- tapOn:
+    id: "floating_action_button"
+- tapOn: "Family member"
+- tapOn: "Add person"
+- tapOn: "First names*"
+- inputText: "Parent"
+- tapOn: "Last name*"
+- inputText: "User"
+- tapOn: "Gender*"
+- tapOn: "Male"
+- tapOn: "Save"
+- assertVisible: "Parent User"
+- tapOn: "Save"
+- assertVisible:
+    id: "app_title"
+    text: "StudentA User"
+- tapOn: "Parent User"
+# Create account for Parent user  -- only username and password fields available for parent user
+- tapOn: "Create account"
+- assertVisible:
+    id: "app_title"
+    text: "Create account"
+- assertVisible:
+    id: "Username"
+    text: "parentuser"
+- tapOn: "Password*"
+- inputText: "test123"
+- tapOn: "Save"
 - tapOn:
     id: "nav_home"
 - assertVisible:
