@@ -322,6 +322,7 @@ onFlowComplete:
     visible: "Downloaded"
     timeout: 10000
 # testing assignment in offline mode
+- tapOn: "Assignments"
 - tapOn: "Homework 1"
 - runFlow: "subflows/connectivity_disable.yaml"
 - assertVisible:
