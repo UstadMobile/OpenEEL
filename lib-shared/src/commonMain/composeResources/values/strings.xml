@@ -809,4 +809,6 @@
     <string name="pin_error">Error: please enter 4 digit number</string>
     <string name="invalid_pin">Invalid PIN</string>
 
+    <string name="sync_up_to_date">Sync up to date</string>
+    <string name="sync_pending_n_items">Sync pending: receive: %1$d item(s), send %2$d item(s)</string>
 </resources>

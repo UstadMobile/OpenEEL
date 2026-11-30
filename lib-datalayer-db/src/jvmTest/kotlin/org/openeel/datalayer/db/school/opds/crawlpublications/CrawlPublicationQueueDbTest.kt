@@ -79,7 +79,13 @@ class CrawlPublicationQueueDbTest {
 
             queue.queuedItemsFlow(jobId).test(timeout = 5.seconds) {
                 val initialQueue = awaitItem()
-                assertEquals(initialNumItems, queue.remainingItemsCount(jobId).first())
+                assertEquals(
+                    initialNumItems,
+                    queue.countByStatusAsFlow(
+                        jobId,
+                        CrawlPublicationQueueItemStatusEnum.NON_FINAL_STATUSES,
+                    ).first()
+                )
                 assertEquals(initialNumItems, initialQueue.size)
 
                 //Set status on half of items to be running
@@ -91,16 +97,28 @@ class CrawlPublicationQueueDbTest {
 
                 val queueAfterStatusUpdate = awaitItemWhere { it.size == initialNumItems / 2 }
                 assertEquals(initialNumItems / 2, queueAfterStatusUpdate.size)
-                assertEquals(initialNumItems, queue.remainingItemsCount(jobId).first())
+                assertEquals(initialNumItems,
+                    queue.countByStatusAsFlow(
+                        jobId,
+                        CrawlPublicationQueueItemStatusEnum.NON_FINAL_STATUSES
+                    ).first()
+                )
 
                 //Update those items as done
                 queue.updateStatus(firstHalf.map { it.itemId }, CrawlPublicationQueueItemStatusEnum.DONE)
-                queue.remainingItemsCount(jobId).first { it == initialNumItems / 2 }
+                queue.countByStatusAsFlow(
+                    jobId, CrawlPublicationQueueItemStatusEnum.NON_FINAL_STATUSES,
+                ).first { it == initialNumItems / 2 }
 
                 queue.updateStatus(secondHalf.map { it.itemId }, CrawlPublicationQueueItemStatusEnum.RUNNING)
                 val queueAfterFirstHalfRunning = awaitItemWhere { it.isEmpty() }
                 assertTrue(queueAfterFirstHalfRunning.isEmpty())
-                assertEquals(initialNumItems / 2, queue.remainingItemsCount(jobId).first())
+                assertEquals(
+                    initialNumItems / 2,
+                    queue.countByStatusAsFlow(
+                        jobId, CrawlPublicationQueueItemStatusEnum.NON_FINAL_STATUSES
+                    ).first()
+                )
 
                 //Simulate finding extra items
                 queue.insertItemsIfNotInJob(
@@ -116,7 +134,9 @@ class CrawlPublicationQueueDbTest {
 
                 assertEquals(
                     extraNumItems,
-                    queue.remainingItemsCount(jobId).first {
+                    queue.countByStatusAsFlow(
+                        jobId, CrawlPublicationQueueItemStatusEnum.NON_FINAL_STATUSES
+                    ).first {
                         it == extraNumItems
                     }
                 )
@@ -134,7 +154,12 @@ class CrawlPublicationQueueDbTest {
                     extraItems.map { it.itemId }, CrawlPublicationQueueItemStatusEnum.DONE
                 )
 
-                assertEquals(0, queue.remainingItemsCount(jobId).first { it == 0 })
+                assertEquals(
+                    0,
+                    queue.countByStatusAsFlow(
+                        jobId, CrawlPublicationQueueItemStatusEnum.NON_FINAL_STATUSES
+                    ).first { it == 0 }
+                )
                 cancelAndIgnoreRemainingEvents()
             }
         }

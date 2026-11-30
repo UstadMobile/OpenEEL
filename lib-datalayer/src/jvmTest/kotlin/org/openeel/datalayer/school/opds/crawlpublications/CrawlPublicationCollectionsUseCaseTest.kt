@@ -4,6 +4,7 @@ import androidx.room.Room
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import io.github.aakira.napier.DebugAntilog
 import io.github.aakira.napier.Napier
+import io.ktor.http.HttpStatusCode
 import io.ktor.http.Url
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
@@ -11,6 +12,7 @@ import org.junit.Rule
 import org.junit.rules.TemporaryFolder
 import org.mockito.kotlin.any
 import org.mockito.kotlin.doAnswer
+import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.eq
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.verifyBlocking
@@ -18,8 +20,11 @@ import org.mockito.kotlin.verifyNoMoreInteractions
 import org.openeel.datalayer.db.SchoolDatabase
 import org.openeel.datalayer.db.school.opds.crawlpublications.CrawlPublicationQueueDbImpl
 import org.openeel.datalayer.school.opds.OpdsFeedDataSource
+import org.openeel.lib.dataloadstate.DataErrorResult
 import org.openeel.lib.dataloadstate.DataReadyState
 import org.openeel.lib.dataloadstate.NoDataLoadedState
+import org.openeel.lib.dataloadstate.throwable.JobNotCompleteException
+import org.openeel.lib.dataloadstate.throwable.withHttpStatus
 import org.openeel.lib.opds.model.LangMapStringValue
 import org.openeel.lib.opds.model.OpdsFeed
 import org.openeel.lib.opds.model.OpdsFeedMetadata
@@ -31,6 +36,9 @@ import org.openeel.libutil.ext.resolve
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 
 /**
@@ -234,4 +242,63 @@ class CrawlPublicationCollectionsUseCaseTest {
             database.close()
         }
     }
+
+
+    private suspend fun crawlWithLinkError(status: HttpStatusCode): JobNotCompleteException {
+        val rootUrl = Url("https://example.org/catalog/collection.json")
+        val childUrl = rootUrl.resolve("child.json")
+        val rootFeed = OpdsFeed(
+            metadata = OpdsFeedMetadata(title = "Catalog"),
+            links = listOf(ReadiumLink(href = rootUrl.toString(), rel = listOf("self"))),
+            navigation = listOf(ReadiumLink(href = "child.json")),
+        )
+        val feedDataSource: OpdsFeedDataSource = mock {
+            on { getByUrl(eq(rootUrl), any()) } doReturn DataReadyState(data = rootFeed)
+            on { getByUrl(eq(childUrl), any()) } doReturn DataErrorResult<OpdsFeed>(
+                error = Exception(status.description).withHttpStatus(status.value),
+            )
+        }
+
+        val database = Room.databaseBuilder<SchoolDatabase>(
+            temporaryFolder.newFile("school.db").absolutePath
+        ).setDriver(BundledSQLiteDriver()).build()
+
+        try {
+            val queue = CrawlPublicationQueueDbImpl(database)
+            val jobId = queue.insertItemsIfNotInJob(
+                items = listOf(CrawlPublicationQueueItem(jobId = 0, itemUrl = rootUrl)),
+                newJob = true,
+            )
+
+            return assertFailsWith<JobNotCompleteException> {
+                withTimeout(20.seconds) {
+                    CrawlPublicationCollectionsUseCase(queue, feedDataSource)(jobId)
+                }
+            }
+        } finally {
+            database.close()
+        }
+    }
+
+    /**
+     * If loading some of the links from the publication return a DataErrorResult with a
+     * non-permanent error then should throw a JobNotCompleteException with canRetry=true
+     */
+    @Test
+    fun givenLinksThatLoadWithNonPermanentError_whenCrawled_thenWillThrowJobNotCompleteExceptionRetryable() = runBlocking {
+        val exception = crawlWithLinkError(HttpStatusCode.ServiceUnavailable)
+        assertTrue(exception.canRetry)
+    }
+
+    /**
+     * If loading some of the links from the publication return a DataErrorResult with a
+     * permanent error then should throw a JobNotCompleteException with canRetry=false
+     */
+    @Test
+    fun givenLinksThatLoadWithPermanentError_whenCrawled_thenWillThrowJobNotCompleteExceptionNotRetryable() = runBlocking {
+        val exception = crawlWithLinkError(HttpStatusCode.Forbidden)
+        assertFalse(exception.canRetry)
+    }
+
+
 }

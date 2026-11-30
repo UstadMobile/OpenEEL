@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -30,15 +31,17 @@ import org.openeel.datalayer.school.model.Person
 import org.openeel.shared.domain.account.UserAccount
 import org.openeel.shared.generated.resources.Res
 import org.openeel.shared.generated.resources.add_account
+import org.openeel.shared.generated.resources.app_is_open_source
 import org.openeel.shared.generated.resources.app_name
 import org.openeel.shared.generated.resources.developed_by
 import org.openeel.shared.generated.resources.family_members
 import org.openeel.shared.generated.resources.license_text
 import org.openeel.shared.generated.resources.logout
 import org.openeel.shared.generated.resources.profile
-import org.openeel.shared.generated.resources.app_is_open_source
-import org.openeel.shared.generated.resources.supported_by_spix_foundation
 import org.openeel.shared.generated.resources.send_feedback
+import org.openeel.shared.generated.resources.supported_by_spix_foundation
+import org.openeel.shared.generated.resources.sync_up_to_date
+import org.openeel.shared.generated.resources.sync_pending_n_items
 import org.openeel.shared.viewmodel.manageuser.accountlist.AccountListUiState
 import org.openeel.shared.viewmodel.manageuser.accountlist.AccountListViewModel
 
@@ -78,19 +81,33 @@ fun AccountListScreen(
                     account = activeAccount,
                     onClickAccount = null,
                     extras = {
-                        Row {
-                            if(uiState.showSelectedAccountProfileButton) {
-                                OutlinedButton(
-                                    onClick = onClickProfile,
-                                ) {
-                                    Text(stringResource(Res.string.profile))
+                        Column {
+                            Text(
+                                text = if(uiState.syncComplete) {
+                                    stringResource(Res.string.sync_up_to_date)
+                                }else {
+                                    stringResource(
+                                        Res.string.sync_pending_n_items,
+                                        uiState.prefetchQueueSize, uiState.outboxQueueSize
+                                    )
+                                },
+                                modifier = Modifier.padding(vertical = 4.dp)
+                            )
+
+                            Row {
+                                if(uiState.showSelectedAccountProfileButton) {
+                                    OutlinedButton(
+                                        onClick = onClickProfile,
+                                    ) {
+                                        Text(stringResource(Res.string.profile))
+                                    }
+
+                                    Spacer(Modifier.width(16.dp))
                                 }
 
-                                Spacer(Modifier.width(16.dp))
-                            }
-
-                            OutlinedButton(onClick = onClickLogout) {
-                                Text(stringResource(Res.string.logout))
+                                OutlinedButton(onClick = onClickLogout) {
+                                    Text(stringResource(Res.string.logout))
+                                }
                             }
                         }
                     }

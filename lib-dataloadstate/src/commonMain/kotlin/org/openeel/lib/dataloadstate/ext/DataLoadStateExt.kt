@@ -11,6 +11,7 @@ import org.openeel.lib.dataloadstate.NoDataLoadedState
 import io.ktor.http.HttpHeaders
 import io.ktor.http.toHttpDate
 import io.ktor.util.date.GMTDate
+import org.openeel.lib.dataloadstate.throwable.isPermanentHttpError
 
 fun <T: Any> DataLoadState<T>.combineWithRemote(
     remote: DataLoadState<*>
@@ -323,4 +324,14 @@ fun <T: Any> DataLoadState<T>.takeIfShouldUpdateLocal(
         }
         else -> this
     }
+}
+
+/**
+ * Shorthand to check if the [DataLoadState] is a permanent error (e.g. request should not be retried)
+ *
+ * @receiver [DataLoadState]
+ * @return true if the DataLoadState represents a permanent error, false otherwise
+ */
+fun DataLoadState<*>.isPermanentError(): Boolean {
+    return (this as? DataErrorResult)?.error?.isPermanentHttpError() == true
 }
