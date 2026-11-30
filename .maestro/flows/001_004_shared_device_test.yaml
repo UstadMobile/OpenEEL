@@ -390,6 +390,7 @@ onFlowComplete:
 - assertVisible: "StudentA User"
 - assertNotVisible: "Share Feedback"
 - assertNotVisible: "TeacherA User"
+- assertNotVisible: "Parent User"
 - assertNotVisible: "Add account"
 - tapOn: "Logout"
 - assertVisible:
