@@ -1,6 +1,8 @@
 appId: org.openeel.app
 
 ---
+- tapOn:
+    id: "nav_home"
 - assertVisible:
     id: "app_title"
     text: "Home"
