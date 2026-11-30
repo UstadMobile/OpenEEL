@@ -19,5 +19,6 @@ data class CrawlPublicationQueueItemEntity(
     val itemUrl: Url,
     @ColumnInfo(defaultValue = "0")
     val depth: Int = 0,
+    @ColumnInfo(index = true)
     val status: CrawlPublicationQueueItemStatusEnum,
 )

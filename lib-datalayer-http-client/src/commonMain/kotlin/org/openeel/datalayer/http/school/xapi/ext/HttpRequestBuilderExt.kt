@@ -28,7 +28,7 @@ suspend fun HttpRequestBuilder.setXapiDocumentBody(
     setBody(document.contentsAsByteArray())
 }
 
-internal fun HttpRequestBuilder.useRetry(){
+internal fun HttpRequestBuilder.useRetryOnExceptionOrServerErrors(){
     retry {
         retryOnExceptionOrServerErrors(DEFAULT_MAX_RETRIES)
     }
