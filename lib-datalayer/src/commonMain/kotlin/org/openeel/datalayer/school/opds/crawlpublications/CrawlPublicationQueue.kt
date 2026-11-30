@@ -23,6 +23,12 @@ interface CrawlPublicationQueue {
         newJob: Boolean = false,
     ): Int
 
+    suspend fun updateStatusByStatus(
+        jobId: Int,
+        statuses: List<CrawlPublicationQueueItemStatusEnum>,
+        newStatus: CrawlPublicationQueueItemStatusEnum
+    )
+
     /**
      * Provides a flow of items in the queue with the status [CrawlPublicationQueueItemStatusEnum.QUEUED]
      * @param jobId the jobId as per [CrawlPublicationQueueItem.jobId]
@@ -44,13 +50,31 @@ interface CrawlPublicationQueue {
     )
 
     /**
-     * Returns a flow of the count of items with a non-final status (items that do not have the
-     * status [CrawlPublicationQueueItemStatusEnum.DONE] or [CrawlPublicationQueueItemStatusEnum.FAILED]).
+     * Returns a flow of the count of items with a status in the given list.
      *
      * @param jobId the jobId as per [CrawlPublicationQueueItem.jobId] or [ALL_JOBS] to get the count
      *        across all jobs.
+     * @param statuses the statuses to include in count
+     * @return flow of count of the number of matching [CrawlPublicationQueueItem]s.
      */
-    fun remainingItemsCount(jobId: Int): Flow<Int>
+    fun countByStatusAsFlow(
+        jobId: Int,
+        statuses: List<CrawlPublicationQueueItemStatusEnum>,
+    ): Flow<Int>
+
+    /**
+     * Returns the count of items with a status in the given list.
+     *
+     * @param jobId the jobId as per [CrawlPublicationQueueItem.jobId] or [ALL_JOBS] to get the count
+     *        across all jobs.
+     * @param statuses the statuses to include in count
+     * @return count of the number of matching [CrawlPublicationQueueItem]s.
+     */
+    suspend fun countByStatus(
+        jobId: Int,
+        statuses: List<CrawlPublicationQueueItemStatusEnum>,
+    ): Int
+
 
     companion object {
 

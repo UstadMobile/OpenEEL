@@ -60,6 +60,7 @@ import org.openeel.app.components.uiTextStringResource
 import org.openeel.app.util.ext.toImageVector
 import org.openeel.datalayer.db.school.ext.fullName
 import org.openeel.datalayer.school.opds.crawlpublications.CrawlPublicationQueue
+import org.openeel.datalayer.school.opds.crawlpublications.CrawlPublicationQueueItemStatusEnum
 import org.openeel.datalayer.school.writequeue.RemoteWriteQueue
 import org.openeel.lib.xapi.remotewritequeue.XapiRemoteWriteQueue
 import org.openeel.shared.domain.account.AppAccountManager
@@ -113,8 +114,9 @@ fun OpenEelAppBar(
             ) { queueSize, xapiQueueSize ->
                 queueSize + xapiQueueSize
             }.combine(
-                flow = scope.get<CrawlPublicationQueue>().remainingItemsCount(
-                    jobId = CrawlPublicationQueue.ALL_JOBS
+                flow = scope.get<CrawlPublicationQueue>().countByStatusAsFlow(
+                    jobId = CrawlPublicationQueue.ALL_JOBS,
+                    statuses = CrawlPublicationQueueItemStatusEnum.NON_FINAL_STATUSES,
                 )
             ) { queueSize, crawlQueueSize ->
                 queueSize + crawlQueueSize
@@ -180,7 +182,7 @@ fun OpenEelAppBar(
                          * Note: size needs to be 8.dp or higher for this to work reliably.
                          */
                         Spacer(
-                            Modifier.size(8.dp)
+                            Modifier.size(16.dp)
                                 .testTag(if(pendingWriteCount == 0) "sync_complete" else "sync_pending")
                         )
 
@@ -191,7 +193,7 @@ fun OpenEelAppBar(
                          * Note: size needs to be 8.dp or higher for this to work reliably.
                          */
                         Spacer(
-                            Modifier.size(8.dp)
+                            Modifier.size(16.dp)
                                 .testTag(
                                     if(connectivityState.isConnected)
                                         "connectivity_connected"

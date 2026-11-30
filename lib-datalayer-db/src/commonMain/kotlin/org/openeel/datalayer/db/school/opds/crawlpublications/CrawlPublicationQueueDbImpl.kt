@@ -59,11 +59,37 @@ class CrawlPublicationQueueDbImpl(
         )
     }
 
-    override fun remainingItemsCount(jobId: Int): Flow<Int> {
-        return schoolDb.getCrawlPublicationQueueItemEntityDao().remainingItemsCountFlow(
+    override fun countByStatusAsFlow(
+        jobId: Int,
+        statuses: List<CrawlPublicationQueueItemStatusEnum>
+    ): Flow<Int> {
+        return schoolDb.getCrawlPublicationQueueItemEntityDao().countByStatusAsFlow(
             jobId = jobId,
-            doneStatus = CrawlPublicationQueueItemStatusEnum.DONE,
-            failedStatus = CrawlPublicationQueueItemStatusEnum.FAILED,
+            statuses = statuses,
         )
     }
+
+
+    override suspend fun countByStatus(
+        jobId: Int,
+        statuses: List<CrawlPublicationQueueItemStatusEnum>
+    ): Int {
+        return schoolDb.getCrawlPublicationQueueItemEntityDao().countByStatus(
+            jobId = jobId,
+            statuses = statuses,
+        )
+    }
+
+    override suspend fun updateStatusByStatus(
+        jobId: Int,
+        statuses: List<CrawlPublicationQueueItemStatusEnum>,
+        newStatus: CrawlPublicationQueueItemStatusEnum
+    ) {
+        schoolDb.getCrawlPublicationQueueItemEntityDao().updateByStatus(
+            jobId = jobId,
+            statuses = statuses,
+            newStatus = newStatus,
+        )
+    }
+
 }

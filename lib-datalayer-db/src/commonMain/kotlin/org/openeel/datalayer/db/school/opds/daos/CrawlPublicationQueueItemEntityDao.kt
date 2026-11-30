@@ -47,12 +47,34 @@ interface CrawlPublicationQueueItemEntityDao {
         SELECT COUNT(*)
           FROM CrawlPublicationQueueItemEntity
          WHERE (:jobId = ${CrawlPublicationQueue.ALL_JOBS} OR CrawlPublicationQueueItemEntity.jobId= :jobId)
-           AND status != :doneStatus
-           AND status != :failedStatus
+           AND status IN (:statuses)
     """)
-    fun remainingItemsCountFlow(
+    fun countByStatusAsFlow(
         jobId: Int,
-        doneStatus: CrawlPublicationQueueItemStatusEnum,
-        failedStatus: CrawlPublicationQueueItemStatusEnum,
+        statuses: List<CrawlPublicationQueueItemStatusEnum>,
     ): Flow<Int>
+
+    @Query("""
+        SELECT COUNT(*)
+          FROM CrawlPublicationQueueItemEntity
+         WHERE (:jobId = ${CrawlPublicationQueue.ALL_JOBS} OR CrawlPublicationQueueItemEntity.jobId= :jobId)
+           AND status IN (:statuses)
+    """)
+    suspend fun countByStatus(
+        jobId: Int,
+        statuses: List<CrawlPublicationQueueItemStatusEnum>,
+    ): Int
+
+    @Query("""
+        UPDATE CrawlPublicationQueueItemEntity
+           SET status = :newStatus
+         WHERE jobId = :jobId
+           AND status in (:statuses)
+    """)
+    suspend fun updateByStatus(
+        jobId: Int,
+        statuses: List<CrawlPublicationQueueItemStatusEnum>,
+        newStatus: CrawlPublicationQueueItemStatusEnum,
+    )
+
 }
