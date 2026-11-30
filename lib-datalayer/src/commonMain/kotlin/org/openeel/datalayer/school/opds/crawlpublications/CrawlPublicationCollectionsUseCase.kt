@@ -1,6 +1,7 @@
 package org.openeel.datalayer.school.opds.crawlpublications
 
 import io.github.aakira.napier.Napier
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.ReceiveChannel
@@ -11,7 +12,10 @@ import kotlinx.coroutines.launch
 import org.openeel.datalayer.school.opds.OpdsFeedDataSource
 import org.openeel.lib.dataloadstate.DataLoadParams
 import org.openeel.lib.dataloadstate.DataLoadState
-import org.openeel.lib.dataloadstate.ext.dataOrNull
+import org.openeel.lib.dataloadstate.DataReadyState
+import org.openeel.lib.dataloadstate.ext.isPermanentError
+import org.openeel.lib.dataloadstate.throwable.JobNotCompleteException
+import org.openeel.lib.dataloadstate.throwable.isPermanentHttpError
 import org.openeel.lib.opds.model.OpdsFeed
 import org.openeel.lib.opds.model.ext.allNavigationLinks
 import org.openeel.libutil.ext.resolve
@@ -83,10 +87,10 @@ class CrawlPublicationCollectionsUseCase(
                 params = DataLoadParams()
             )
 
-            feedLoadState.dataOrNull()?.also { feed ->
+            val status = if(feedLoadState is DataReadyState) {
                 if (item.depth < MAX_DEPTH) {
                     queue.insertItemsIfNotInJob(
-                        items = feed.allNavigationLinks().also {
+                        items = feedLoadState.data.allNavigationLinks().also {
                             Napier.d(tag = LOGTAG) { "#${item.jobId}-${item.itemId} Found ${it.size} feeds" }
                         }.map { link ->
                             CrawlPublicationQueueItem(
@@ -102,14 +106,29 @@ class CrawlPublicationCollectionsUseCase(
                                 "max depth ($MAX_DEPTH) reached"
                     }
                 }
+
+                try {
+                    visitor?.onVisit(feedLoadState)
+                    CrawlPublicationQueueItemStatusEnum.DONE
+                }catch(e: Throwable) {
+                    if(e is CancellationException)
+                        throw e
+
+                    CrawlPublicationQueueItemStatusEnum.RETRY.takeIf {
+                        e.isPermanentHttpError() != true
+                    } ?: CrawlPublicationQueueItemStatusEnum.FAILED
+                }
+            }else {
+                CrawlPublicationQueueItemStatusEnum.RETRY.takeIf {
+                    !feedLoadState.isPermanentError()
+                } ?: CrawlPublicationQueueItemStatusEnum.FAILED
             }
 
-            visitor?.onVisit(feedLoadState)
+            queue.updateStatus(
+                itemIds = listOf(item.itemId), status
+            )
 
             Napier.d(tag = LOGTAG) { "#${item.jobId}-${item.itemId} Finished ${item.itemUrl}" }
-            queue.updateStatus(
-                itemIds = listOf(item.itemId), CrawlPublicationQueueItemStatusEnum.DONE
-            )
         }
 
         Napier.d(tag = LOGTAG, message = "Processor $processorId done")
@@ -120,6 +139,14 @@ class CrawlPublicationCollectionsUseCase(
         visitor: OpdsFeedVisitor? = null,
     ) {
         val startTime = Clock.System.now()
+        queue.updateStatusByStatus(
+            jobId = jobId,
+            statuses = listOf(
+                CrawlPublicationQueueItemStatusEnum.RETRY, CrawlPublicationQueueItemStatusEnum.RUNNING
+            ),
+            newStatus = CrawlPublicationQueueItemStatusEnum.QUEUED,
+        )
+
         coroutineScope {
             Napier.d(tag = LOGTAG) { "#$jobId - start job"}
             val producer = produceJobs(jobId)
@@ -128,9 +155,36 @@ class CrawlPublicationCollectionsUseCase(
             }
 
             Napier.d(tag = LOGTAG) { "#$jobId - waiting for job items to finish"}
-            queue.remainingItemsCount(jobId).first { it == 0 }
-            Napier.d(tag = LOGTAG) { "#$jobId - no remaining job items, cancelling producer" }
+            queue.countByStatusAsFlow(
+                jobId = jobId,
+                statuses = listOf(
+                    CrawlPublicationQueueItemStatusEnum.QUEUED,
+                    CrawlPublicationQueueItemStatusEnum.RUNNING,
+                )
+            ).first { it == 0 }
+            Napier.d(tag = LOGTAG) {
+                "#$jobId - no remaining queued or running items, cancelling producer"
+            }
             producer.cancel()
+
+            if(
+                queue.countByStatus(
+                    jobId = jobId,
+                    statuses = CrawlPublicationQueueItemStatusEnum.NON_FINAL_STATUSES,
+                ) > 0
+            ) {
+                Napier.w(
+                    tag = LOGTAG,
+                    message = "CrawlPublicationCollectionsUseCase $jobId has failed or retry required items"
+                )
+
+                throw JobNotCompleteException(
+                    message = "CrawlPublicationCollectionsUseCase $jobId has pending items", cause = null,
+                    canRetry = queue.countByStatus(
+                        jobId = jobId, listOf(CrawlPublicationQueueItemStatusEnum.RETRY)
+                    ) > 0
+                )
+            }
         }
 
         Napier.d(tag = LOGTAG) { "#$jobId - DONE: Duration=${Clock.System.now() - startTime}"}

@@ -2,6 +2,11 @@ package org.openeel.lib.dataloadstate.throwable
 
 const val HTTP_STATUS_UNWRAP_MAX_DEPTH_COUNT = 20
 
+internal val PERMANENT_ERROR_CODES = listOf(
+    400, 401, 403, 404, 405, 422, 451
+)
+
+
 /**
  * Some exceptions map to a particular http status code This interface makes it easier for http
  * server and client components to handle exceptions e.g. an http server's exception handling can
@@ -38,5 +43,16 @@ fun Throwable.unwrapHttpStatusCode(
     }
 
     return null
+}
+
+/**
+ * Check if this throwable has an underlying http error code, and if so, if the error is permanent
+ *
+ * @return true if there is an underlying http status code that represents a permanent error (e.g.
+ *         the request should not be retried), false if there is an http status code that does not
+ *         represent a permanent error, null otherwise.
+ */
+fun Throwable.isPermanentHttpError(): Boolean? {
+    return unwrapHttpStatusCode()?.let { it in PERMANENT_ERROR_CODES }
 }
 

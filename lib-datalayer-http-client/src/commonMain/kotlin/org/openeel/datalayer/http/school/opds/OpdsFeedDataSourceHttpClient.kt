@@ -5,6 +5,7 @@ import io.ktor.http.Url
 import kotlinx.coroutines.flow.Flow
 import org.openeel.datalayer.ext.getAsDataLoadState
 import org.openeel.datalayer.ext.getDataLoadResultAsFlow
+import org.openeel.datalayer.http.school.xapi.ext.useRetryOnExceptionOrServerErrors
 import org.openeel.datalayer.school.opds.OpdsFeedDataSource
 import org.openeel.lib.dataloadstate.DataLoadParams
 import org.openeel.lib.dataloadstate.DataLoadState
@@ -23,6 +24,7 @@ class OpdsFeedDataSourceHttpClient(
             dataLoadParams = params,
         ) {
             headers.appendAll(params.requestHeaders)
+            useRetryOnExceptionOrServerErrors()
         }
     }
 
@@ -34,6 +36,7 @@ class OpdsFeedDataSourceHttpClient(
             url = url,
         ) {
             headers.appendAll(params.requestHeaders)
+            useRetryOnExceptionOrServerErrors()
         }
     }
 

@@ -8,18 +8,21 @@ import kotlinx.coroutines.CancellationException
 import org.koin.core.component.KoinComponent
 import org.openeel.datalayer.worker.getWorkerKoinScope
 import org.openeel.datalayer.school.opds.crawlpublications.CrawlPublicationCollectionsUseCase
+import org.openeel.datalayer.school.opds.crawlpublications.CrawlPublicationQueue
+import org.openeel.datalayer.school.opds.crawlpublications.CrawlPublicationQueueItemStatusEnum
+import org.openeel.lib.dataloadstate.throwable.JobNotCompleteException
 
 class CrawlPublicationCollectionsWorker(
     context: Context,
-    params: WorkerParameters,
+    private val params: WorkerParameters,
 ) : CoroutineWorker(context, params), KoinComponent {
 
     override suspend fun doWork(): Result {
+        val workerKoinScope = getWorkerKoinScope()
+        val jobId = inputData.getInt(KEY_JOB_ID, -1)
         return try {
-            val workerKoinScope = getWorkerKoinScope()
             val crawlPublicationCollectionsUseCase: CrawlPublicationCollectionsUseCase =
                 workerKoinScope.get()
-            val jobId = inputData.getInt(KEY_JOB_ID, -1)
 
             crawlPublicationCollectionsUseCase(
                 jobId = jobId,
@@ -28,7 +31,20 @@ class CrawlPublicationCollectionsWorker(
             Result.success()
         } catch (e: CancellationException) {
             throw e
-        } catch (e: Exception) {
+        } catch(e: JobNotCompleteException) {
+            if(e.canRetry && params.runAttemptCount < MAX_RETRIES) {
+                Result.retry()
+            }else {
+                Napier.w("Job $jobId not completed; permanently failed", e)
+                workerKoinScope.get<CrawlPublicationQueue>().updateStatusByStatus(
+                    jobId = jobId,
+                    statuses = CrawlPublicationQueueItemStatusEnum.NON_FINAL_STATUSES,
+                    newStatus = CrawlPublicationQueueItemStatusEnum.FAILED,
+                )
+
+                Result.failure()
+            }
+        }catch (e: Exception) {
             Napier.w("CrawlPublicationCollectionsWorker error", e)
             Result.failure()
         }
@@ -37,6 +53,8 @@ class CrawlPublicationCollectionsWorker(
     companion object {
 
         const val KEY_JOB_ID = "publicationUrl"
+
+        const val MAX_RETRIES = 5
 
     }
 
