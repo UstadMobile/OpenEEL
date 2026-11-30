@@ -310,7 +310,40 @@ onFlowComplete:
 - assertVisible: "Home"
 - assertNotVisible: "Class"
 - assertNotVisible: "People"
-- assertVisible: "Homework 1"
+# Download the assignment lesson to validate it works offline
+- tapOn:
+    id: "nav_home"
+- tapOn: "Apps"
+- tapOn: "Demo Launchable App"
+- tapOn: "Grade 1"
+- tapOn: "Lesson 3 - Grade 1"
+- tapOn: "Download"
+- extendedWaitUntil:
+    visible: "Downloaded"
+    timeout: 10000
+# testing assignment in offline mode
+- tapOn: "Homework 1"
+- runFlow: "subflows/connectivity_disable.yaml"
+- assertVisible:
+    id: "app_title"
+    text: "Homework 1"
+- tapOn: "Lesson 3 - Grade 1"
+- assertVisible: "Lesson 3 - Grade 1"
+- tapOn: "Scaled score (must be between 0 and 1):"
+- inputText: 1
+- hideKeyboard
+- retry:
+    maxRetries: 3
+    commands:
+      - tapOn: "Send result statement"
+      - assertVisible: "Statement sent.*"
+- tapOn: "Close"
+- tapOn: "Assignments"
+- tapOn: "Homework 1"
+- assertVisible: "All (2)"
+- assertVisible: "Completed (2)"
+- assertVisible: "In-progress (0)"
+- runFlow: "subflows/connectivity_enable.yaml"
 - tapOn:
     id: "user_account_icon"
 - tapOn: "Logout"
@@ -385,39 +418,17 @@ onFlowComplete:
 - assertVisible: "Home"
 - assertNotVisible: "Class"
 - assertNotVisible: "People"
-- tapOn:
-    id: "nav_home"
-- tapOn: "Apps"
-- tapOn: "Demo Launchable App"
-- tapOn: "Grade 1"
-- tapOn: "Lesson 3 - Grade 1"
-- tapOn: "Download"
-- extendedWaitUntil:
-    visible: "Downloaded"
-    timeout: 10000
 - tapOn: "Homework 1"
-- runFlow: "subflows/connectivity_disable.yaml"
 - assertVisible:
     id: "app_title"
     text: "Homework 1"
 - tapOn: "Lesson 3 - Grade 1"
 - assertVisible: "Lesson 3 - Grade 1"
-- tapOn: "Scaled score (must be between 0 and 1):"
-- inputText: 1
-- hideKeyboard
-- retry:
-    maxRetries: 3
-    commands:
-      - tapOn: "Send result statement"
-      - assertVisible: "Statement sent.*"
+- assertVisible: "Scaled score (must be between 0 and 1):"
 - tapOn: "Close"
-- tapOn: "Assignments"
-- tapOn: "Homework 1"
 - assertVisible: "All (2)"
 - assertVisible: "Completed (2)"
 - assertVisible: "In-progress (0)"
-- runFlow: "subflows/connectivity_enable.yaml"
-- tapOn: "Assignments"
 - tapOn:
     id: "user_account_icon"
 - assertVisible: "StudentA User"
