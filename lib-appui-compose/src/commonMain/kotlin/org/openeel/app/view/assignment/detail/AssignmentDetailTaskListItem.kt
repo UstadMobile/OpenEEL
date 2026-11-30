@@ -1,8 +1,15 @@
 package org.openeel.app.view.assignment.detail
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
+import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -29,6 +36,7 @@ import org.openeel.lib.xapi.ext.webPubManifestAsUrlOrNull
 import org.openeel.lib.xapi.model.XapiActivity
 import org.openeel.libutil.ext.resolve
 import org.openeel.shared.generated.resources.Res
+import org.openeel.shared.generated.resources.completed_status
 import org.openeel.shared.generated.resources.task_image
 
 @Composable
@@ -37,6 +45,7 @@ fun AssignmentDetailTaskListItem(
     progress: XapiAssignmentTaskProgress,
     taskInfoFlow: (Url) -> Flow<DataLoadState<Publication>>,
     onClickTask: (XapiActivity) -> Unit = { },
+    showCompletedCheck: Boolean = false,
 ) {
     val title = activity.definition?.name?.asLangMap()
 
@@ -70,12 +79,28 @@ fun AssignmentDetailTaskListItem(
             Text(title?.let { langMapString(it) } ?: "")
         },
         leadingContent = {
-            if (iconUrl != null) {
-                AsyncImage(
-                    model = iconUrl.toString(),
-                    contentDescription = stringResource(Res.string.task_image),
-                    modifier = Modifier.size(40.dp)
-                )
+            BadgedBox(
+                badge = {
+                    if (showCompletedCheck) {
+                        Badge(containerColor = MaterialTheme.colorScheme.primary) {
+                            Icon(
+                                imageVector = Icons.Filled.Check,
+                                contentDescription = stringResource(Res.string.completed_status),
+                                modifier = Modifier.size(12.dp),
+                            )
+                        }
+                    }
+                }
+            ) {
+                Box(modifier = Modifier.size(40.dp)) {
+                    if (iconUrl != null) {
+                        AsyncImage(
+                            model = iconUrl.toString(),
+                            contentDescription = stringResource(Res.string.task_image),
+                            modifier = Modifier.size(40.dp)
+                        )
+                    }
+                }
             }
         },
         trailingContent = {
@@ -99,5 +124,6 @@ fun AssignmentDetailTaskListItemPreview() {
             scoreScaled = 0.95f,
         ),
         taskInfoFlow = { emptyFlow() },
+        showCompletedCheck = true,
     )
 }

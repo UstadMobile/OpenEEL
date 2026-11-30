@@ -12,9 +12,13 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.TaskAlt
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -32,6 +36,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.datetime.TimeZone
 import org.jetbrains.compose.resources.stringResource
 import org.openeel.app.app.OpenEelAsyncImage
+import org.openeel.app.components.OpenEelScoreBox
 import org.openeel.lib.dataloadstate.DataLoadState
 import org.openeel.lib.dataloadstate.DataLoadingState
 import org.openeel.lib.dataloadstate.NoDataLoadedState
@@ -44,13 +49,13 @@ import org.openeel.shared.generated.resources.completed_status
 import org.openeel.shared.generated.resources.menu
 import org.openeel.shared.generated.resources.task
 import org.openeel.shared.util.rememberFormattedDateTime
-import kotlin.math.roundToInt
 
 @Composable
 fun AssignmentListItem(
     summary: AssignmentSummary,
     onClick: (AssignmentSummary) -> Unit,
     learningUnitInfoFlow: (Url) -> Flow<DataLoadState<Publication>> = { emptyFlow() },
+    showCompletedCheck: Boolean = false,
 ) {
     val formattedDeadline = rememberFormattedDateTime(
         timeInMillis = summary.deadline?.toEpochMilliseconds() ?: 0,
@@ -139,19 +144,39 @@ fun AssignmentListItem(
                     .width(48.dp),
                 contentAlignment = Alignment.Center
             ) {
-                manifestIconUrl?.also { icon ->
-                    OpenEelAsyncImage(
-                        uri = icon.toString(),
-                        contentDescription = "",
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.size(36.dp)
-                    )
+                BadgedBox(
+                    badge = {
+                        if(showCompletedCheck) {
+                            Badge(containerColor = MaterialTheme.colorScheme.primary) {
+                                Icon(
+                                    imageVector = Icons.Filled.Check,
+                                    contentDescription = stringResource(Res.string.completed_status),
+                                    modifier = Modifier.size(12.dp),
+                                )
+                            }
+                        }
+                    }
+                ) {
+                    Box(modifier = Modifier.size(36.dp)) {
+                        manifestIconUrl?.also { icon ->
+                            OpenEelAsyncImage(
+                                uri = icon.toString(),
+                                contentDescription = "",
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.size(36.dp)
+                            )
+                        }
+                    }
                 }
             }
         },
-        trailingContent = summary.averageScore?.let {
+        trailingContent = summary.averageScore?.let { averageScore ->
             {
-                Text((it * 100).roundToInt().toString() + "%")
+                OpenEelScoreBox(
+                    scoreScaled = averageScore,
+                    successful = true,
+                    modifier = Modifier.size(48.dp),
+                )
             }
         }
     )

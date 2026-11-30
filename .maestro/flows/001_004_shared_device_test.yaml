@@ -29,7 +29,7 @@ onFlowComplete:
 - runFlow:
      file: "subflows/admin_add_class.yaml"
      env:
-       CLASSNAME: New Class
+       CLASSNAME: "TestClass"
 - runFlow:
     file: "subflows/add_person_to_a_class.yaml"
     env:
@@ -37,7 +37,7 @@ onFlowComplete:
       FIRSTNAME: "StudentA"
       LASTNAME:  "User"
       GENDER: "Male"
-      CLASSNAME: "New Class"
+      CLASSNAME: "TestClass"
       USERNAME: "studentauser"
       PASSWORD: "test123"
       QR_BADGE_LINK: ${output.SCHOOL_URL}respect_school_link/personqrbadge/id/12312
@@ -52,7 +52,7 @@ onFlowComplete:
       FIRSTNAME: "TeacherA"
       LASTNAME:  "User"
       GENDER: "Male"
-      CLASSNAME: "New Class"
+      CLASSNAME: "TestClass"
       USERNAME: "teacherauser"
       PASSWORD: "test123"
 # Add Family member to Student profile
@@ -75,12 +75,19 @@ onFlowComplete:
     id: "app_title"
     text: "StudentA User"
 - assertVisible: "Parent User"
+
+# Add app
+- runFlow: "subflows/admin_add_app.yaml"
+
+# Add an assignment
+- runFlow: "subflows/admin_add_class_and_assignment.yaml"
+
+# Enable Shared Mode - Test Device 1
 - tapOn:
     id: "nav_home"
 - assertVisible:
     id: "app_title"
     text: "Home"
-# Enable Shared Mode - Test Device 1
 - tapOn:
     id: "Settings"
 - assertVisible:
@@ -150,7 +157,7 @@ onFlowComplete:
 - assertVisible:
     id: "app_title"
     text: "Select class"
-- assertVisible: "New Class"
+- assertVisible: "TestClass"
 - assertVisible: "Scan QR code badge"
 
 # Enable Test Device 1
@@ -240,10 +247,10 @@ onFlowComplete:
     text: "Select class"
 - assertVisible: "Scan QR code badge"
 - assertVisible: "Teacher/admin login"
-- tapOn: "New Class"
+- tapOn: "TestClass"
 - assertVisible:
     id: "app_title"
-    text: "New Class"
+    text: "TestClass"
 - tapOn: "StudentA User"
 - assertVisible:
     id: "app_title"
@@ -252,6 +259,37 @@ onFlowComplete:
 - assertVisible: "Home"
 - assertNotVisible: "Class"
 - assertNotVisible: "People"
+- tapOn: "Homework 1"
+- assertVisible:
+    id: "app_title"
+    text: "Homework 1"
+- tapOn: "Lesson 1 - Grade 1"
+- assertVisible: "Lesson 1 - Grade 1"
+- tapOn: "Scaled score (must be between 0 and 1):"
+- inputText: 1
+- hideKeyboard
+- retry:
+    maxRetries: 3
+    commands:
+      - tapOn: "Send result statement"
+      - assertVisible: "Statement sent.*"
+- tapOn: "Close"
+- tapOn: "Lesson 3 - Grade 1"
+- assertVisible: "Lesson 3 - Grade 1"
+- tapOn: "Scaled score (must be between 0 and 1):"
+- inputText: 1
+- hideKeyboard
+- retry:
+    maxRetries: 3
+    commands:
+      - tapOn: "Send result statement"
+      - assertVisible: "Statement sent.*"
+- tapOn: "Close"
+- tapOn: "Assignments"
+- tapOn: "Homework 1"
+- assertVisible: "All (2)"
+- assertVisible: "Completed (2)"
+- assertVisible: "In-progress (0)"
 - tapOn:
     id: "user_account_icon"
 - assertNotVisible: "Share Feedback"
@@ -314,7 +352,7 @@ onFlowComplete:
 - assertVisible:
     id: "app_title"
     text: "Login"
-- assertNotVisible: "New Class"
+- assertNotVisible: "TestClass"
 - assertVisible: "Teacher/admin login"
 - tapOn: "Scan QR code badge"
 - assertVisible:
@@ -332,12 +370,27 @@ onFlowComplete:
 - assertVisible: "Home"
 - assertNotVisible: "Class"
 - assertNotVisible: "People"
+- tapOn: "Homework 1"
+- assertVisible: "All (2)"
+- assertVisible: "Completed (2)"
+- assertVisible: "In-progress (0)"
+- tapOn: "Homework 1"
+- assertVisible:
+    id: "app_title"
+    text: "Homework 1"
+- assertVisible: "Lesson 1 - Grade 1"
+- assertVisible: "Lesson 3 - Grade 1"
+- tapOn: "Lesson 3 - Grade 1"
+- assertVisible: "Lesson 3 - Grade 1"
+- assertVisible: "Scaled score (must be between 0 and 1):"
+- tapOn: "Close"
+- tapOn: "Assignments"
 - tapOn:
     id: "user_account_icon"
 - assertVisible: "StudentA User"
 - assertNotVisible: "Share Feedback"
 - assertNotVisible: "TeacherA User"
-- assertNotVisible: "ParentA User"
+- assertNotVisible: "Parent User"
 - assertNotVisible: "Add account"
 - tapOn: "Logout"
 - assertVisible:
