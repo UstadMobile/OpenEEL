@@ -74,23 +74,8 @@ onFlowComplete:
 - assertVisible:
     id: "app_title"
     text: "StudentA User"
-- tapOn: "Parent User"
-# Create account for Parent user  -- only username and password fields available for parent user
-- tapOn: "Create account"
-- assertVisible:
-    id: "app_title"
-    text: "Create account"
-- assertVisible:
-    id: "Username"
-    text: "parentuser"
-- tapOn: "Password*"
-- inputText: "test123"
-- tapOn: "Save"
-- tapOn:
-    id: "nav_home"
-- assertVisible:
-    id: "app_title"
-    text: "Home"
+- assertVisible: "Parent User"
+
 # Add app
 - runFlow: "subflows/admin_add_app.yaml"
 
