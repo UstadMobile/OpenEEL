@@ -10,6 +10,14 @@ enum class CrawlPublicationQueueItemStatusEnum {
             QUEUED, RUNNING, RETRY
         )
 
+        val NON_FINAL_OR_FAILED_STATUSES = listOf(
+            QUEUED, RUNNING, RETRY, FAILED,
+        )
+
+        val CAN_RETRY_IN_NEXT_RUN_STATUSES = listOf(
+            RETRY, QUEUED, RUNNING,
+        )
+
     }
 
 }

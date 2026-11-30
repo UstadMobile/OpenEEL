@@ -170,18 +170,18 @@ class CrawlPublicationCollectionsUseCase(
             if(
                 queue.countByStatus(
                     jobId = jobId,
-                    statuses = CrawlPublicationQueueItemStatusEnum.NON_FINAL_STATUSES,
+                    statuses = CrawlPublicationQueueItemStatusEnum.NON_FINAL_OR_FAILED_STATUSES,
                 ) > 0
             ) {
                 Napier.w(
                     tag = LOGTAG,
-                    message = "CrawlPublicationCollectionsUseCase $jobId has failed or retry required items"
+                    message = "CrawlPublicationCollectionsUseCase $jobId has failed or requires retry"
                 )
 
                 throw JobNotCompleteException(
                     message = "CrawlPublicationCollectionsUseCase $jobId has pending items", cause = null,
                     canRetry = queue.countByStatus(
-                        jobId = jobId, listOf(CrawlPublicationQueueItemStatusEnum.RETRY)
+                        jobId = jobId, CrawlPublicationQueueItemStatusEnum.CAN_RETRY_IN_NEXT_RUN_STATUSES
                     ) > 0
                 )
             }
