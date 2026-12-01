@@ -39,6 +39,7 @@ import org.openeel.shared.generated.resources.qr_code_badge
 import org.openeel.shared.generated.resources.student_can_self_select_their_class_name
 import org.openeel.shared.generated.resources.teacher_admin_unlock_pin
 import org.openeel.shared.generated.resources.undraw_bookmarks_i66k__1__1
+import org.openeel.shared.generated.resources.xapi_p2p_enabled
 import org.openeel.shared.viewmodel.settings.sharedschooldevices.SharedDevicesSettingsUiState
 import org.openeel.shared.viewmodel.settings.sharedschooldevices.SharedDevicesSettingsViewModel
 
@@ -50,6 +51,7 @@ fun SharedDevicesSettingsScreen(
     SharedDevicesSettingsContent(
         uiState = uiState,
         onToggleSelfSelect = viewModel::toggleSelfSelect,
+        onToggleXapiP2pEnabled = viewModel::onToggleXapiP2pEnabled,
         onShowPinDialog = viewModel::onShowPinDialog,
         onTogglePendingInvites = viewModel::onTogglePendingInvites,
         onClickAcceptOrDismissInvite = viewModel::onClickAcceptOrDismissInvite,
@@ -72,6 +74,7 @@ fun SharedDevicesSettingsScreen(
 fun SharedDevicesSettingsContent(
     uiState: SharedDevicesSettingsUiState,
     onToggleSelfSelect: (Boolean) -> Unit,
+    onToggleXapiP2pEnabled: (Boolean) -> Unit,
     onShowPinDialog: () -> Unit,
     onTogglePendingInvites: () -> Unit,
     onClickAcceptOrDismissInvite: (Person, Boolean) -> Unit,
@@ -136,6 +139,15 @@ fun SharedDevicesSettingsContent(
                     )
                 }
             }
+        }
+
+        item("p2p_enabled") {
+            SettingsOptionRow(
+                modifier = Modifier.defaultItemPadding(),
+                title = stringResource(Res.string.xapi_p2p_enabled),
+                checked = uiState.isXapiP2pEnabled,
+                onCheckedChange = onToggleXapiP2pEnabled,
+            )
         }
 
         // Pending Requests Dropdown Section

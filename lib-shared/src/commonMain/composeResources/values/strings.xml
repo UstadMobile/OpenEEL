@@ -41,6 +41,7 @@
     <string name="image_shared_device">Image shared device</string>
     <string name="pending_device_requests">Pending device request to join</string>
     <string name="teacher_admin_unlock_pin">Teacher/admin unlock PIN</string>
+    <string name="xapi_p2p_enabled">Enable peer-to-peer sync</string>
 
     <string name="shared_device">Shared Device</string>
     <string name="shared_device_description_1">Student can login without the school name</string>

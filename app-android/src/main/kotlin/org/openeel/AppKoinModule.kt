@@ -178,6 +178,8 @@ import org.openeel.datalayer.http.ext.schoolDirectoryEntryOrNull
 import org.openeel.datalayer.repository.opds.OpdsFeedActivityProfileMediator
 import org.openeel.datalayer.school.opds.OpdsFeedDataSource
 import org.openeel.lib.xapi.auth.GetXapiAuthorityActorUseCase
+import org.openeel.lib.xapi.p2psync.XapiP2pSyncAdapter
+import org.openeel.lib.xapi.p2psync.androidnsd.XapiP2pSyncAndroidNsdFactory
 import org.openeel.shared.domain.activitycontextjobprocessor.EnqueueActivityContextJobUseCase
 import org.openeel.shared.domain.getdeviceinfo.GetDeviceInfoUseCase
 import org.openeel.shared.domain.getdeviceinfo.GetDeviceInfoUseCaseAndroid
@@ -329,6 +331,9 @@ import org.openeel.shared.viewmodel.statement.detail.RawStatementViewModel
 import org.openeel.shared.viewmodel.statement.detail.StatementDetailViewModel
 import org.openeel.shared.viewmodel.statement.list.StatementListViewModel
 import org.openeel.shared.domain.xapi.xapinanohttpd.XapiResourceProviderAndroid
+import org.openeel.shared.domain.xapip2p.XapiP2pHost
+import org.openeel.shared.domain.xapip2p.getenabled.GetXapiP2pEnabledUseCase
+import org.openeel.shared.domain.xapip2p.setenabled.SetXapiP2pEnabledUseCase
 import org.openeel.shared.viewmodel.apps.list.DefaultAppCatalog
 import org.openeel.shared.viewmodel.catalog.bookmark.BookmarkListViewModel
 import org.openeel.shared.viewmodel.manageuser.learningspace.ConnectToExistingLearningSpaceViewModel
@@ -928,6 +933,22 @@ val appKoinModule = module {
 
     single<DefaultAppCatalog> {
         DefaultAppCatalog(url = Url(BuildConfig.DEFAULT_APP_LIST))
+    }
+
+    single<XapiP2pSyncAdapter.Factory> {
+        XapiP2pSyncAndroidNsdFactory(context = androidApplication())
+    }
+
+    single<XapiP2pHost> {
+        XapiP2pHost(factory = get())
+    }
+
+    single<GetXapiP2pEnabledUseCase> {
+        GetXapiP2pEnabledUseCase(host = get())
+    }
+
+    single<SetXapiP2pEnabledUseCase> {
+        SetXapiP2pEnabledUseCase(host = get())
     }
 
     /**

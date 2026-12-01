@@ -11,6 +11,9 @@
     <uses-permission android:name="android.permission.CAMERA"/>
     <uses-permission android:name="android.permission.FLASHLIGHT"/>
 
+    <!-- For Xapi P2P -->
+    <uses-permission android:minSdkVersion="37" android:name="android.permission.ACCESS_LOCAL_NETWORK" />
+
     <queries>
         <!-- Required to determine the package name for Chrome Custom tab service.
              See LaunchCustomTabUseCaseAndroid

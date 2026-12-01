@@ -33,6 +33,8 @@ import org.openeel.lib.dataloadstate.ext.firstOrNotFound
 import org.openeel.lib.dataloadstate.ext.isSettledNotFound
 import org.openeel.shared.domain.account.AppAccountManager
 import org.openeel.shared.domain.account.invite.ApproveOrDeclineInviteRequestUseCase
+import org.openeel.shared.domain.xapip2p.getenabled.GetXapiP2pEnabledUseCase
+import org.openeel.shared.domain.xapip2p.setenabled.SetXapiP2pEnabledUseCase
 import org.openeel.lib.xapi.ext.getJsonAsFlow
 import org.openeel.lib.xapi.ext.putJson
 import org.openeel.lib.xapi.resources.XapiActivityProfileResource
@@ -63,6 +65,7 @@ data class SharedDevicesSettingsUiState(
     val error: UiText? = null,
     val isPendingExpanded: Boolean = true,
     val sharedDeviceSettings: DataLoadState<SharedDeviceSettings> = DataLoadingState(),
+    val isXapiP2pEnabled: Boolean = false,
     val newPinDialogVisible: Boolean = false,
     val showBottomSheetOptions: Boolean = false,
     val currentDeviceGuid: String? = null
@@ -78,7 +81,9 @@ class SharedDevicesSettingsViewModel(
     accountManager: AppAccountManager,
     private val snackBarDispatcher: SnackBarDispatcher,
     private val settings: Settings,
-    private val json: Json
+    private val json: Json,
+    private val getXapiP2pEnabledUseCase: GetXapiP2pEnabledUseCase,
+    private val setXapiP2pEnabledUseCase: SetXapiP2pEnabledUseCase,
 ) : OpenEelViewModel(savedStateHandle), KoinScopeComponent {
 
     override val scope: Scope = accountManager.requireActiveAccountScope()
@@ -139,6 +144,12 @@ class SharedDevicesSettingsViewModel(
                 devices = pagingSourceFactoryHolder,
                 pendingDevices = pendingPersonsPagingSource,
             )
+        }
+
+        viewModelScope.launch {
+            _uiState.update {
+                it.copy(isXapiP2pEnabled = getXapiP2pEnabledUseCase())
+            }
         }
 
         viewModelScope.launch {
@@ -203,6 +214,13 @@ class SharedDevicesSettingsViewModel(
     fun toggleSelfSelect(enabled: Boolean) {
         viewModelScope.launch {
             updateSharedDeviceSettings { it.copy(canSelectName = enabled) }
+        }
+    }
+
+    fun onToggleXapiP2pEnabled(enabled: Boolean) {
+        viewModelScope.launch {
+            setXapiP2pEnabledUseCase(enabled)
+            _uiState.update { it.copy(isXapiP2pEnabled = enabled) }
         }
     }
 

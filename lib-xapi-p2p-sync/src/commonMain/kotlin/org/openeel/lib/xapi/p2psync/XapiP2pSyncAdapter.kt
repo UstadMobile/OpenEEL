@@ -9,6 +9,10 @@ import org.openeel.lib.xapi.resources.XapiResource
  */
 interface XapiP2pSyncAdapter: Closeable {
 
+    interface Factory {
+        fun newAdapter(): XapiP2pSyncAdapter
+    }
+
     val adapterId: String
 
     val nodeTracker: NodeTracker
