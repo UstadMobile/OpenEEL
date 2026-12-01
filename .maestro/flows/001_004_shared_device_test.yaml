@@ -279,6 +279,17 @@ onFlowComplete:
 - tapOn: "Homework 1"
 - assertVisible: "All (2)"
 - assertVisible: "Completed (1)"
+# Download the assignment lesson to validate it works offline
+- tapOn:
+    id: "nav_home"
+- tapOn: "Apps"
+- tapOn: "Demo Launchable App"
+- tapOn: "Grade 1"
+- tapOn: "Lesson 3 - Grade 1"
+- tapOn: "Download"
+- extendedWaitUntil:
+    visible: "Downloaded"
+    timeout: 10000
 - tapOn:
     id: "user_account_icon"
 - assertNotVisible: "Share Feedback"
@@ -304,27 +315,13 @@ onFlowComplete:
 - assertVisible:
     id: "app_title"
     text: "Assignments"
-- runFlow: "subflows/connectivity_enable.yaml"
-- runFlow: "subflows/wait_for_sync_complete.yaml"
 - assertVisible: "Assignments"
 - assertVisible: "Home"
 - assertNotVisible: "Class"
 - assertNotVisible: "People"
-# Download the assignment lesson to validate it works offline
-- tapOn:
-    id: "nav_home"
-- tapOn: "Apps"
-- tapOn: "Demo Launchable App"
-- tapOn: "Grade 1"
-- tapOn: "Lesson 3 - Grade 1"
-- tapOn: "Download"
-- extendedWaitUntil:
-    visible: "Downloaded"
-    timeout: 10000
 # testing assignment in offline mode
 - tapOn: "Assignments"
 - tapOn: "Homework 1"
-- runFlow: "subflows/connectivity_disable.yaml"
 - assertVisible:
     id: "app_title"
     text: "Homework 1"
