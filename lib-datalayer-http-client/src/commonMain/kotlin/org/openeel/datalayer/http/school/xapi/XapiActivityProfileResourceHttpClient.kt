@@ -47,10 +47,10 @@ class XapiActivityProfileResourceHttpClient(
         return httpClient.getAsDataLoadState<List<String>>(
             url = params.urlWithParams(),
         ) {
+            headers.appendAll(dataLoadParams.requestHeaders)
+
             useTokenProvider(tokenProvider)
             useRetryOnExceptionOrServerErrors()
-
-            headers.appendAll(dataLoadParams.requestHeaders)
         }
     }
 
@@ -64,10 +64,10 @@ class XapiActivityProfileResourceHttpClient(
                 it.bodyAsXapiDocument()
             }
         ) {
+            headers.appendAll(dataLoadParams.requestHeaders)
+
             useTokenProvider(tokenProvider)
             useRetryOnExceptionOrServerErrors()
-
-            headers.appendAll(dataLoadParams.requestHeaders)
         }
     }
 
@@ -79,10 +79,10 @@ class XapiActivityProfileResourceHttpClient(
             urlFn = { params.urlWithParams() },
             bodyAdapter = { it.bodyAsXapiDocument() },
         ) {
+            headers.appendAll(dataLoadParams.requestHeaders)
+
             useTokenProvider(tokenProvider)
             useRetryOnExceptionOrServerErrors()
-
-            headers.appendAll(dataLoadParams.requestHeaders)
         }
     }
 

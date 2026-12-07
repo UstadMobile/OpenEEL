@@ -48,10 +48,10 @@ class XapiStateResourceHttpClient(
         return httpClient.getAsDataLoadState<List<String>>(
             url = params.urlWithParams(),
         ) {
+            headers.appendAll(dataLoadParams.requestHeaders)
+
             useTokenProvider(tokenProvider)
             useRetryOnExceptionOrServerErrors()
-
-            headers.appendAll(dataLoadParams.requestHeaders)
         }
     }
 
@@ -65,10 +65,10 @@ class XapiStateResourceHttpClient(
                 it.bodyAsXapiDocument()
             }
         ) {
+            headers.appendAll(dataLoadParams.requestHeaders)
+
             useTokenProvider(tokenProvider)
             useRetryOnExceptionOrServerErrors()
-
-            headers.appendAll(dataLoadParams.requestHeaders)
         }
     }
 
@@ -80,9 +80,10 @@ class XapiStateResourceHttpClient(
             urlFn = { params.urlWithParams() },
             bodyAdapter = { it.bodyAsXapiDocument() },
         ) {
+            headers.appendAll(dataLoadParams.requestHeaders)
+
             useTokenProvider(tokenProvider)
             useRetryOnExceptionOrServerErrors()
-            headers.appendAll(dataLoadParams.requestHeaders)
         }
     }
 
