@@ -81,6 +81,90 @@ export MAESTRO_FLOW=./maestro/flows/flow_name.yaml
 * ```TEST_APP_URL```: A launchable app publication URL (used with 002_browse_lessons_test and 
   assignment tests.
 
+# Using Keycloak for external authentication
+
+A Keycloak server can be started using Docker (see
+[Keycloak docker getting started](https://www.keycloak.org/getting-started/getting-started-docker)).
+
+**Running locally**:
+```shell
+docker run -p 192.168.1.2:8160:8080 \
+-e KC_BOOTSTRAP_ADMIN_USERNAME=admin \
+-e KC_BOOTSTRAP_ADMIN_PASSWORD=secret \
+quay.io/keycloak/keycloak:26.8.2 start-dev
+```
+
+Where:
+* admin/secret are the username/password
+* 192.168.1.2 is the local (eg laptop) IP address
+* 8160 is the port for Keycloak to listen (e.g. keycloak would then be accessed through
+  `http://192.168.1.2:8160`) 
+
+**Running on continuous integration server (with reverse proxy)**:
+```shell
+docker run -p 127.0.0.1:8160:8080 \
+-e KC_BOOTSTRAP_ADMIN_USERNAME=admin \
+-e KC_BOOTSTRAP_ADMIN_PASSWORD=secret \
+-e KC_PROXY_HEADERS=xforwarded \
+-e KC_HOSTNAME=8160.ustadtesting.ustadmobile.com \
+quay.io/keycloak/keycloak:26.8.2 start-dev
+```
+
+Where:
+* admin/secret are the username/password
+* 8160 is the host port that Keycloak will connect using
+* The hostname has an Apache configuration that will forward to localhost eg.
+
+Reverse proxy Apache config:
+```
+<IfModule mod_ssl.c>
+<VirtualHost *:443>
+        # The ServerName directive sets the request scheme, hostname and port that
+        # the server uses to identify itself. This is used when creating
+        # redirection URLs. In the context of virtual hosts, the ServerName
+        # specifies what hostname must appear in the request's Host: header to
+        # match this virtual host. For the default virtual host (this file) this
+        # value is not decisive as it is used as a last resort host regardless.
+        # However, you must set it for any further virtual host explicitly.
+        ServerName 8160.ustadtesting.ustadmobile.com
+
+        ServerAdmin webmaster@localhost
+        DocumentRoot /var/www/html
+
+        # Available loglevels: trace8, ..., trace1, debug, info, notice, warn,
+        # error, crit, alert, emerg.
+        # It is also possible to configure the loglevel for particular
+        # modules, e.g.
+        #LogLevel info ssl:warn
+
+        ErrorLog ${APACHE_LOG_DIR}/error.log
+        CustomLog ${APACHE_LOG_DIR}/access.log combined
+
+        # For most configuration files from conf-available/, which are
+        # enabled or disabled at a global level, it is possible to
+        # include a line for only one particular virtual host. For example the
+        # following line enables the CGI configuration for this host only
+        # after it has been globally disabled with "a2disconf".
+        #Include conf-available/serve-cgi-bin.conf
+
+
+SSLCertificateFile /etc/letsencrypt/live/ustadtesting.ustadmobile.com/fullchain.pem
+SSLCertificateKeyFile /etc/letsencrypt/live/ustadtesting.ustadmobile.com/privkey.pem
+Include /etc/letsencrypt/options-ssl-apache.conf
+
+AllowEncodedSlashes On
+ProxyPass / http://localhost:8160/
+ProxyPassReverse / http://localhost:8160/
+
+SSLProxyEngine On
+ProxyPreserveHost On
+RequestHeader set X-Forwarded-Proto https
+
+</VirtualHost>
+</IfModule>
+```
+
+
 ## Available test flows
 ---
 ### 001_001_invite_users_using_qr_code_or_link_test
