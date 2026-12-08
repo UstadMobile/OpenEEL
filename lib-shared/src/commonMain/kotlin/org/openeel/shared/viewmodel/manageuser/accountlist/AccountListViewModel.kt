@@ -10,9 +10,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.openeel.datalayer.SchoolDataSource
 import org.openeel.datalayer.school.ext.primaryRole
-import org.openeel.datalayer.school.model.Person
-import org.openeel.datalayer.school.model.PersonGenderEnum
-import org.openeel.datalayer.school.model.PersonRoleEnum
 import org.openeel.lib.dataloadstate.ext.dataOrNull
 import org.openeel.lib.directory.model.Person
 import org.openeel.lib.directory.model.PersonGenderEnum
