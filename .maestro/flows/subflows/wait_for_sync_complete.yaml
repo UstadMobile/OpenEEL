@@ -1,0 +1,9 @@
+appId: org.openeel.app
+
+---
+# Wait for element indicating sync is complete. See:
+# https://github.com/UstadMobile/OpenEEL/tree/main/.maestro#onlineoffline-scenarios
+- extendedWaitUntil:
+    visible:
+      id: "sync_complete"
+    timeout: 10000

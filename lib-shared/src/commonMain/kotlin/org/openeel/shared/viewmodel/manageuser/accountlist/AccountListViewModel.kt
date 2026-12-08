@@ -8,17 +8,24 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import org.openeel.lib.dataloadstate.DataLoadParams
-import org.openeel.datalayer.school.ext.primaryRole
 import org.openeel.datalayer.SchoolDataSource
+import org.openeel.datalayer.school.ext.primaryRole
+import org.openeel.datalayer.school.model.Person
+import org.openeel.datalayer.school.model.PersonGenderEnum
+import org.openeel.datalayer.school.model.PersonRoleEnum
 import org.openeel.lib.dataloadstate.ext.dataOrNull
 import org.openeel.lib.directory.model.Person
 import org.openeel.lib.directory.model.PersonGenderEnum
 import org.openeel.lib.directory.model.PersonRoleEnum
 import org.openeel.datalayer.school.model.PersonStatusEnum
+import org.openeel.datalayer.school.opds.crawlpublications.CrawlPublicationQueue
+import org.openeel.datalayer.school.opds.crawlpublications.CrawlPublicationQueueItemStatusEnum
+import org.openeel.lib.dataloadstate.DataLoadParams
+import org.openeel.lib.dataloadstate.ext.dataOrNull
+import org.openeel.lib.xapi.remotewritequeue.XapiRemoteWriteQueue
 import org.openeel.libutil.ext.replaceOrAppend
-import org.openeel.shared.domain.account.UserAccount
 import org.openeel.shared.domain.account.AppAccountManager
+import org.openeel.shared.domain.account.UserAccount
 import org.openeel.shared.domain.account.UserSession
 import org.openeel.shared.domain.account.UserSessionAndPerson
 import org.openeel.shared.domain.account.shareddevice.isshareddevice.CheckIsSharedDeviceUseCase
@@ -28,6 +35,7 @@ import org.openeel.shared.generated.resources.something_went_wrong
 import org.openeel.shared.navigation.AssignmentList
 import org.openeel.shared.navigation.GetStartedScreen
 import org.openeel.shared.navigation.Home
+import org.openeel.shared.navigation.LoginSelectClass
 import org.openeel.shared.navigation.NavCommand
 import org.openeel.shared.navigation.PersonDetail
 import org.openeel.shared.navigation.ShareFeedback
@@ -35,7 +43,6 @@ import org.openeel.shared.navigation.WaitingForApproval
 import org.openeel.shared.util.ext.asUiText
 import org.openeel.shared.util.ext.isSameAccount
 import org.openeel.shared.viewmodel.OpenEelViewModel
-import org.openeel.shared.navigation.LoginSelectClass
 import org.openeel.shared.viewmodel.app.appstate.Snack
 import org.openeel.shared.viewmodel.app.appstate.SnackBarDispatcher
 
@@ -44,10 +51,14 @@ import org.openeel.shared.viewmodel.app.appstate.SnackBarDispatcher
  * @property selectedAccount if not null, the currently selected account
  * @property accounts other accounts that are signed-in, available, and the user can switch to (
  *           (not including the selectedAccount)
+ * @property prefetchQueueSize number prefetch queue items pending
+ * @property outboxQueueSize number of [org.openeel.lib.xapi.remotewritequeue.XapiRemoteWriteQueueItem]s pending
  */
 data class AccountListUiState(
     val selectedAccount: UserSessionAndPerson? = null,
-    val accounts: List<UserSessionAndPerson> = emptyList()
+    val accounts: List<UserSessionAndPerson> = emptyList(),
+    val prefetchQueueSize: Int = 0,
+    val outboxQueueSize: Int = 0,
 ) {
 
     val showAddAccountButton: Boolean
@@ -63,6 +74,9 @@ data class AccountListUiState(
     val visibleAccounts: List<UserSessionAndPerson> by lazy {
         accounts.filterNot { it.isSharedDeviceSessionWithoutStudentSelected }
     }
+
+    val syncComplete: Boolean
+        get() = prefetchQueueSize == 0 && outboxQueueSize == 0
 
 }
 
@@ -88,11 +102,35 @@ class AccountListViewModel(
         }
 
         viewModelScope.launch {
-            appAccountManager.selectedAccountAndPersonFlow.collect { accountAndPerson ->
+            appAccountManager.selectedAccountAndPersonFlow.collectLatest { accountAndPerson ->
                 _uiState.update { prev ->
                     prev.copy(
                         selectedAccount = accountAndPerson,
                     )
+                }
+
+                val accountScope = appAccountManager.activeAccount?.let {
+                    appAccountManager.getOrCreateAccountScope(it)
+                }
+
+                if(accountScope != null) {
+                    accountScope.get<CrawlPublicationQueue>().countByStatusAsFlow(
+                        jobId = CrawlPublicationQueue.ALL_JOBS,
+                        statuses = CrawlPublicationQueueItemStatusEnum.NON_FINAL_STATUSES,
+                    ).combine(
+                        flow = accountScope.get<XapiRemoteWriteQueue>().queueSizeAsFlow()
+                    ) { numPrefetchPending, numXapiPending ->
+                        Pair(numPrefetchPending, numXapiPending)
+                    }.collect { (numPrefetchPending, numXapiPending) ->
+                        _uiState.update {
+                            it.copy(
+                                prefetchQueueSize = numPrefetchPending,
+                                outboxQueueSize = numXapiPending,
+                            )
+                        }
+                    }
+                }else {
+                    _uiState.update { it.copy(prefetchQueueSize = 0, outboxQueueSize = 0) }
                 }
             }
         }

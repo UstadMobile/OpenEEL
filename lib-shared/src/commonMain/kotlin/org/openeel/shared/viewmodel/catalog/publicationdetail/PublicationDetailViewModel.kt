@@ -26,15 +26,15 @@ import org.openeel.datalayer.db.school.ext.isAdminOrTeacher
 import org.openeel.lib.dataloadstate.DataLoadParams
 import org.openeel.lib.dataloadstate.DataLoadState
 import org.openeel.lib.dataloadstate.DataLoadingState
+import org.openeel.lib.dataloadstate.DataReadyState
 import org.openeel.lib.dataloadstate.NoDataLoadedState
 import org.openeel.lib.dataloadstate.ext.dataOrNull
-import org.openeel.lib.dataloadstate.ext.isReadyAndSettled
+import org.openeel.lib.dataloadstate.ext.isSettled
 import org.openeel.lib.dataloadstate.ext.map
 import org.openeel.lib.opds.model.Publication
 import org.openeel.lib.opds.model.ReadiumLink
 import org.openeel.lib.opds.model.findLaunchableAppLink
 import org.openeel.lib.opds.model.findLicenseLink
-import org.openeel.lib.opds.model.findSelfLinks
 import org.openeel.lib.xapi.model.XapiStatementResult
 import org.openeel.lib.xapi.model.XapiVerb
 import org.openeel.lib.xapi.resources.XapiStatementsResource
@@ -42,15 +42,11 @@ import org.openeel.libutil.ext.resolve
 import org.openeel.shared.domain.account.AppAccountManager
 import org.openeel.shared.domain.bookmark.AddBookmarkUseCase
 import org.openeel.shared.domain.bookmark.RemoveBookmarkUseCase
-import org.openeel.shared.domain.launchapp.gotoappstore.GoToAppStoreUseCase
-import org.openeel.shared.domain.launchapp.LaunchAppUseCase
+import org.openeel.shared.domain.launchapp.openpublication.OpenPublicationUseCase
 import org.openeel.shared.domain.license.GetLicenseLabelUseCase
 import org.openeel.shared.domain.license.GetLicenseLabelUseCase.LicenseLabelResult
 import org.openeel.shared.domain.school.LaunchCustomTabUseCase
 import org.openeel.shared.ext.tryOrShowSnackbarOnError
-import org.openeel.shared.generated.resources.Res
-import org.openeel.shared.generated.resources.app_not_found
-import org.openeel.shared.generated.resources.something_went_wrong
 import org.openeel.shared.navigation.AppsDetail
 import org.openeel.shared.navigation.AssignmentEdit
 import org.openeel.shared.navigation.PublicationDetail
@@ -63,7 +59,13 @@ import org.openeel.shared.viewmodel.app.appstate.Snack
 import org.openeel.shared.viewmodel.app.appstate.SnackBarDispatcher
 import org.openeel.shared.viewmodel.catalog.PublicationsSelection
 
+/**
+ * @property url the url where [Publication] data is actually loaded from. When displaying the
+ *           "preview" [Publication] as per [org.openeel.datalayer.school.opds.OpdsPublicationDataSource.getByUrl]
+ *           the url could be the Url of the OpdsFeed the user navigated from.
+ */
 data class PublicationDetailUiState(
+    val url: Url,
     val learningUnit: DataLoadState<Publication> = DataLoadingState(),
     val appDetail: DataLoadState<Publication> = DataLoadingState(),
     val pinState: PublicationPinState = PublicationPinState(
@@ -78,7 +80,7 @@ data class PublicationDetailUiState(
 
     //The bookmark state is a separate API call.
     val bookmarkButtonEnabled: Boolean
-        get() = bookmarks.isReadyAndSettled()
+        get() = bookmarks.isSettled()
 
     val isBookmarked: Boolean
         get() = bookmarks.dataOrNull()?.statements?.isNotEmpty() == true
@@ -89,21 +91,22 @@ class PublicationDetailViewModel(
     private val ustadCache: UstadCache,
     val accountManager: AppAccountManager,
     private val snackBarDispatcher: SnackBarDispatcher,
-    private val goToAppStoreUseCase: GoToAppStoreUseCase,
 ) : OpenEelViewModel(savedStateHandle), KoinScopeComponent {
 
 
     override val scope: Scope = accountManager.requireActiveAccountScope()
 
-    private val _uiState = MutableStateFlow(PublicationDetailUiState())
+    private val route: PublicationDetail = savedStateHandle.toRoute()
+
+    private val _uiState = MutableStateFlow(
+        PublicationDetailUiState(url = route.learningUnitManifestUrl)
+    )
 
     val uiState = _uiState.asStateFlow()
 
-    private val route: PublicationDetail = savedStateHandle.toRoute()
-
     private val schoolDataSource: SchoolDataSource by inject()
 
-    private val launchAppUseCase: LaunchAppUseCase by inject()
+    private val openPublicationUseCase: OpenPublicationUseCase by inject()
 
     private val getLicenseLabelUseCase: GetLicenseLabelUseCase by inject()
 
@@ -115,6 +118,9 @@ class PublicationDetailViewModel(
     private val removeBookmarkUseCase: RemoveBookmarkUseCase by inject()
 
     init {
+        Napier.d(tag = "LaunchApp") {
+            "PublicationDetail url=${route.learningUnitManifestUrl} referrer=${route.refererUrl}"
+        }
         _appUiState.update {
             it.copy(
                 title = route.title?.asUiText() ?: it.title
@@ -124,7 +130,7 @@ class PublicationDetailViewModel(
         val learningUnitFlow = schoolDataSource.opdsPublicationDataSource.getByUrlAsFlow(
             url = route.learningUnitManifestUrl,
             params = DataLoadParams(),
-            referrerUrl = route.learningUnitManifestUrl,
+            referrerUrl = route.refererUrl,
             expectedPublicationId = route.expectedIdentifier
         ).shareIn(viewModelScope, SharingStarted.Lazily)
 
@@ -132,8 +138,11 @@ class PublicationDetailViewModel(
             learningUnitFlow.collect { result ->
                 _uiState.update { prev ->
                     prev.copy(
-                        learningUnit = result.map {
-                            it.resolve(route.learningUnitManifestUrl)
+                        learningUnit = result,
+                        url = if(result is DataReadyState && result.metaInfo.url == null) {
+                            route.refererUrl ?: route.learningUnitManifestUrl
+                        }else {
+                            route.learningUnitManifestUrl
                         }
                     )
                 }
@@ -218,43 +227,18 @@ class PublicationDetailViewModel(
     fun onClickOpen() {
         Napier.d("LauncherAppViewModel: onClickOpen")
 
-        //If app is null, then UiState.buttonsEnabled is false, so fallback return should never happen
         viewModelScope.launch {
-            try {
-                val lessonPublication =
-                    _uiState.value.learningUnit.dataOrNull() ?: throw IllegalStateException("Not ready")
-
-                val result = launchAppUseCase(
-                    LaunchAppUseCase.LaunchAppRequest(
-                        publicationUrl = route.learningUnitManifestUrl,
-                        publication = lessonPublication,
+            snackBarDispatcher.tryOrShowSnackbarOnError(
+                logMessage = "PublicationDetailViewModel: something wrong opening learning unit"
+            ) {
+                openPublicationUseCase(
+                    OpenPublicationUseCase.OpenPublicationRequest(
+                        publicationUrl = uiState.value.url,
+                        publication = uiState.value.learningUnit.dataOrNull(),
                         assignmentActivityId = route.assignmentActivityId,
                         launchableApp = uiState.value.appDetail.dataOrNull(),
                     )
                 )
-
-                if(result is LaunchAppUseCase.LaunchAppInstallRequired) {
-                    val launchableAppToInstall = result.launchableApp
-                    if(launchableAppToInstall != null) {
-                        goToAppStoreUseCase(
-                            GoToAppStoreUseCase.Request(
-                                launchableApp = launchableAppToInstall,
-                                referrer = result.referrerUrl.toString(),
-                            )
-                        )
-                    }else {
-                        snackBarDispatcher.showSnackBar(Snack(Res.string.app_not_found.asUiText()))
-                    }
-                }else if(result is LaunchAppUseCase.LaunchAppFailed) {
-                    snackBarDispatcher.showSnackBar(
-                        Snack(
-                            result.cause?.getUiTextOrGeneric() ?: Res.string.something_went_wrong.asUiText()
-                        )
-                    )
-                }
-            } catch (e: Throwable) {
-                Napier.w("Something wrong opening learning unit", e)
-                snackBarDispatcher.showSnackBar(Snack(e.getUiTextOrGeneric()))
             }
         }
     }
@@ -295,11 +279,10 @@ class PublicationDetailViewModel(
         )
     }
 
-    fun onClickApp(app: Publication) {
-        val url = app.findSelfLinks().firstOrNull()?.href ?: return
+    fun onClickApp(app: DataReadyState<Publication>) {
         _navCommandFlow.tryEmit(
             NavCommand.Navigate(
-                destination = AppsDetail.create(manifestUrl = Url(url))
+                destination = AppsDetail.create(manifestUrl = app.metaInfo.requireUrl())
             )
         )
     }
