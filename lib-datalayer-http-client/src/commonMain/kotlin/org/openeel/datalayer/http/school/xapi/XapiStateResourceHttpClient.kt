@@ -15,6 +15,7 @@ import org.openeel.datalayer.ext.getDataLoadResultAsFlow
 import org.openeel.datalayer.ext.useTokenProvider
 import org.openeel.datalayer.http.school.xapi.ext.setXapiDocumentBody
 import org.openeel.datalayer.http.school.xapi.ext.throwXapiExceptionIfNotSuccessful
+import org.openeel.datalayer.http.school.xapi.ext.useDataLoadParams
 import org.openeel.datalayer.http.school.xapi.ext.useRetryOnExceptionOrServerErrors
 import org.openeel.lib.dataloadstate.DataLoadParams
 import org.openeel.lib.dataloadstate.DataLoadState
@@ -48,7 +49,7 @@ class XapiStateResourceHttpClient(
         return httpClient.getAsDataLoadState<List<String>>(
             url = params.urlWithParams(),
         ) {
-            headers.appendAll(dataLoadParams.requestHeaders)
+            useDataLoadParams(dataLoadParams)
 
             useTokenProvider(tokenProvider)
             useRetryOnExceptionOrServerErrors()
@@ -65,7 +66,7 @@ class XapiStateResourceHttpClient(
                 it.bodyAsXapiDocument()
             }
         ) {
-            headers.appendAll(dataLoadParams.requestHeaders)
+            useDataLoadParams(dataLoadParams)
 
             useTokenProvider(tokenProvider)
             useRetryOnExceptionOrServerErrors()
@@ -80,7 +81,7 @@ class XapiStateResourceHttpClient(
             urlFn = { params.urlWithParams() },
             bodyAdapter = { it.bodyAsXapiDocument() },
         ) {
-            headers.appendAll(dataLoadParams.requestHeaders)
+            useDataLoadParams(dataLoadParams)
 
             useTokenProvider(tokenProvider)
             useRetryOnExceptionOrServerErrors()

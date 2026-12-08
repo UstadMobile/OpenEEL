@@ -8,7 +8,9 @@ import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.contentType
 import io.ktor.http.toHttpDate
+import io.ktor.util.filter
 import org.openeel.datalayer.http.schooldirectory.SchoolDirectoryEntryResourceHttpClient.Companion.DEFAULT_MAX_RETRIES
+import org.openeel.lib.dataloadstate.DataLoadParams
 import org.openeel.lib.xapi.model.XapiDocument
 
 /**
@@ -32,4 +34,20 @@ internal fun HttpRequestBuilder.useRetryOnExceptionOrServerErrors(){
     retry {
         retryOnExceptionOrServerErrors(DEFAULT_MAX_RETRIES)
     }
+}
+
+private val EXCLUDE_HEADERS = listOf("host", "accept-encoding")
+
+/**
+ * Use the request headers and/or other settings on [DataLoadParams] on the receiver
+ * [HttpRequestBuilder]. This will filter out headers that SHOULD NOT be sent e.g. host.
+ */
+fun HttpRequestBuilder.useDataLoadParams(
+    dataLoadParams: DataLoadParams
+) {
+    headers.appendAll(
+        stringValues = dataLoadParams.requestHeaders.filter { key, _ ->
+            !EXCLUDE_HEADERS.any { it.equals(key, ignoreCase = true) }
+        }
+    )
 }
