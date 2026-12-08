@@ -1,7 +1,7 @@
 package org.openeel.lib.xapi.nanohttpd
 
-import fi.iki.elonen.NanoHTTPD.IHTTPSession
 import fi.iki.elonen.NanoHTTPD.Response
+import org.openeel.lib.xapi.nanohttpd.request.ParsedIHTTPSession
 
 /**
  * Interface for NanoHttpdXapiResource respnoders
@@ -9,7 +9,7 @@ import fi.iki.elonen.NanoHTTPD.Response
 interface NanoHttpdXapiResponder {
 
     suspend fun serveXapiEndpoint(
-        session: IHTTPSession,
+        session: ParsedIHTTPSession,
         pathSegments: List<String>,
     ): Response
 
