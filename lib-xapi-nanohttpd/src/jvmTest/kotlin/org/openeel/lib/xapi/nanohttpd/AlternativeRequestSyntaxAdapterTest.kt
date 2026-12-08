@@ -15,6 +15,7 @@ class AlternativeRequestSyntaxAdapterTest {
         val adaptedSession = AlternativeRequestSyntaxAdapter(
             src = mock {
                 on { method }.thenReturn(NanoHTTPD.Method.POST)
+                on { queryParameterString }.thenReturn("method=PUT")
                 on { parameters }.thenReturn(
                     mapOf(
                         "method" to listOf("PUT")
@@ -31,6 +32,7 @@ class AlternativeRequestSyntaxAdapterTest {
         val bodyContent = "Hello World"
         val src = mock<NanoHTTPD.IHTTPSession> {
             on { method }.thenReturn(NanoHTTPD.Method.POST)
+            on { queryParameterString }.thenReturn("method=POST")
             on { headers }.thenReturn(
                 mapOf(
                     "content-type" to "multipart/form-data; boundary=ExampleBoundaryString"
@@ -53,7 +55,7 @@ class AlternativeRequestSyntaxAdapterTest {
         verify(src).parseBody(any())
         assertEquals(
             "application/json",
-            adaptedSession.headers?.get("content-type")
+            adaptedSession.headers["content-type"]
         )
     }
 
@@ -62,6 +64,7 @@ class AlternativeRequestSyntaxAdapterTest {
         val adaptedSession = AlternativeRequestSyntaxAdapter(
             src = mock<NanoHTTPD.IHTTPSession> {
                 on { method }.thenReturn(NanoHTTPD.Method.POST)
+                on { queryParameterString }.thenReturn("method=GET")
                 on { headers }.thenReturn(
                     mapOf(
                         "content-type" to "application/x-www-form-urlencoded",
@@ -88,7 +91,7 @@ class AlternativeRequestSyntaxAdapterTest {
 
         assertEquals(NanoHTTPD.Method.GET, adaptedSession.method)
         assertEquals(
-            mapOf<String?, String?>(
+            mapOf(
                 "content-type" to "application/json",
                 "content-length" to "32",
                 "x-regular-header" to "regular-value",
@@ -100,7 +103,7 @@ class AlternativeRequestSyntaxAdapterTest {
             adaptedSession.headers,
         )
         assertEquals(
-            mapOf<String?, List<String?>?>(
+            mapOf(
                 "statementId" to listOf("statement-id"),
                 "search" to listOf("term"),
                 "Content-Transfer-Encoding" to listOf("binary"),

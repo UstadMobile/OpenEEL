@@ -1,7 +1,9 @@
 package org.openeel.lib.xapi.nanohttpd.request
 
 import fi.iki.elonen.NanoHTTPD
-import net.thauvin.erik.urlencoder.UrlEncoderUtil
+import io.ktor.http.ParametersImpl
+import io.ktor.http.formUrlEncode
+import io.ktor.http.parseQueryString
 
 /**
  * As per the xAPI spec requests can use an Alternate Request Syntax to facilitate
@@ -10,7 +12,10 @@ import net.thauvin.erik.urlencoder.UrlEncoderUtil
  * https://github.com/adlnet/xAPI-Spec/blob/master/xAPI-Communication.md#13-alternate-request-syntax
  *
  * From the point of view of code that is handling an incoming request: this adapter is intended to
- * be transparent: e.g. getHeaders will return values from form parameters as per the spec.
+ * be transparent, e.g.
+ * - getMethod will return the value specified on the method parameter
+ * - bodyBytes() will return the content from the "content" form parameter.
+ * - getHeaders() will use the form parameters to override the original headers as per the spec
  */
 class AlternativeRequestSyntaxAdapter(
     val src: NanoHTTPD.IHTTPSession
@@ -20,10 +25,6 @@ class AlternativeRequestSyntaxAdapter(
         src.parseBody(mutableMapOf())
     }
 
-    private fun requestParameters(): Map<String?, List<String?>?>? {
-        return src.parameters
-    }
-
     /**
      * As per the spec: return the "contents" form parameter string encoded into a ByteArray.
      *
@@ -31,27 +32,40 @@ class AlternativeRequestSyntaxAdapter(
      * with this syntax."
      */
     override fun bodyBytes(): ByteArray? {
-        return requestParameters()
+        return src.parameters
             ?.get(CONTENT_PARAMETER)
             ?.firstOrNull()
             ?.encodeToByteArray()
     }
 
-    //Should return the method as per the original src method query parameter
+    /**
+     * Return the method specified in the query parameter.
+     *
+     * As per spec:
+     * "The intended xAPI method MUST be included as the value of the "method" query string parameter."
+     */
     override fun getMethod(): NanoHTTPD.Method {
-        val methodParameter = requestParameters()
-            ?.get(METHOD_PARAMETER)
-            ?.firstOrNull()
-
-        return methodParameter
-            ?.let { runCatching { NanoHTTPD.Method.valueOf(it.uppercase()) }.getOrNull() }
-            ?: src.method
+        return src.queryParameterString?.let {
+            parseQueryString(it)
+        }?.get(METHOD_PARAMETER)?.let {
+            NanoHTTPD.Method.valueOf(it.uppercase())
+        } ?: throw IllegalArgumentException("Alternative Request Syntax request MUST have method parameter")
     }
 
-    override fun getHeaders(): Map<String?, String?> {
+    /**
+     * As per:
+     * https://github.com/adlnet/xAPI-Spec/blob/master/xAPI-Communication.md#13-alternate-request-syntax
+     *
+     * "The Learning Record Provider MAY include any header parameters required by this
+     * specification which are expected to appear in the HTTP header as form parameters with the
+     * same names. This applies to the following parameters: Authorization, X-Experience-API-Version,
+     * Content-Type, Content-Length, If-Match and If-None-Match.
+     * It does not apply to Content-Transfer-Encoding."
+     */
+    override fun getHeaders(): Map<String, String> {
         val headers = src.headers?.toMutableMap() ?: mutableMapOf()
 
-        requestParameters()?.forEach { (name, values) ->
+        src.parameters?.forEach { (name, values) ->
             val normalizedName = name?.lowercase()
             if (normalizedName in ALTERNATIVE_HEADER_PARAMETERS) {
                 val value = values?.firstOrNull()
@@ -64,31 +78,19 @@ class AlternativeRequestSyntaxAdapter(
             }
         }
 
-        return headers
+        return headers.toMap()
     }
 
-    override fun getParameters(): Map<String?, List<String?>?>? {
-        return requestParameters()?.filterKeys { name ->
+    override fun getParameters(): Map<String, List<String>>? {
+        return src.parameters?.filterKeys { name ->
             name != CONTENT_PARAMETER &&
                 name != METHOD_PARAMETER &&
-                name?.lowercase() !in ALTERNATIVE_HEADER_PARAMETERS
+                name.lowercase() !in ALTERNATIVE_HEADER_PARAMETERS
         }
     }
 
     override fun getQueryParameterString(): String? {
-        val queryParameters = getParameters()
-            ?.flatMap { (name, values) ->
-                name?.let { parameterName ->
-                    values.orEmpty().mapNotNull { value ->
-                        value?.let {
-                            "${UrlEncoderUtil.encode(parameterName)}=${UrlEncoderUtil.encode(it)}"
-                        }
-                    }
-                }.orEmpty()
-            }
-            .orEmpty()
-
-        return queryParameters.takeIf { it.isNotEmpty() }?.joinToString("&")
+        return parameters?.let { ParametersImpl(it) }?.formUrlEncode()
     }
 
     private companion object {
