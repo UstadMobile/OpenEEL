@@ -167,6 +167,13 @@ RequestHeader set X-Forwarded-Proto https
 </IfModule>
 ```
 
+# running keycloak in test server 
+when we run./ci-run-e3e-test.sh it shart the openeel-keycloak server and crate the 'openeel' realm
+,admin username admin and admin password 123456  aand  test user testuser with password 123456
+
+The server also needs `ktor.oidc.issuer` and `ktor.oidc.audience` configured to validate Keycloak
+access tokens.
+
 
 ## Online/offline scenarios
 
