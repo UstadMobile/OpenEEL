@@ -9,11 +9,11 @@ docker run --name openeel-keycloak \
 -e KC_BOOTSTRAP_ADMIN_USERNAME=admin \
 -e KC_BOOTSTRAP_ADMIN_PASSWORD=password \
 quay.io/keycloak/keycloak:26.8.0 start-dev \
---hostname=http://ipaddress:8098
+--hostname=http://ipaddress:8080
 
 [official Keycloak Docker guide](https://www.keycloak.org/getting-started/getting-started-docker)
 
-Open `http://ipaddress:8098/admin` and sign in with  admin and the password you set.
+Open `http://ipaddress:8080/admin` and sign in with  admin and the password you set.
 
 ## 2. Set up Keycloak
 
