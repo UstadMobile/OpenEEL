@@ -25,7 +25,7 @@ kotlin {
         commonMain.dependencies {
             api(libs.nanohttpd)
             api(projects.libXapiCore)
-            api(projects.libSerializers)
+            api(libs.openeel.common.serializers)
             api(projects.libDataloadstate)
 
             implementation(libs.kotlinx.serialization.json)

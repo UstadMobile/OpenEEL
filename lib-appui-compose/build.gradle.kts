@@ -164,10 +164,3 @@ compose.desktop {
     }
 }
 
-allprojects {
-    repositories {
-        mavenCentral()
-        google()
-        gradlePluginPortal()
-    }
-}

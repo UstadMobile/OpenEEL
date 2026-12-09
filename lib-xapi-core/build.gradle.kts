@@ -26,7 +26,7 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            api(projects.libSerializers)
+            api(libs.openeel.common.serializers)
             api(projects.libDataloadstate)
 
             api(projects.libUtil)

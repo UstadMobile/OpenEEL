@@ -30,7 +30,7 @@ kotlin {
             api(projects.libCredentials)
             api(projects.libOpdsModel)
             api(projects.libXapiCore)
-            api(projects.libSerializers)
+            api(libs.openeel.common.serializers)
             api(projects.libUtil)
             implementation(libs.kotlinx.serialization.json)
             api(libs.uri.kmp)

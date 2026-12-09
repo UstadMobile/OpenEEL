@@ -20,6 +20,15 @@ System.getenv("GIT_TAG_NAME")?.also {
     version = it
 }
 
+allprojects {
+    repositories {
+        mavenLocal()
+        mavenCentral()
+        google()
+        gradlePluginPortal()
+    }
+}
+
 subprojects {
     group = rootProject.group
     version = rootProject.version
