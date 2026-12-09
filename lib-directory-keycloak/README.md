@@ -1,57 +1,83 @@
-# Keycloak setup
+# Set up Keycloak for OpenEel
 
 
-## 1. Start Keycloak server
+## 1. Start Keycloak
 
+See the [official Keycloak Docker guide](https://www.keycloak.org/getting-started/getting-started-docker).
 
+```
 docker run --name openeel-keycloak \
--p 0.0.0.0:8080:8080 \
--e KC_BOOTSTRAP_ADMIN_USERNAME=admin \
--e KC_BOOTSTRAP_ADMIN_PASSWORD=password \
-quay.io/keycloak/keycloak:26.8.0 start-dev \
---hostname=http://ipaddress:8080
-
-[official Keycloak Docker guide](https://www.keycloak.org/getting-started/getting-started-docker)
-
-Open `http://ipaddress:8080/admin` and sign in with  admin and the password you set.
-
-## 2. Set up Keycloak
-
-In the admin console
-- Create a realm called .
-- Create a public OpenID Connect client . Enable standard flow and add `org.openeel.oauth:/oauth2redirect` as a valid redirect URI.
-- Create a user and password. Use this account to sign in
-- Add an Audience mapper that puts `respect-api` in the access token's `aud` claim. The OpenEel server uses it to validate tokens.
-
-
-## 3. Start OpenEel and add a school
-
-first run server
-```
-./gradlew app-server:run 
+  -p 0.0.0.0:8080:8080 \
+  -e KC_BOOTSTRAP_ADMIN_USERNAME=admin \
+  -e KC_BOOTSTRAP_ADMIN_PASSWORD=password \
+  quay.io/keycloak/keycloak:26.8.0 start-dev \
+  --hostname=http://ipaddress:8080
 ```
 
-In another terminal, register a school with Keycloak sign-in and user management enabled:
+If the container already exists and is stopped, start it instead of running `docker run` again:
 
 ```
-./gradlew app-server:run
- --args=‘addschool
- --url http://192.168.1.55:8098/ 
---name DevSchool
- --adminusername admin
- --adminpassword admin 
- --openid-issuer http://192.168.1.55:8080/realms/Respect 
- --openid-provider-name Keycloak 
- --openid-client-id respect-android 
- --openid-scope “openid profile email” 
- --openid-redirect-uri org.openeel.oauth:/oauth2redirect
- --keycloak-user-directory-endpoint http://192.168.1.55:8080/realms/Respect’
+docker start openeel-keycloak
 ```
 
+If it is already running, skip this command.
 
-- --openid-issuer is the Keycloak realm’s issuer URL. It must match the realm and the issuer configured on the OpenEel server.
-- --openid-provider-name is the sign-in option’s label in the app.
-- --openid-client-id must match a client ID configured in the Respect realm.
-- --openid-scope requests the user’s basic OpenID profile details.
-- --openid-redirect-uri is the callback address the app uses to receive the sign-in response.
-- --keycloak-user-directory-endpoint connects the school’s user directory to that Keycloak realm
+Open `http://ipaddress/admin` and sign in with username `admin` and password `password`.
+
+## 2. Create a realm
+
+In the Keycloak Admin Console:
+
+1. Sign in with the admin username and password above.
+2. In the left menu, click Manage realms.
+3. Click Create realm.
+4. Enter realm name in Realm name, then click Create.
+
+## 3. Create the Realm client
+
+1. Check that the current realm.
+2. In the left menu, click Clients, then click Create client.
+3. Leave Client type as OpenID Connect. Enter id for Client ID, then click Next.(whaterver we add we
+   must match the value after --openid-client-id in the addschool command.)
+4. Turn Client authentication off and make sure Standard flow is on. Click Next.
+5. Under Login settings, enter `org.openeel.oauth:/oauth2redirect` in Valid redirect URIs, then click Save.
+  . Use the same full URI for `--openid-redirect-uri` in the add school command.
+
+## 4. Create a Keycloak user
+
+1. In the left menu, click Users, then click Create new user.
+2. Enter a username and click Create.
+3. Open the user's Credentials tab and click Set password.
+4. Enter and confirm a password, turn Temporary off, then save.
+
+This username and password will be used to sign in to OpenEel.
+
+## 5. Add an audience mapper
+
+The mapper adds a label to the sign-in token. The OpenEel server checks that label.
+enter the same value in the mapper and in `ktor.oidc.audience` in adding school comand
+
+1. In the left menu, click Clients, then click the client ID you created in step 3.
+2. Open the Client scopes tab and click the dedicated scope for that client.
+3. Open Mappers, click Add mapper, then By configuration.
+4. Select Audience.
+5. Leave Included Client Audience empty. Enter your chosen audience value in Included Custom Audience.
+6. Turn Add to access token on, then click Save.
+
+## 6. Add a school
+
+In another terminal, add a school connected to the realm:
+
+```sh
+./gradlew app-server:run \
+  --args='addschool --url http://192.168.1.55:8098/ --name OpenEelDemo --adminusername admin
+  --adminpassword admin --openid-issuer http://192.168.1.55:8080/realms/openeel
+  --openid-provider-name Keycloak --openid-client-id openeel-android 
+  --openid-scope "openid profile email" --openid-redirect-uri org.openeel.oauth:/oauth2redirect 
+  --keycloak-user-directory-endpoint http://192.168.1.55:8080/realms/openeel'
+```
+ `openid profile email`: they pass the three scopes as one value to the command.
+`openid` enables OpenID Connect sign-in. `profile` asks Keycloak for the user's given and family names,
+which OpenEel needs to create their account. `email` asks Keycloak for an email address; it is optional for sign-in.
+ OpenID Connect Core specification, §5.4 (https://openid.net/specs/openid-connect-core-1_0.html#ScopeClaims) 
+
