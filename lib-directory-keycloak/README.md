@@ -81,14 +81,21 @@ In another terminal, add a school connected to the realm:
 
 ```sh
 ./gradlew app-server:run \
-  --args='addschool --url http://192.168.1.55:8098/ --name OpenEelDemo --adminusername admin
-  --adminpassword admin --openid-issuer http://192.168.1.55:8080/realms/openeel
-  --openid-provider-name Keycloak --openid-client-id openeel-android 
-  --openid-scope "openid profile email" --openid-redirect-uri org.openeel.oauth:/oauth2redirect 
-  --keycloak-user-directory-endpoint http://192.168.1.55:8080/realms/openeel'
+  --args="addschool \
+    --url http://192.168.1.55:8098/ \
+    --name OpenEelDemo \
+    --adminusername admin \
+    --adminpassword admin \
+    --openid-issuer http://192.168.1.55:8080/realms/openeel \
+    --openid-provider-name Keycloak \
+    --openid-client-id openeel-android \
+    --openid-scope 'openid profile email' \
+    --openid-redirect-uri org.openeel.oauth:/oauth2redirect \
+    --keycloak-user-directory-endpoint http://192.168.1.55:8080/realms/openeel"
 ```
- `openid profile email`: they pass the three scopes as one value to the command.
+
+`openid profile email`: they pass the three scopes as one value to the command.
 `openid` enables OpenID Connect sign-in. `profile` asks Keycloak for the user's given and family names,
 which OpenEel needs to create their account. `email` asks Keycloak for an email address; it is optional for sign-in.
- OpenID Connect Core specification, §5.4 (https://openid.net/specs/openid-connect-core-1_0.html#ScopeClaims) 
+OpenID Connect Core specification, §5.4 (https://openid.net/specs/openid-connect-core-1_0.html#ScopeClaims) 
 
