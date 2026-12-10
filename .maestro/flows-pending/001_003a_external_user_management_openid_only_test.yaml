@@ -1,6 +1,10 @@
 appId: org.openeel.app
 tags:
-  - 001_002
+  - 001_003a
+env:
+  # User created in Keycloak for this test
+  KC_TEST_USERNAME: "teststudent1"
+  KC_TEST_PASSWORD: "TestPass123"
 onFlowStart:
   - clearState: org.openeel.app
   - runScript:
@@ -12,6 +16,23 @@ onFlowStart:
         SCHOOL_URL: ${SCHOOL_URL}
         URL_SUBSTITUTION: ${URL_SUBSTITUTION}
         NAME: "001_003a_external_user_management_openid_only_test"
+  # Create the realm, client and audience mapper (existing ones are left unchanged)
+  - runScript:
+      file: "scripts/kc_create_realm.js"
+      env:
+        KC_URL: ${KC_URL}
+        KC_ADMIN_USER: ${KC_ADMIN_USER}
+        KC_ADMIN_PASS: ${KC_ADMIN_PASS}
+        KC_REALM: ${KC_REALM}
+  - runScript:
+      file: "scripts/kc_create_user.js"
+      env:
+        KC_URL: ${KC_URL}
+        KC_ADMIN_USER: ${KC_ADMIN_USER}
+        KC_ADMIN_PASS: ${KC_ADMIN_PASS}
+        KC_REALM: ${KC_REALM}
+        KC_NEW_USERNAME: ${KC_TEST_USERNAME}
+        KC_NEW_PASSWORD: ${KC_TEST_PASSWORD}
 
 onFlowComplete:
   - runFlow:
@@ -36,13 +57,15 @@ onFlowComplete:
 - tapOn:
     text: "Next"
     retryTapIfNoChange: true
+# External authentication only: goes straight to the Keycloak page in the browser.
+# The page is rendered by Keycloak (its text/ids come from Keycloak's theme).
 - assertVisible: "Sign in to your account"
 - tapOn:
     id: "username"
-- inputText: "admin"
+- inputText: ${KC_TEST_USERNAME}
 - tapOn:
     id: "password"
-- inputText: ${SCHOOL_ADMIN_PASSWORD}
+- inputText: ${KC_TEST_PASSWORD}
 - hideKeyboard
 - tapOn: "Sign In"
 - runFlow:
