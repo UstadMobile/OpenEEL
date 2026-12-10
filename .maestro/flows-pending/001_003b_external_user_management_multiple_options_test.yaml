@@ -12,6 +12,21 @@ onFlowStart:
         SCHOOL_URL: ${SCHOOL_URL}
         URL_SUBSTITUTION: ${URL_SUBSTITUTION}
         NAME: "001_003b_external_user_management_multiple_options_test"
+#        KC_URL: ${KC_URL}
+#        KC_ADMIN_USER: ${KC_ADMIN_USER}
+#        KC_ADMIN_PASS: ${KC_ADMIN_PASS}
+#        KC_REALM: ${KC_REALM}
+#  # Create the user in Keycloak (the test user is not built in to the school)
+#  - runScript:
+#      file: "scripts/kc_create_user.js"
+#      env:
+#        KC_URL: ${output.KC_URL}
+#        KC_ADMIN_USER: ${output.KC_ADMIN_USER}
+#        KC_ADMIN_PASS: ${output.KC_ADMIN_PASS}
+#        KC_REALM: ${output.KC_REALM}
+#        KC_NEW_USERNAME: ${KC_TEST_USERNAME}
+#        KC_NEW_PASSWORD: ${KC_TEST_PASSWORD}
+
 
 onFlowComplete:
   - runFlow:
@@ -56,6 +71,7 @@ onFlowComplete:
     id: "app_title"
     text: "People"
 
+# Part 2: external login (Keycloak) from a fresh app state
 - runFlow:
     file: "subflows/e2e_artifact_upload.yaml"
     env:
@@ -80,14 +96,15 @@ onFlowComplete:
 - assertVisible:
     id: "app_title"
     text: "Login"
-- assertVisible: "Continue with Keycloak"
+- tapOn: "Continue with Keycloak"
+# The page below is rendered by Keycloak (text/ids come from Keycloak's theme)
 - assertVisible: "Sign in to your account"
 - tapOn:
     id: "username"
-- inputText: "admin"
+- inputText: ${KC_TEST_USERNAME}
 - tapOn:
     id: "password"
-- inputText: ${SCHOOL_ADMIN_PASSWORD}
+- inputText: ${KC_TEST_PASSWORD}
 - hideKeyboard
 - tapOn: "Sign In"
 - runFlow:

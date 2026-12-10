@@ -239,13 +239,22 @@ optional until this is eliminated.
 10. Validate login, password change, and child mode access
 11. Verify QR-based login for student
 ---
-### 001_003_login_using_school_link_test
+### 001_003a_external_user_management_openid_only_test
 
-1. User opens app via school link
-2. Validate empty and invalid link scenarios
-3. Enter valid school URL
-4. Perform login with credentials
+1. A Keycloak test user is created by the test (requires the `KC_` variables)
+2. User opens app via school link
+3. Keycloak sign in page is shown
+4. User signs in with the Keycloak username and password
 5. Verify successful access to the app
+---
+### 001_003b_external_user_management_multiple_options_test
+
+1. A Keycloak test user is created by the test (requires the `KC_` variables)
+2. User opens app via school link and signs in using the built-in login (admin)
+3. App is reset
+4. User opens app via school link and chooses to continue with Keycloak
+5. User signs in with the Keycloak username and password
+6. Verify successful access to the app
 ---
 ### 001_005_add_school_self_registration_test
 

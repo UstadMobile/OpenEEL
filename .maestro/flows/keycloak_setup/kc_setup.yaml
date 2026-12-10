@@ -1,0 +1,9 @@
+appId: org.openeel.app
+---
+- runScript:
+    file: "../scripts/kc_create_realm.js"
+    env:
+      KC_URL: ${KC_URL}
+      KC_ADMIN_USER: ${KC_ADMIN_USER}
+      KC_ADMIN_PASS: ${KC_ADMIN_PASS}
+      KC_REALM: ${KC_REALM}
