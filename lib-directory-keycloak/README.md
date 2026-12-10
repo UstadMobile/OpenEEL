@@ -1,5 +1,7 @@
 # Set up Keycloak for OpenEel
 
+OpenID Connect lets users sign in to OpenEel with their Keycloak account. 
+Keycloak verifies them and sends OpenEel a login token.
 
 ## 1. Start Keycloak
 
