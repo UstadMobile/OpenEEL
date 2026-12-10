@@ -57,7 +57,7 @@ This username and password will be used to sign in to OpenEel.
 ## 5. Add an audience mapper
 
 OpenEel checks the audience value in Keycloak's sign-in token. For this example, enter `openeel-api` 
-in the mapper and use `openeel-api` in the OpenEel server command below. This setting is for starting the server; it is not an `addschool` option.
+in the mapper and use `openeel-api` in the OpenEel server command below. This setting is for starting the server
 
 1. In the left menu, click Clients, then click the client ID you created in step 3.
 2. Open the Client scopes tab and click the dedicated scope for that client.
@@ -72,8 +72,7 @@ in the mapper and use `openeel-api` in the OpenEel server command below. This se
 Start the server in one terminal:
 
 ```
-./gradlew app-server:run \
-  --args='runserver -P:ktor.deployment.port=8098 -P:ktor.oidc.issuer=http://192.168.1.55:8080/realms/openeel -P:ktor.oidc.audience=openeel-api'
+./gradlew app-server:run  --args='runserver -P:ktor.deployment.port=8098 -P:ktor.oidc.issuer=http://192.168.1.55:8080/realms/openeel -P:ktor.oidc.audience=openeel-api'
 ```
 
 ## 7. Add a school
