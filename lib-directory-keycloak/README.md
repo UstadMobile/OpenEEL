@@ -63,8 +63,9 @@ enter the same value in the mapper and in `ktor.oidc.audience` in adding school 
 2. Open the Client scopes tab and click the dedicated scope for that client.
 3. Open Mappers, click Add mapper, then By configuration.
 4. Select Audience.
-5. Leave Included Client Audience empty. Enter your chosen audience value in Included Custom Audience.
-6. Turn Add to access token on, then click Save.
+5. Enter `OpenEel API audience mapper` in Name. This is just a label for the mapper.
+6. Leave Included Client Audience empty. Enter your chosen audience value in Included Custom Audience.
+7. Turn Add to access token on, then click Save.
 
 ## 6. Add a school
 
