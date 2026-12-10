@@ -16,6 +16,8 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
+
+        //Uncomment to use mavenLocal
         //mavenLocal()
         maven("https://maven.pkg.jetbrains.space/public/p/compose/dev")
         maven("https://devserver3.ustadmobile.com/maven2/")
@@ -42,7 +44,6 @@ include(":lib-ihttp-iostreams")
 include(":lib-ihttp-okhttp")
 include(":lib-ihttp-nanohttpd")
 include(":lib-cache")
-include(":lib-opds-model")
 include(":lib-test")
 include(":lib-test-resources")
 include(":lib-xapi-core")

@@ -80,7 +80,7 @@ Example:
   ]
 }
 ```
-For a more options see [README_LAUNCHABLE_APP.md](lib-opds-model/README_LAUNCHABLE_APP.md).
+For more options see the [launchable app OPDS manifest guide](https://github.com/UstadMobile/lib-opds-model/blob/main/README_LAUNCHABLE_APP.md).
 
 If you have a native Android app, it is recommended to add this intent filter to your AndroidManifest.xml file. Adding
 the intent filter below will allow the launcher app to detect if your app is installed. If your app uses 

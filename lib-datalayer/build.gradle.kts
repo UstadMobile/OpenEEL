@@ -28,7 +28,7 @@ kotlin {
             api(projects.libIhttpCore)
             api(projects.libXxhash)
             api(projects.libCredentials)
-            api(projects.libOpdsModel)
+            api(libs.openeel.opds.model)
             api(projects.libXapiCore)
             api(libs.openeel.common.serializers)
             api(projects.libUtil)
