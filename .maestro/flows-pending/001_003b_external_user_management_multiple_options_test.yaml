@@ -1,0 +1,117 @@
+appId: org.openeel.app
+tags:
+  - 001_002
+onFlowStart:
+  - clearState: org.openeel.app
+  - runScript:
+      file: "scripts/school_init.js"
+      env:
+        TESTCONTROLLER_URL: ${TESTCONTROLLER_URL}
+        SCHOOL_ADMIN_PASSWORD: ${SCHOOL_ADMIN_PASSWORD}
+        DIR_ADMIN_AUTH_HEADER: ${DIR_ADMIN_AUTH_HEADER}
+        SCHOOL_URL: ${SCHOOL_URL}
+        URL_SUBSTITUTION: ${URL_SUBSTITUTION}
+        NAME: "001_003b_external_user_management_multiple_options_test"
+#        KC_URL: ${KC_URL}
+#        KC_ADMIN_USER: ${KC_ADMIN_USER}
+#        KC_ADMIN_PASS: ${KC_ADMIN_PASS}
+#        KC_REALM: ${KC_REALM}
+#  # Create the user in Keycloak (the test user is not built in to the school)
+#  - runScript:
+#      file: "scripts/kc_create_user.js"
+#      env:
+#        KC_URL: ${output.KC_URL}
+#        KC_ADMIN_USER: ${output.KC_ADMIN_USER}
+#        KC_ADMIN_PASS: ${output.KC_ADMIN_PASS}
+#        KC_REALM: ${output.KC_REALM}
+#        KC_NEW_USERNAME: ${KC_TEST_USERNAME}
+#        KC_NEW_PASSWORD: ${KC_TEST_PASSWORD}
+
+
+onFlowComplete:
+  - runFlow:
+      file: "subflows/teardown.yaml"
+      env:
+        NAME: "db-final"
+        TESTCONTROLLER_URL: ${TESTCONTROLLER_URL}
+---
+- launchApp:
+    arguments:
+      respect_directory: ${output.SCHOOL_URL}
+- tapOn: "Get Started"
+- assertVisible:
+    id: "app_title"
+    text: "Let's get started"
+- tapOn: "Connect to an existing learning space"
+- assertVisible:
+    id: "app_title"
+    text: "Connect to an existing learning space"
+- tapOn: "Paste the link here"
+- inputText: ${output.SCHOOL_URL}
+- tapOn:
+    text: "Next"
+    retryTapIfNoChange: true
+- assertVisible:
+    id: "app_title"
+    text: "Login"
+- assertVisible: "Continue with Keycloak"
+- tapOn:
+    id: "username"
+- inputText: "admin"
+- tapOn:
+    id: "password"
+- inputText: ${SCHOOL_ADMIN_PASSWORD}
+- tapOn: "Login"
+- runFlow:
+    when:
+      visible: "Save password for Respect?"
+    file: "subflows/save_password_prompt_cancel.yaml"
+- tapOn: "People"
+- assertVisible:
+    id: "app_title"
+    text: "People"
+
+# Part 2: external login (Keycloak) from a fresh app state
+- runFlow:
+    file: "subflows/e2e_artifact_upload.yaml"
+    env:
+      NAME: "db-openidFlow"
+- clearState: org.openeel.app
+- launchApp:
+    arguments:
+      respect_directory: ${output.SCHOOL_URL}
+- tapOn: "Get Started"
+- assertVisible:
+    id: "app_title"
+    text: "Let's get started"
+- tapOn: "Connect to an existing learning space"
+- assertVisible:
+    id: "app_title"
+    text: "Connect to an existing learning space"
+- tapOn: "Paste the link here"
+- inputText: ${output.SCHOOL_URL}
+- tapOn:
+    text: "Next"
+    retryTapIfNoChange: true
+- assertVisible:
+    id: "app_title"
+    text: "Login"
+- tapOn: "Continue with Keycloak"
+# The page below is rendered by Keycloak (text/ids come from Keycloak's theme)
+- assertVisible: "Sign in to your account"
+- tapOn:
+    id: "username"
+- inputText: ${KC_TEST_USERNAME}
+- tapOn:
+    id: "password"
+- inputText: ${KC_TEST_PASSWORD}
+- hideKeyboard
+- tapOn: "Sign In"
+- runFlow:
+    when:
+      visible: "Save password for Respect?"
+    file: "subflows/save_password_prompt_cancel.yaml"
+- tapOn: "People"
+- assertVisible:
+    id: "app_title"
+    text: "People"

@@ -32,6 +32,8 @@ kotlin {
             api(libs.openeel.xapi.core)
             api(libs.openeel.common.serializers)
             api(projects.libUtil)
+            api(projects.libDirectory)
+
             implementation(libs.kotlinx.serialization.json)
             api(libs.uri.kmp)
             api(libs.kotlinx.date.time)
