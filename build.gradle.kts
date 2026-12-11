@@ -22,6 +22,7 @@ System.getenv("GIT_TAG_NAME")?.also {
 
 allprojects {
     repositories {
+        mavenLocal()
         maven("https://devserver3.ustadmobile.com/maven2/")
         mavenCentral()
         google()

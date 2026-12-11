@@ -17,7 +17,6 @@ dependencyResolutionManagement {
         google()
         mavenCentral()
 
-        //Uncomment to use mavenLocal
         //mavenLocal()
         maven("https://maven.pkg.jetbrains.space/public/p/compose/dev")
         maven("https://devserver3.ustadmobile.com/maven2/")
@@ -35,15 +34,9 @@ include(":lib-datalayer-http-client")
 include(":lib-datalayer-repository")
 include(":lib-datalayer-db")
 include(":lib-util")
-include(":lib-xxhash")
 include(":lib-primarykeygen")
 include(":lib-credentials")
 
-include(":lib-ihttp-core")
-include(":lib-ihttp-iostreams")
-include(":lib-ihttp-okhttp")
-include(":lib-ihttp-nanohttpd")
-include(":lib-cache")
 include(":lib-test")
 include(":lib-test-resources")
 include(":lib-xapi-nanohttpd")

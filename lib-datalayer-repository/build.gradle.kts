@@ -50,7 +50,7 @@ kotlin {
             implementation(projects.appServer)
             implementation(projects.libDatalayerHttpServer)
             implementation(projects.libPrimarykeygen)
-            implementation(projects.libXxhash)
+            implementation(libs.openeel.thriftyhttp.xxhash)
             implementation(projects.libTestResources)
             implementation(projects.libXapiTest)
 

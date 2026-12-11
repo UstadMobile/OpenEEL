@@ -41,10 +41,10 @@ dependencies {
     implementation(projects.libDatalayerDb)
     implementation(libs.openeel.dataloadstate.ktor.server)
     implementation(projects.libDatalayerHttpServer)
-    implementation(projects.libXxhash)
+    implementation(libs.openeel.thriftyhttp.xxhash)
     implementation(projects.libPrimarykeygen)
 
-    implementation(projects.libIhttpCore)
+    implementation(libs.openeel.thriftyhttp.ihttp.core)
     implementation(projects.libSharedSe)
 
     implementation(projects.libXapiPermissionManager)

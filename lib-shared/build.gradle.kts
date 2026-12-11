@@ -43,8 +43,8 @@ kotlin {
             api(projects.libDatalayerHttpClient)
             api(libs.openeel.xapi.core)
 
-            implementation(projects.libCache)
-            implementation(projects.libXxhash)
+            implementation(libs.openeel.thriftyhttp.cache)
+            implementation(libs.openeel.thriftyhttp.xxhash)
             implementation(projects.libPrimarykeygen)
 
             implementation(libs.androidx.lifecycle.viewmodel)

@@ -39,7 +39,7 @@ kotlin {
 
 
             implementation(projects.libPrimarykeygen)
-            implementation(projects.libXxhash)
+            implementation(libs.openeel.thriftyhttp.xxhash)
 
             implementation(libs.turbine)
             implementation(projects.libDatalayerHttpClient)

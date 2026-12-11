@@ -25,8 +25,8 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             api(libs.openeel.dataloadstate)
-            api(projects.libIhttpCore)
-            api(projects.libXxhash)
+            api(libs.openeel.thriftyhttp.ihttp.core)
+            api(libs.openeel.thriftyhttp.xxhash)
             api(projects.libCredentials)
             api(libs.openeel.opds.model)
             api(libs.openeel.xapi.core)

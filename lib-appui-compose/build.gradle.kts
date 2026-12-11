@@ -103,11 +103,11 @@ kotlin {
         commonMain.dependencies {
             implementation(projects.libShared)
             api(projects.libDatalayer)
-            api(projects.libXxhash)
+            api(libs.openeel.thriftyhttp.xxhash)
             implementation(projects.libDatalayerRepository)
             implementation(projects.libDatalayerHttpClient)
             implementation(projects.libPrimarykeygen)
-            implementation(projects.libCache)
+            implementation(libs.openeel.thriftyhttp.cache)
 
             implementation(libs.napier)
             implementation(compose.material)

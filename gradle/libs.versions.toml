@@ -26,6 +26,7 @@ kotlinx-date-time = "0.8.0"
 openeel-common-serializers = "1.0.0"
 openeel-opds-model = "1.0.0"
 openeel-kotlin-xapi = "0.1.0"
+openeel-thriftyhttp = "0.1.0"
 okhttp = "5.4.0"
 jsoup = "1.23.1"
 runner = "1.7.0"
@@ -135,6 +136,12 @@ kotlinx-date-time = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version
 openeel-common-serializers = { module = "org.openeel.commonserializers:openeel-common-serializers", version.ref = "openeel-common-serializers" }
 openeel-opds-model = { module = "org.openeel.opdsmodel:lib-opds-model", version.ref = "openeel-opds-model" }
 openeel-xapi-core = { module = "org.openeel.kotlinxapi:lib-xapi-core", version.ref = "openeel-kotlin-xapi" }
+openeel-thriftyhttp-cache = { module = "org.openeel.thriftyhttp:lib-cache", version.ref = "openeel-thriftyhttp" }
+openeel-thriftyhttp-ihttp-core = { module = "org.openeel.thriftyhttp:lib-ihttp-core", version.ref = "openeel-thriftyhttp" }
+openeel-thriftyhttp-ihttp-iostreams = { module = "org.openeel.thriftyhttp:lib-ihttp-iostreams", version.ref = "openeel-thriftyhttp" }
+openeel-thriftyhttp-ihttp-nanohttpd = { module = "org.openeel.thriftyhttp:lib-ihttp-nanohttpd", version.ref = "openeel-thriftyhttp" }
+openeel-thriftyhttp-ihttp-okhttp = { module = "org.openeel.thriftyhttp:lib-ihttp-okhttp", version.ref = "openeel-thriftyhttp" }
+openeel-thriftyhttp-xxhash = { module = "org.openeel.thriftyhttp:lib-xxhash", version.ref = "openeel-thriftyhttp" }
 openeel-dataloadstate = { module = "org.openeel.kotlinxapi:lib-dataloadstate", version.ref = "openeel-kotlin-xapi" }
 openeel-dataloadstate-ktor-server = { module = "org.openeel.kotlinxapi:lib-dataloadstate-ktor-server", version.ref = "openeel-kotlin-xapi" }
 ktor-client-okhttp = { module = "io.ktor:ktor-client-okhttp", version.ref = "ktor" }

@@ -139,7 +139,7 @@ android {
 
 dependencies {
     api(projects.libCredentials)
-    implementation(projects.libCache)
+    implementation(libs.openeel.thriftyhttp.cache)
 
     implementation(projects.libAppuiCompose)
     implementation(projects.libSharedSe)

@@ -27,7 +27,7 @@ kotlin {
         commonMain.dependencies {
             api(projects.libDatalayer)
             implementation(projects.libPrimarykeygen)
-            implementation(projects.libXxhash)
+            implementation(libs.openeel.thriftyhttp.xxhash)
             implementation(projects.libUtil)
             implementation(libs.kotlinx.serialization.json)
             api(libs.uri.kmp)
