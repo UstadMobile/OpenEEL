@@ -43,7 +43,6 @@ import org.openeel.datalayer.db.school.xapi.ext.allActorUids
 import org.openeel.datalayer.ext.appendIfNotNull
 import org.openeel.datalayer.ext.uidOrZero
 import org.openeel.datalayer.school.ext.hasRoleEnum
-import org.openeel.datalayer.school.model.PersonRoleEnum
 import org.openeel.lib.dataloadstate.ext.dataOrNull
 import org.openeel.lib.xapi.resources.local.XapiAgentsResourceLocal
 import org.openeel.datalayer.school.xapi.ext.allActivities
@@ -59,6 +58,7 @@ import org.openeel.lib.dataloadstate.DataLoadParams
 import org.openeel.lib.dataloadstate.DataLoadState
 import org.openeel.lib.dataloadstate.DataReadyState
 import org.openeel.lib.dataloadstate.NoDataLoadedState
+import org.openeel.lib.directory.model.PersonRoleEnum
 import org.openeel.lib.xapi.OpenEelXapiConstants
 import org.openeel.lib.xapi.OpenEelXapiConstants.ACTIVITY_EXTENSION_WEBPUB_MANIFEST_LINK
 import org.openeel.lib.xapi.OpenEelXapiConstants.HEADER_XAPI_CONSISTENT_THROUGH
