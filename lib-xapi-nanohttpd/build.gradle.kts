@@ -56,6 +56,7 @@ kotlin {
 
             implementation(libs.okhttp)
             implementation(libs.ktor.client.okhttp)
+            implementation(libs.mockito.kotlin)
         }
 
         val commonTest by getting {

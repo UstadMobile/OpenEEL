@@ -16,6 +16,7 @@ import org.openeel.lib.xapi.nanohttpd.ext.provideXapiResourceForSession
 import org.openeel.lib.xapi.nanohttpd.ext.toFixedLengthResponse
 import org.openeel.lib.xapi.nanohttpd.logResponse
 import org.openeel.lib.xapi.nanohttpd.newNoContentResponse
+import org.openeel.lib.xapi.nanohttpd.request.ParsedIHTTPSession
 import org.openeel.lib.xapi.resources.ISingleDocumentParams
 import org.openeel.lib.xapi.resources.XapiDocumentResource
 import org.openeel.lib.xapi.resources.XapiResource
@@ -39,7 +40,7 @@ abstract class AbstractXapiDocumentResourceResponder<
     abstract fun NanoHTTPD.IHTTPSession.getSingleDocParams(): SingleDocParams
 
     override suspend fun serveXapiEndpoint(
-        session: NanoHTTPD.IHTTPSession,
+        session: ParsedIHTTPSession,
         pathSegments: List<String>
     ): Response {
         val xapiResource = resourceProvider.provideXapiResourceForSession(session)
