@@ -25,6 +25,7 @@ uri-kmp = "0.0.21"
 kotlinx-date-time = "0.8.0"
 openeel-common-serializers = "1.0.0"
 openeel-opds-model = "1.0.0"
+openeel-kotlin-xapi = "0.1.0"
 okhttp = "5.4.0"
 jsoup = "1.23.1"
 runner = "1.7.0"
@@ -133,6 +134,9 @@ uri-kmp = { module = "com.eygraber:uri-kmp", version.ref = "uri-kmp" }
 kotlinx-date-time = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "kotlinx-date-time" }
 openeel-common-serializers = { module = "org.openeel.commonserializers:openeel-common-serializers", version.ref = "openeel-common-serializers" }
 openeel-opds-model = { module = "org.openeel.opdsmodel:lib-opds-model", version.ref = "openeel-opds-model" }
+openeel-xapi-core = { module = "org.openeel.kotlinxapi:lib-xapi-core", version.ref = "openeel-kotlin-xapi" }
+openeel-dataloadstate = { module = "org.openeel.kotlinxapi:lib-dataloadstate", version.ref = "openeel-kotlin-xapi" }
+openeel-dataloadstate-ktor-server = { module = "org.openeel.kotlinxapi:lib-dataloadstate-ktor-server", version.ref = "openeel-kotlin-xapi" }
 ktor-client-okhttp = { module = "io.ktor:ktor-client-okhttp", version.ref = "ktor" }
 okhttp = { module = "com.squareup.okhttp3:okhttp", version.ref = "okhttp" }
 jsoup = { module = "org.jsoup:jsoup", version.ref = "jsoup" }

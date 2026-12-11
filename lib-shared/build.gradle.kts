@@ -41,7 +41,7 @@ kotlin {
             api(projects.libUtil)
             api(projects.libDatalayerDb)
             api(projects.libDatalayerHttpClient)
-            api(projects.libXapiCore)
+            api(libs.openeel.xapi.core)
 
             implementation(projects.libCache)
             implementation(projects.libXxhash)
@@ -82,7 +82,7 @@ kotlin {
             implementation(libs.installreferrer)
 
             implementation(libs.androidx.browser)
-            implementation(projects.libXapiCore)
+            implementation(libs.openeel.xapi.core)
             implementation(projects.libXapiIpcShared)
             implementation(libs.jsoup)
         }

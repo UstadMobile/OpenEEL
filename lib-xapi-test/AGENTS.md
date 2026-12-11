@@ -13,7 +13,7 @@ for all implementations.
 
 The assertions are based on the xAPI specifications.
 
-Before working on this module you should read the [lib-xapi-core module AGENTS.md](../lib-xapi-core/AGENTS.md).
+Before working on this module you should read the [lib-xapi-core module AGENTS.md](../../lib-kotlin-xapi/lib-xapi-core/AGENTS.md).
 
 ## Assertion examples
 

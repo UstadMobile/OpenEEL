@@ -24,9 +24,9 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             api(libs.nanohttpd)
-            api(projects.libXapiCore)
+            api(libs.openeel.xapi.core)
             api(libs.openeel.common.serializers)
-            api(projects.libDataloadstate)
+            api(libs.openeel.dataloadstate)
 
             implementation(libs.kotlinx.serialization.json)
             implementation(libs.urlencoder)
@@ -43,6 +43,7 @@ kotlin {
         }
 
         jvmTest.dependencies {
+            implementation(projects.libUtil)
             implementation(projects.libDatalayerDb)
             implementation(projects.libTest)
             implementation(projects.libTestResources)

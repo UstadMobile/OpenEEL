@@ -17,7 +17,7 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             api(projects.libDatalayer)
-            api(projects.libDataloadstateKtorServer)
+            api(libs.openeel.dataloadstate.ktor.server)
             api(libs.ktor.server.core)
             implementation(libs.napier)
         }

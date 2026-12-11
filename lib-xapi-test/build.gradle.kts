@@ -29,7 +29,7 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            api(projects.libXapiCore)
+            api(libs.openeel.xapi.core)
 
             api(projects.libUtil)
             api(libs.kotlinx.serialization.json)

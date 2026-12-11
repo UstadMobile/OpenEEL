@@ -55,7 +55,7 @@ publishing {
 dependencies {
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.core.ktx)
-    api(projects.libXapiCore)
+    api(libs.openeel.xapi.core)
 
     testImplementation(libs.junit)
 

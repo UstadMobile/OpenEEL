@@ -39,7 +39,7 @@ dependencies {
     implementation(projects.libShared)
     implementation(projects.libDatalayer)
     implementation(projects.libDatalayerDb)
-    implementation(projects.libDataloadstateKtorServer)
+    implementation(libs.openeel.dataloadstate.ktor.server)
     implementation(projects.libDatalayerHttpServer)
     implementation(projects.libXxhash)
     implementation(projects.libPrimarykeygen)

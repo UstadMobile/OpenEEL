@@ -27,7 +27,7 @@ kotlin {
             implementation(kotlin("stdlib-common"))
             api(projects.libIhttpCore)
             implementation(libs.openeel.opds.model)
-            implementation(projects.libXapiCore)
+            implementation(libs.openeel.xapi.core)
             implementation(projects.libIhttpIostreams)
             implementation(projects.libXxhash)
             implementation(projects.libUtil)

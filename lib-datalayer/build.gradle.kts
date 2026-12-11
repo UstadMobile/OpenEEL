@@ -24,12 +24,12 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            api(projects.libDataloadstate)
+            api(libs.openeel.dataloadstate)
             api(projects.libIhttpCore)
             api(projects.libXxhash)
             api(projects.libCredentials)
             api(libs.openeel.opds.model)
-            api(projects.libXapiCore)
+            api(libs.openeel.xapi.core)
             api(libs.openeel.common.serializers)
             api(projects.libUtil)
             implementation(libs.kotlinx.serialization.json)
