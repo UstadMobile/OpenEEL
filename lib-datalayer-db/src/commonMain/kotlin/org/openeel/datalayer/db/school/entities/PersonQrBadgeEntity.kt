@@ -4,7 +4,7 @@ import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import io.ktor.http.Url
-import org.openeel.datalayer.school.model.StatusEnum
+import org.openeel.lib.directory.model.StatusEnum
 import kotlin.time.Instant
 
 @Entity

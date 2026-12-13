@@ -10,13 +10,13 @@ import org.openeel.datalayer.ext.updateFromRemoteListIfNeeded
 import org.openeel.datalayer.networkvalidation.ExtendedDataSourceValidationHelper
 import org.openeel.datalayer.repository.shared.paging.RepositoryPagingSourceFactory
 import org.openeel.datalayer.repository.shared.paging.loadAndUpdateLocal2
-import org.openeel.datalayer.school.ClassDataSource
-import org.openeel.datalayer.school.ClassDataSourceLocal
-import org.openeel.datalayer.school.model.Clazz
+import org.openeel.lib.directory.resources.ClassDataSource
+import org.openeel.lib.directory.resources.ClassDataSourceLocal
+import org.openeel.lib.directory.model.Clazz
 import org.openeel.datalayer.school.writequeue.RemoteWriteQueue
 import org.openeel.datalayer.school.writequeue.WriteQueueItem
 import org.openeel.datalayer.shared.RepositoryModelDataSource
-import org.openeel.datalayer.shared.paging.IPagingSourceFactory
+import org.openeel.lib.directory.paging.IPagingSourceFactory
 import org.openeel.libutil.util.time.systemTimeInMillis
 
 class ClassDataSourceRepository(

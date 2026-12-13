@@ -3,7 +3,7 @@ package org.openeel.datalayer.ext
 import org.openeel.lib.dataloadstate.DataLoadState
 import org.openeel.lib.dataloadstate.DataReadyState
 import org.openeel.datalayer.networkvalidation.ExtendedDataSourceValidationHelper
-import org.openeel.datalayer.shared.LocalModelDataSource
+import org.openeel.lib.directory.LocalModelDataSource
 import org.openeel.lib.dataloadstate.ext.dataOrNull
 
 @Suppress("unused")

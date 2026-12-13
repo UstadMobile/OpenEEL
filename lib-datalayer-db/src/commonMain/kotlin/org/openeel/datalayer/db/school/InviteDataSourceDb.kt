@@ -14,16 +14,16 @@ import org.openeel.datalayer.db.SchoolDatabase
 import org.openeel.datalayer.db.school.adapters.toEntity
 import org.openeel.datalayer.db.school.adapters.toModel
 import org.openeel.datalayer.exceptions.ForbiddenException
-import org.openeel.datalayer.school.InviteDataSource
-import org.openeel.datalayer.school.InviteDataSourceLocal
+import org.openeel.lib.directory.resources.InviteDataSource
+import org.openeel.lib.directory.resources.InviteDataSourceLocal
 import org.openeel.datalayer.school.domain.CheckPersonPermissionUseCase
-import org.openeel.datalayer.school.model.ClassInvite
+import org.openeel.lib.directory.model.ClassInvite
 import org.openeel.lib.directory.model.EnrollmentRoleEnum
-import org.openeel.datalayer.school.model.FamilyMemberInvite
-import org.openeel.datalayer.school.model.Invite2
-import org.openeel.datalayer.school.model.NewUserInvite
-import org.openeel.datalayer.school.model.PermissionFlags
-import org.openeel.datalayer.shared.paging.IPagingSourceFactory
+import org.openeel.lib.directory.model.FamilyMemberInvite
+import org.openeel.lib.directory.model.Invite2
+import org.openeel.lib.directory.model.NewUserInvite
+import org.openeel.lib.directory.model.PermissionFlags
+import org.openeel.lib.directory.paging.IPagingSourceFactory
 import org.openeel.datalayer.shared.paging.map
 import kotlin.time.Clock
 

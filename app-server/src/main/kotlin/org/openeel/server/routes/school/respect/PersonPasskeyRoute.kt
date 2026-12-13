@@ -6,7 +6,7 @@ import io.ktor.server.routing.Route
 import io.ktor.server.routing.get
 import io.ktor.server.routing.post
 import org.openeel.datalayer.SchoolDataSource
-import org.openeel.datalayer.school.PersonPasskeyDataSource
+import org.openeel.lib.directory.resources.PersonPasskeyDataSource
 import org.openeel.server.util.ext.getUserAccountScope
 import org.openeel.lib.dataloadstate.ktorserver.respondDataLoadState
 

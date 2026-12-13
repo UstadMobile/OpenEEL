@@ -1,11 +1,11 @@
 package org.openeel.shared.domain.createclass
 
 import org.openeel.datalayer.SchoolDataSource
-import org.openeel.datalayer.school.model.ClassInvite
-import org.openeel.datalayer.school.model.ClassInviteModeEnum
-import org.openeel.datalayer.school.model.Clazz
+import org.openeel.lib.directory.model.ClassInvite
+import org.openeel.lib.directory.model.ClassInviteModeEnum
+import org.openeel.lib.directory.model.Clazz
 import org.openeel.lib.directory.model.EnrollmentRoleEnum
-import org.openeel.datalayer.school.model.Invite2
+import org.openeel.lib.directory.model.Invite2
 
 /**
  * Use case to contain logic for creating a new class.

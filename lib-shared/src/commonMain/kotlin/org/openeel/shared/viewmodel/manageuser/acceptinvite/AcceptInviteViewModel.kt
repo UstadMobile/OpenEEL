@@ -18,8 +18,8 @@ import org.openeel.credentials.passkey.OpenEelPasswordCredential
 import org.openeel.datalayer.SchoolDirectoryDataSource
 import org.openeel.datalayer.respect.model.SchoolDirectoryEntry
 import org.openeel.datalayer.respect.model.invite.InviteInfo
-import org.openeel.datalayer.school.ext.accepterPersonRole
-import org.openeel.datalayer.school.ext.isChildUser
+import org.openeel.lib.directory.ext.accepterPersonRole
+import org.openeel.lib.directory.ext.isChildUser
 import org.openeel.lib.directory.model.Person
 import org.openeel.lib.directory.model.PersonStatusEnum
 import org.openeel.lib.dataloadstate.ext.dataOrNull

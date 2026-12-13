@@ -8,9 +8,9 @@ import androidx.room.Query
 import kotlinx.coroutines.flow.Flow
 import org.openeel.datalayer.db.school.entities.EnrollmentEntity
 import org.openeel.lib.directory.model.EnrollmentRoleEnum
-import org.openeel.datalayer.school.model.PermissionFlags
-import org.openeel.datalayer.school.model.StatusEnum
-import org.openeel.datalayer.shared.params.OrderOption
+import org.openeel.lib.directory.model.PermissionFlags
+import org.openeel.lib.directory.model.StatusEnum
+import org.openeel.lib.directory.params.OrderOption
 import org.openeel.libutil.util.time.TimeConstants
 
 @Dao

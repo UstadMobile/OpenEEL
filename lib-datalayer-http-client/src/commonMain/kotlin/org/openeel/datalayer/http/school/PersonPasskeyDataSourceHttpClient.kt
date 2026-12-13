@@ -17,8 +17,8 @@ import org.openeel.datalayer.ext.useTokenProvider
 import org.openeel.datalayer.ext.useValidationCacheControl
 import org.openeel.datalayer.http.ext.respectEndpointUrl
 import org.openeel.datalayer.networkvalidation.ExtendedDataSourceValidationHelper
-import org.openeel.datalayer.school.PersonPasskeyDataSource
-import org.openeel.datalayer.school.model.PersonPasskey
+import org.openeel.lib.directory.resources.PersonPasskeyDataSource
+import org.openeel.lib.directory.model.PersonPasskey
 import org.openeel.datalayer.schooldirectory.SchoolDirectoryEntryResource
 
 class PersonPasskeyDataSourceHttpClient(

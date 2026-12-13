@@ -4,8 +4,8 @@ import org.openeel.datalayer.UidNumberMapper
 import org.openeel.datalayer.db.school.entities.ClassEntity
 import org.openeel.datalayer.db.school.entities.ClassEntityWithPermissions
 import org.openeel.datalayer.db.school.entities.ClassPermissionEntity
-import org.openeel.datalayer.school.model.ClassPermission
-import org.openeel.datalayer.school.model.Clazz
+import org.openeel.lib.directory.model.ClassPermission
+import org.openeel.lib.directory.model.Clazz
 
 data class ClassEntities(
     val clazz: ClassEntity,

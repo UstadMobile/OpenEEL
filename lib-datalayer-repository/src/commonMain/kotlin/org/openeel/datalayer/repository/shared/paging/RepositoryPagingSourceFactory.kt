@@ -4,7 +4,7 @@ import androidx.paging.PagingSource
 import io.github.aakira.napier.Napier
 import org.openeel.datalayer.shared.DataLayerTags.TAG_DATALAYER
 import org.openeel.datalayer.shared.paging.DelegatedInvalidationPagingSource
-import org.openeel.datalayer.shared.paging.IPagingSourceFactory
+import org.openeel.lib.directory.paging.IPagingSourceFactory
 import org.openeel.datalayer.shared.paging.LogPrefixFunction
 
 /**

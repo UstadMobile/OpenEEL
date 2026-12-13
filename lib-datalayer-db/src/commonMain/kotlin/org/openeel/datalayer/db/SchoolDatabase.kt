@@ -95,10 +95,10 @@ import org.openeel.datalayer.db.school.xapi.entities.XapiStatementEntity
 import org.openeel.datalayer.db.school.xapi.entities.XapiStatementEntityJson
 import org.openeel.datalayer.db.school.xapi.entities.XapiVerbEntity
 import org.openeel.datalayer.db.school.xapi.entities.XapiVerbLangMapEntry
-import org.openeel.datalayer.school.model.Clazz
-import org.openeel.datalayer.school.model.Enrollment
+import org.openeel.lib.directory.model.Clazz
+import org.openeel.lib.directory.model.Enrollment
 import org.openeel.lib.xapi.extensions.reportoptions.Indicator
-import org.openeel.datalayer.school.model.Invite2
+import org.openeel.lib.directory.model.Invite2
 import org.openeel.lib.directory.model.Person
 import org.openeel.datalayer.school.model.Report
 

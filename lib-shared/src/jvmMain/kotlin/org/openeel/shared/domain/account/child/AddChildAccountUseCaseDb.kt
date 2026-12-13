@@ -10,8 +10,8 @@ import org.openeel.datalayer.exceptions.ForbiddenException
 import org.openeel.lib.dataloadstate.ext.dataOrNull
 import org.openeel.lib.directory.resources.ext.findByGuid
 import org.openeel.datalayer.school.ext.copyWithInviteInfo
-import org.openeel.datalayer.school.model.ClassInvite
-import org.openeel.datalayer.school.model.Enrollment
+import org.openeel.lib.directory.model.ClassInvite
+import org.openeel.lib.directory.model.Enrollment
 import org.openeel.lib.directory.model.EnrollmentRoleEnum
 import org.openeel.lib.directory.model.Person
 import org.openeel.lib.directory.model.PersonRoleEnum

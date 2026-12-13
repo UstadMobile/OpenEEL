@@ -6,9 +6,9 @@ import org.openeel.lib.dataloadstate.DataLoadState
 import org.openeel.lib.dataloadstate.ext.combineWithRemote
 import org.openeel.datalayer.ext.updateFromRemoteListIfNeeded
 import org.openeel.datalayer.networkvalidation.ExtendedDataSourceValidationHelper
-import org.openeel.datalayer.school.PersonPasskeyDataSource
-import org.openeel.datalayer.school.PersonPasskeyDataSourceLocal
-import org.openeel.datalayer.school.model.PersonPasskey
+import org.openeel.lib.directory.resources.PersonPasskeyDataSource
+import org.openeel.lib.directory.resources.PersonPasskeyDataSourceLocal
+import org.openeel.lib.directory.model.PersonPasskey
 
 class PersonPasskeyDataSourceRepository(
     val local: PersonPasskeyDataSourceLocal,

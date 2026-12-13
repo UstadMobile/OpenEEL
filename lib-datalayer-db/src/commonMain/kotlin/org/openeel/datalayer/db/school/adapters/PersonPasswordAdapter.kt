@@ -2,7 +2,7 @@ package org.openeel.datalayer.db.school.adapters
 
 import org.openeel.datalayer.UidNumberMapper
 import org.openeel.datalayer.db.school.entities.PersonPasswordEntity
-import org.openeel.datalayer.school.model.PersonPassword
+import org.openeel.lib.directory.model.PersonPassword
 
 fun PersonPassword.asEntity(
     uidNumberMapper: UidNumberMapper

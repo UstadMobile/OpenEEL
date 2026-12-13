@@ -44,7 +44,7 @@ import org.openeel.app.components.LangMapTextField
 import org.openeel.app.components.OpenEelLocalDateTimeField
 import org.openeel.app.components.defaultItemPadding
 import org.openeel.app.components.uiTextStringResource
-import org.openeel.datalayer.school.model.Clazz
+import org.openeel.lib.directory.model.Clazz
 import org.openeel.lib.dataloadstate.ext.dataOrNull
 import org.openeel.lib.xapi.ext.copyWithObjectActivityDescription
 import org.openeel.lib.xapi.ext.copyWithObjectActivityName

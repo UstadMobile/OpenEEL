@@ -25,12 +25,12 @@ import org.openeel.datalayer.http.ext.appendIfNotNull
 import org.openeel.datalayer.http.ext.respectEndpointUrl
 import org.openeel.datalayer.http.shared.paging.OffsetLimitHttpPagingSource
 import org.openeel.datalayer.networkvalidation.ExtendedDataSourceValidationHelper
-import org.openeel.datalayer.school.EnrollmentDataSource
-import org.openeel.datalayer.school.model.Enrollment
+import org.openeel.lib.directory.resources.EnrollmentDataSource
+import org.openeel.lib.directory.model.Enrollment
 import org.openeel.datalayer.schooldirectory.SchoolDirectoryEntryResource
 import org.openeel.datalayer.shared.DataLayerTags.TAG_DATALAYER
-import org.openeel.datalayer.shared.paging.IPagingSourceFactory
-import org.openeel.datalayer.shared.params.GetListCommonParams
+import org.openeel.lib.directory.paging.IPagingSourceFactory
+import org.openeel.lib.directory.params.GetListCommonParams
 
 class EnrollmentDataSourceHttpClient(
     override val schoolUrl: Url,

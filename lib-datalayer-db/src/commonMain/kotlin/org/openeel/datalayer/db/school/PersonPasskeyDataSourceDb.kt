@@ -11,9 +11,9 @@ import org.openeel.datalayer.UidNumberMapper
 import org.openeel.datalayer.db.SchoolDatabase
 import org.openeel.datalayer.db.school.adapters.asEntity
 import org.openeel.datalayer.db.school.adapters.asModel
-import org.openeel.datalayer.school.PersonPasskeyDataSource.GetListParams
-import org.openeel.datalayer.school.PersonPasskeyDataSourceLocal
-import org.openeel.datalayer.school.model.PersonPasskey
+import org.openeel.lib.directory.resources.PersonPasskeyDataSource.GetListParams
+import org.openeel.lib.directory.resources.PersonPasskeyDataSourceLocal
+import org.openeel.lib.directory.model.PersonPasskey
 import org.openeel.lib.dataloadstate.throwable.ForbiddenException
 import kotlin.time.Clock
 

@@ -11,9 +11,9 @@ import org.openeel.datalayer.respect.model.SchoolDirectoryEntry
 import org.openeel.datalayer.AuthenticatedUserPrincipalId
 import org.openeel.datalayer.db.school.domain.AddDefaultSchoolPermissionGrantsUseCase
 import org.openeel.lib.dataloadstate.ext.dataOrNull
-import org.openeel.datalayer.school.ext.newUserInviteUid
-import org.openeel.datalayer.school.model.Invite2
-import org.openeel.datalayer.school.model.NewUserInvite
+import org.openeel.lib.directory.ext.newUserInviteUid
+import org.openeel.lib.directory.model.Invite2
+import org.openeel.lib.directory.model.NewUserInvite
 import org.openeel.lib.directory.model.PersonGenderEnum
 import org.openeel.lib.directory.model.PersonRoleEnum
 import org.openeel.datalayer.schooldirectory.SchoolDirectoryEntryResourceLocal

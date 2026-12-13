@@ -2,8 +2,8 @@ package org.openeel.shared.domain.navigation.onaccountcreated
 
 import io.ktor.http.Url
 import kotlinx.coroutines.flow.MutableSharedFlow
-import org.openeel.datalayer.school.model.ClassInvite
-import org.openeel.datalayer.school.model.ClassInviteModeEnum
+import org.openeel.lib.directory.model.ClassInvite
+import org.openeel.lib.directory.model.ClassInviteModeEnum
 import org.openeel.lib.directory.model.Person
 import org.openeel.lib.directory.model.PersonStatusEnum
 import org.openeel.shared.domain.account.invite.RedeemInviteRequest

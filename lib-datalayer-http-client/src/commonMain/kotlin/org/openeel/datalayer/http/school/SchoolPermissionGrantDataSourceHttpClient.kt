@@ -25,8 +25,8 @@ import org.openeel.datalayer.networkvalidation.ExtendedDataSourceValidationHelpe
 import org.openeel.datalayer.school.SchoolPermissionGrantDataSource
 import org.openeel.datalayer.school.model.SchoolPermissionGrant
 import org.openeel.datalayer.schooldirectory.SchoolDirectoryEntryResource
-import org.openeel.datalayer.shared.paging.IPagingSourceFactory
-import org.openeel.datalayer.shared.params.GetListCommonParams
+import org.openeel.lib.directory.paging.IPagingSourceFactory
+import org.openeel.lib.directory.params.GetListCommonParams
 
 class SchoolPermissionGrantDataSourceHttpClient(
     override val schoolUrl: Url,

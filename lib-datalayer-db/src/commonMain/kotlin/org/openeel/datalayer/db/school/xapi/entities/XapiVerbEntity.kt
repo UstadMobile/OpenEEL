@@ -3,7 +3,7 @@ package org.openeel.datalayer.db.school.xapi.entities
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import kotlinx.serialization.Serializable
-import org.openeel.datalayer.school.model.StatusEnum
+import org.openeel.lib.directory.model.StatusEnum
 
 @Serializable
 @Entity

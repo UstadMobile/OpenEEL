@@ -25,8 +25,8 @@ import org.openeel.app.components.OpenEelPersonAvatar
 import org.openeel.app.components.defaultItemPadding
 import org.openeel.app.components.openEelPagingItems
 import org.openeel.app.components.openEelRememberPager
-import org.openeel.datalayer.school.ClassDataSource
-import org.openeel.datalayer.school.model.Clazz
+import org.openeel.lib.directory.resources.ClassDataSource
+import org.openeel.lib.directory.model.Clazz
 import org.openeel.shared.generated.resources.Res
 import org.openeel.shared.generated.resources.scan_qr_code
 import org.openeel.shared.generated.resources.teacher_admin_login

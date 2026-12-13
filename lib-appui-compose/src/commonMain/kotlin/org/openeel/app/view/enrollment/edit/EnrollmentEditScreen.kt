@@ -14,7 +14,7 @@ import org.openeel.app.components.OpenEelLocalDateField
 import org.openeel.app.components.defaultItemPadding
 import org.openeel.app.components.uiTextStringResource
 import org.openeel.lib.dataloadstate.ext.dataOrNull
-import org.openeel.datalayer.school.model.Enrollment
+import org.openeel.lib.directory.model.Enrollment
 import org.openeel.shared.generated.resources.Res
 import org.openeel.shared.generated.resources.end_date_label
 import org.openeel.shared.generated.resources.start_date_label

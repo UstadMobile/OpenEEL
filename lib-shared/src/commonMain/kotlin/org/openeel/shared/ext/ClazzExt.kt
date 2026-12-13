@@ -1,7 +1,7 @@
 package org.openeel.shared.ext
 
 import io.ktor.http.Url
-import org.openeel.datalayer.school.model.Clazz
+import org.openeel.lib.directory.model.Clazz
 import org.openeel.lib.xapi.model.XapiAccount
 import org.openeel.lib.xapi.model.XapiGroup
 import org.openeel.lib.xapi.model.XapiObjectType

@@ -11,10 +11,10 @@ import org.koin.core.component.inject
 import org.koin.core.scope.Scope
 import org.openeel.lib.dataloadstate.DataLoadParams
 import org.openeel.datalayer.SchoolDataSource
-import org.openeel.datalayer.school.ClassDataSource
-import org.openeel.datalayer.school.model.Clazz
+import org.openeel.lib.directory.resources.ClassDataSource
+import org.openeel.lib.directory.model.Clazz
 import org.openeel.datalayer.shared.paging.EmptyPagingSourceFactory
-import org.openeel.datalayer.shared.paging.IPagingSourceFactory
+import org.openeel.lib.directory.paging.IPagingSourceFactory
 import org.openeel.datalayer.shared.paging.PagingSourceFactoryHolder
 import org.openeel.shared.domain.account.AppAccountManager
 import org.openeel.shared.generated.resources.Res
@@ -27,7 +27,7 @@ import org.openeel.shared.navigation.ClazzEdit
 import org.openeel.shared.navigation.NavCommand
 import org.openeel.shared.util.SortOrderOption
 import org.openeel.shared.util.ext.asUiText
-import org.openeel.datalayer.school.model.PermissionFlags
+import org.openeel.lib.directory.model.PermissionFlags
 import org.openeel.datalayer.school.writequeue.EnqueueRunPullSyncUseCase
 import org.openeel.shared.domain.permissions.CheckSchoolPermissionsUseCase
 import org.openeel.shared.viewmodel.OpenEelViewModel

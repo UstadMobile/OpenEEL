@@ -6,8 +6,8 @@ import org.openeel.lib.dataloadstate.DataLoadParams
 import org.openeel.lib.dataloadstate.DataLoadState
 import org.openeel.datalayer.school.model.SchoolPermissionGrant
 import org.openeel.lib.directory.WritableDataSource
-import org.openeel.datalayer.shared.paging.IPagingSourceFactory
-import org.openeel.datalayer.shared.params.GetListCommonParams
+import org.openeel.lib.directory.paging.IPagingSourceFactory
+import org.openeel.lib.directory.params.GetListCommonParams
 
 interface SchoolPermissionGrantDataSource: WritableDataSource<SchoolPermissionGrant> {
 

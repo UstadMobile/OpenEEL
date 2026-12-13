@@ -10,9 +10,9 @@ import org.openeel.lib.dataloadstate.ext.combineWithRemoteIfNotNull
 import org.openeel.datalayer.ext.updateFromRemoteIfNeeded
 import org.openeel.datalayer.ext.updateFromRemoteListIfNeeded
 import org.openeel.datalayer.networkvalidation.ExtendedDataSourceValidationHelper
-import org.openeel.datalayer.school.PersonQrCodeBadgeDataSourceLocal
-import org.openeel.datalayer.school.PersonQrBadgeDataSource
-import org.openeel.datalayer.school.model.PersonQrBadge
+import org.openeel.lib.directory.resources.PersonQrCodeBadgeDataSourceLocal
+import org.openeel.lib.directory.resources.PersonQrBadgeDataSource
+import org.openeel.lib.directory.model.PersonQrBadge
 import org.openeel.datalayer.school.writequeue.RemoteWriteQueue
 import org.openeel.datalayer.school.writequeue.WriteQueueItem
 import org.openeel.datalayer.shared.DataLayerTags

@@ -5,11 +5,11 @@ import io.ktor.http.Url
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 import org.openeel.datalayer.respect.model.SchoolDirectoryEntry
-import org.openeel.datalayer.school.ext.newUserInviteUid
-import org.openeel.datalayer.school.model.Invite2
-import org.openeel.datalayer.school.model.NewUserInvite
+import org.openeel.lib.directory.ext.newUserInviteUid
+import org.openeel.lib.directory.model.Invite2
+import org.openeel.lib.directory.model.NewUserInvite
 import org.openeel.lib.directory.model.PersonRoleEnum
-import org.openeel.datalayer.school.model.StatusEnum
+import org.openeel.lib.directory.model.StatusEnum
 import org.openeel.lib.opds.model.LangMapStringValue
 import org.openeel.libutil.ext.normalizeForEndpoint
 import org.openeel.libutil.ext.sanitizedForFilename

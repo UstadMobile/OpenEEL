@@ -18,8 +18,8 @@ import org.openeel.datalayer.ext.useValidationCacheControl
 import org.openeel.datalayer.http.ext.appendCommonListParams
 import org.openeel.datalayer.http.ext.respectEndpointUrl
 import org.openeel.datalayer.networkvalidation.ExtendedDataSourceValidationHelper
-import org.openeel.datalayer.school.PersonPasswordDataSource
-import org.openeel.datalayer.school.model.PersonPassword
+import org.openeel.lib.directory.resources.PersonPasswordDataSource
+import org.openeel.lib.directory.model.PersonPassword
 import org.openeel.datalayer.schooldirectory.SchoolDirectoryEntryResource
 
 class PersonPasswordDataSourceHttpClient(

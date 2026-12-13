@@ -5,7 +5,7 @@ import androidx.room.PrimaryKey
 import kotlinx.datetime.LocalDate
 import kotlinx.serialization.json.JsonObject
 import org.openeel.lib.directory.model.EnrollmentRoleEnum
-import org.openeel.datalayer.school.model.StatusEnum
+import org.openeel.lib.directory.model.StatusEnum
 import kotlin.time.Clock
 import kotlin.time.Instant
 

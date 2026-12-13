@@ -27,6 +27,8 @@ kotlin {
             api(libs.openeel.thriftyhttp.ihttp.core)
             api(libs.openeel.common.serializers)
             api(libs.ktor.client.core)
+            api(libs.androidx.paging.common)
+            api(projects.libUtil)
             implementation(libs.kotlinx.serialization.json)
             api(libs.kotlinx.date.time)
         }

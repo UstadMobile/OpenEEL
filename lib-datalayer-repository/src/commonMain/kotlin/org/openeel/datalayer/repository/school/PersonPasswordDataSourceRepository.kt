@@ -7,9 +7,9 @@ import org.openeel.lib.dataloadstate.DataLoadState
 import org.openeel.lib.dataloadstate.ext.combineWithRemote
 import org.openeel.datalayer.ext.updateFromRemoteListIfNeeded
 import org.openeel.datalayer.networkvalidation.ExtendedDataSourceValidationHelper
-import org.openeel.datalayer.school.PersonPasswordDataSource
-import org.openeel.datalayer.school.PersonPasswordDataSourceLocal
-import org.openeel.datalayer.school.model.PersonPassword
+import org.openeel.lib.directory.resources.PersonPasswordDataSource
+import org.openeel.lib.directory.resources.PersonPasswordDataSourceLocal
+import org.openeel.lib.directory.model.PersonPassword
 import org.openeel.datalayer.school.writequeue.RemoteWriteQueue
 import org.openeel.datalayer.school.writequeue.WriteQueueItem
 import org.openeel.datalayer.shared.RepositoryModelDataSource

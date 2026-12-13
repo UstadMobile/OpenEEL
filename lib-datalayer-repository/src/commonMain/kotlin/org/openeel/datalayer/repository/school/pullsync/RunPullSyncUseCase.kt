@@ -6,11 +6,11 @@ import org.openeel.lib.dataloadstate.DataLoadParams
 import org.openeel.datalayer.SchoolDataSource
 import org.openeel.lib.dataloadstate.ext.dataOrNull
 import org.openeel.lib.dataloadstate.ext.isLoadedOrNotModified
-import org.openeel.datalayer.school.EnrollmentDataSource
-import org.openeel.datalayer.school.model.Enrollment
+import org.openeel.lib.directory.resources.EnrollmentDataSource
+import org.openeel.lib.directory.model.Enrollment
 import org.openeel.datalayer.school.model.PullSyncStatus
 import org.openeel.datalayer.shared.pullsync.PullSyncTracker
-import org.openeel.datalayer.shared.params.GetListCommonParams
+import org.openeel.lib.directory.params.GetListCommonParams
 import java.lang.IllegalStateException
 import kotlin.time.Instant
 

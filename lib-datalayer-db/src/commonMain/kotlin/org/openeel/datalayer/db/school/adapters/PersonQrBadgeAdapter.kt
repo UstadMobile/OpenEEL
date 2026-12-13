@@ -2,7 +2,7 @@ package org.openeel.datalayer.db.school.adapters
 
 import org.openeel.datalayer.UidNumberMapper
 import org.openeel.datalayer.db.school.entities.PersonQrBadgeEntity
-import org.openeel.datalayer.school.model.PersonQrBadge
+import org.openeel.lib.directory.model.PersonQrBadge
 
 fun PersonQrBadge.asEntity(
     uidNumberMapper: UidNumberMapper

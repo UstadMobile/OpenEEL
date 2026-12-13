@@ -5,7 +5,7 @@ import androidx.compose.runtime.remember
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingSource
-import org.openeel.datalayer.shared.paging.IPagingSourceFactory
+import org.openeel.lib.directory.paging.IPagingSourceFactory
 
 const val DEFAULT_PAGE_SIZE = 20
 

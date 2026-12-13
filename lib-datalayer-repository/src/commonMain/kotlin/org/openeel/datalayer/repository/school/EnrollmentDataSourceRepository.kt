@@ -12,14 +12,14 @@ import org.openeel.datalayer.ext.updateFromRemoteListIfNeeded
 import org.openeel.datalayer.networkvalidation.ExtendedDataSourceValidationHelper
 import org.openeel.datalayer.repository.shared.paging.RepositoryPagingSourceFactory
 import org.openeel.datalayer.repository.shared.paging.loadAndUpdateLocal2
-import org.openeel.datalayer.school.EnrollmentDataSource
-import org.openeel.datalayer.school.EnrollmentDataSourceLocal
-import org.openeel.datalayer.school.model.Enrollment
+import org.openeel.lib.directory.resources.EnrollmentDataSource
+import org.openeel.lib.directory.resources.EnrollmentDataSourceLocal
+import org.openeel.lib.directory.model.Enrollment
 import org.openeel.datalayer.school.writequeue.RemoteWriteQueue
 import org.openeel.datalayer.school.writequeue.WriteQueueItem
 import org.openeel.datalayer.shared.DataLayerTags
 import org.openeel.datalayer.shared.RepositoryModelDataSource
-import org.openeel.datalayer.shared.paging.IPagingSourceFactory
+import org.openeel.lib.directory.paging.IPagingSourceFactory
 import org.openeel.libutil.util.time.systemTimeInMillis
 
 class EnrollmentDataSourceRepository(

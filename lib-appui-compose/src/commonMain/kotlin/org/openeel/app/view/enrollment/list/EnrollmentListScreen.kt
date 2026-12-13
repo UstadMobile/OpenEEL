@@ -25,8 +25,8 @@ import org.openeel.app.components.openEelPagingItems
 import org.openeel.app.components.openEelRememberPager
 import org.openeel.datalayer.db.school.ext.fullName
 import org.openeel.lib.dataloadstate.ext.dataOrNull
-import org.openeel.datalayer.school.EnrollmentDataSource
-import org.openeel.datalayer.school.model.Enrollment
+import org.openeel.lib.directory.resources.EnrollmentDataSource
+import org.openeel.lib.directory.model.Enrollment
 import org.openeel.shared.generated.resources.Res
 import org.openeel.shared.generated.resources.delete
 import org.openeel.shared.generated.resources.edit

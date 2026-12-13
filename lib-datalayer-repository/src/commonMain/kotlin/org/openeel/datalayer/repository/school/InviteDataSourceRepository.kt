@@ -9,13 +9,13 @@ import org.openeel.datalayer.ext.updateFromRemoteIfNeeded
 import org.openeel.datalayer.networkvalidation.ExtendedDataSourceValidationHelper
 import org.openeel.datalayer.repository.shared.paging.RepositoryPagingSourceFactory
 import org.openeel.datalayer.repository.shared.paging.loadAndUpdateLocal2
-import org.openeel.datalayer.school.InviteDataSource
-import org.openeel.datalayer.school.InviteDataSourceLocal
-import org.openeel.datalayer.school.model.Invite2
+import org.openeel.lib.directory.resources.InviteDataSource
+import org.openeel.lib.directory.resources.InviteDataSourceLocal
+import org.openeel.lib.directory.model.Invite2
 import org.openeel.datalayer.school.writequeue.RemoteWriteQueue
 import org.openeel.datalayer.school.writequeue.WriteQueueItem
 import org.openeel.datalayer.shared.RepositoryModelDataSource
-import org.openeel.datalayer.shared.paging.IPagingSourceFactory
+import org.openeel.lib.directory.paging.IPagingSourceFactory
 
 class InviteDataSourceRepository(
     override val local: InviteDataSourceLocal,

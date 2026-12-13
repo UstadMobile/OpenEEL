@@ -1,6 +1,6 @@
 package org.openeel.shared.domain.account.invite
 
-import org.openeel.datalayer.school.model.Invite2
+import org.openeel.lib.directory.model.Invite2
 
 /**
  * UseCase to create an invite when datasource is not yet available (eg system default invites for

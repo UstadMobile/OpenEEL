@@ -1,13 +1,13 @@
 package org.openeel.datalayer
 
 import org.openeel.datalayer.school.opds.OpdsPublicationDataSourceLocal
-import org.openeel.datalayer.school.ClassDataSourceLocal
-import org.openeel.datalayer.school.EnrollmentDataSourceLocal
-import org.openeel.datalayer.school.InviteDataSourceLocal
+import org.openeel.lib.directory.resources.ClassDataSourceLocal
+import org.openeel.lib.directory.resources.EnrollmentDataSourceLocal
+import org.openeel.lib.directory.resources.InviteDataSourceLocal
 import org.openeel.datalayer.school.PersonDataSourceLocal
-import org.openeel.datalayer.school.PersonPasskeyDataSourceLocal
-import org.openeel.datalayer.school.PersonPasswordDataSourceLocal
-import org.openeel.datalayer.school.PersonQrCodeBadgeDataSourceLocal
+import org.openeel.lib.directory.resources.PersonPasskeyDataSourceLocal
+import org.openeel.lib.directory.resources.PersonPasswordDataSourceLocal
+import org.openeel.lib.directory.resources.PersonQrCodeBadgeDataSourceLocal
 import org.openeel.datalayer.school.ReportDataSourceLocal
 import org.openeel.datalayer.school.SchoolPermissionGrantDataSourceLocal
 import org.openeel.datalayer.school.opds.OpdsFeedDataSourceLocal

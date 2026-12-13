@@ -1,6 +1,6 @@
 package org.openeel.datalayer.schooldirectory
 
 import org.openeel.datalayer.respect.model.SchoolDirectoryEntry
-import org.openeel.datalayer.shared.LocalModelDataSource
+import org.openeel.lib.directory.LocalModelDataSource
 
 interface SchoolDirectoryEntryResourceLocal: SchoolDirectoryEntryResource, LocalModelDataSource<SchoolDirectoryEntry>

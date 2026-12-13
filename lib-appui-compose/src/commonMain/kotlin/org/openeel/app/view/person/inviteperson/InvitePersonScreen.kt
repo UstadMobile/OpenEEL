@@ -44,8 +44,8 @@ import org.openeel.app.components.OpenEelExposedDropDownMenuField
 import org.openeel.app.components.defaultItemPadding
 import org.openeel.app.components.uiTextStringResource
 import org.openeel.lib.dataloadstate.ext.dataOrNull
-import org.openeel.datalayer.school.model.ClassInvite
-import org.openeel.datalayer.school.model.ClassInviteModeEnum
+import org.openeel.lib.directory.model.ClassInvite
+import org.openeel.lib.directory.model.ClassInviteModeEnum
 import org.openeel.lib.directory.model.PersonRoleEnum
 import org.openeel.shared.generated.resources.Res
 import org.openeel.shared.generated.resources.approval_not_required_until

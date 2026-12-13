@@ -4,7 +4,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.serialization.Serializable
 import org.openeel.credentials.passkey.OpenEelCredential
 import org.openeel.datalayer.school.model.DeviceInfo
-import org.openeel.datalayer.school.model.Invite2
+import org.openeel.lib.directory.model.Invite2
 import org.openeel.lib.directory.model.PersonGenderEnum
 
 /**

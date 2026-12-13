@@ -1,6 +1,6 @@
 package org.openeel.shared.domain.account.setpassword
 
-import org.openeel.datalayer.school.model.PersonPassword
+import org.openeel.lib.directory.model.PersonPassword
 import org.openeel.libutil.ext.randomString
 
 interface EncryptPersonPasswordUseCase {

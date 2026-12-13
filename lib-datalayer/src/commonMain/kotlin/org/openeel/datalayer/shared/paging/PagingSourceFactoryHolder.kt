@@ -5,6 +5,7 @@ import io.github.aakira.napier.Napier
 import kotlinx.atomicfu.atomic
 import kotlinx.atomicfu.locks.ReentrantLock
 import kotlinx.atomicfu.locks.withLock
+import org.openeel.lib.directory.paging.IPagingSourceFactory
 
 /**
  * The PagingSourceFactoryHolder is used by ViewModel to:

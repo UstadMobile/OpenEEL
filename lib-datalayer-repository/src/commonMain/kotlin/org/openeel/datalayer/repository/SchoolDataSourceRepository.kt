@@ -16,7 +16,7 @@ import org.openeel.datalayer.repository.school.PersonQrCodeBadgeDataSourceReposi
 import org.openeel.datalayer.repository.school.SchoolPermissionGrantDataSourceRepository
 import org.openeel.datalayer.repository.school.xapi.XapiResourceRepository
 import org.openeel.datalayer.school.IndicatorDataSource
-import org.openeel.datalayer.school.PersonPasskeyDataSource
+import org.openeel.lib.directory.resources.PersonPasskeyDataSource
 import org.openeel.datalayer.school.ReportDataSource
 import org.openeel.datalayer.school.opds.OpdsPublicationDataSource
 import org.openeel.datalayer.school.writequeue.RemoteWriteQueue

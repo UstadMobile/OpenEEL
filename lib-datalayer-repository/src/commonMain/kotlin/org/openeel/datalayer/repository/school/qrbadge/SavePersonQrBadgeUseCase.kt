@@ -1,9 +1,9 @@
 package org.openeel.datalayer.repository.school.qrbadge
 
 import io.ktor.http.Url
-import org.openeel.datalayer.school.PersonQrBadgeDataSource
-import org.openeel.datalayer.school.model.PersonQrBadge
-import org.openeel.datalayer.school.model.StatusEnum
+import org.openeel.lib.directory.resources.PersonQrBadgeDataSource
+import org.openeel.lib.directory.model.PersonQrBadge
+import org.openeel.lib.directory.model.StatusEnum
 import org.openeel.lib.dataloadstate.DataLoadParams
 import org.openeel.lib.dataloadstate.ext.dataOrNull
 import kotlin.time.Clock

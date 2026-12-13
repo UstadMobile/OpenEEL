@@ -4,7 +4,7 @@ import org.koin.core.component.KoinComponent
 import org.openeel.datalayer.UidNumberMapper
 import org.openeel.datalayer.db.SchoolDatabase
 import org.openeel.datalayer.db.school.adapters.toEntity
-import org.openeel.datalayer.school.model.Invite2
+import org.openeel.lib.directory.model.Invite2
 
 /**
  * Used to create invites before datasource is available. This is invoked only on the server side

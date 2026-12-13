@@ -17,7 +17,7 @@ import org.openeel.lib.dataloadstate.DataLoadState
 import org.openeel.lib.dataloadstate.DataLoadingState
 import org.openeel.datalayer.SchoolDataSource
 import org.openeel.datalayer.school.adapters.toPersonPasskey
-import org.openeel.datalayer.school.model.PersonPasskey
+import org.openeel.lib.directory.model.PersonPasskey
 import org.openeel.shared.domain.account.AppAccountManager
 import org.openeel.shared.domain.getdeviceinfo.GetDeviceInfoUseCase
 import org.openeel.shared.domain.getdeviceinfo.toUserFriendlyString

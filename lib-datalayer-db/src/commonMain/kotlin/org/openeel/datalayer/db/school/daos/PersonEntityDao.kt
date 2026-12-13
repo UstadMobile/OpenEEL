@@ -10,10 +10,10 @@ import kotlinx.coroutines.flow.Flow
 import org.openeel.datalayer.db.school.entities.LastModifiedAndPermission
 import org.openeel.datalayer.db.school.entities.PersonEntity
 import org.openeel.datalayer.db.school.entities.PersonEntityWithRoles
-import org.openeel.datalayer.school.model.PermissionFlags
+import org.openeel.lib.directory.model.PermissionFlags
 import org.openeel.lib.directory.model.PersonRoleEnum
 import org.openeel.lib.directory.model.PersonStatusEnum
-import org.openeel.datalayer.school.model.StatusEnum
+import org.openeel.lib.directory.model.StatusEnum
 import org.openeel.datalayer.school.model.composites.PersonListDetails
 import org.openeel.libutil.util.time.TimeConstants
 import org.openeel.libutil.util.time.systemTimeInMillis

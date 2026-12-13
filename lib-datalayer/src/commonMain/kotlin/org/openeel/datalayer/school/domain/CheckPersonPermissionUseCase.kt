@@ -1,6 +1,6 @@
 package org.openeel.datalayer.school.domain
 
-import org.openeel.datalayer.school.model.PermissionFlags
+import org.openeel.lib.directory.model.PermissionFlags
 import org.openeel.lib.directory.model.PersonRoleEnum
 
 /**

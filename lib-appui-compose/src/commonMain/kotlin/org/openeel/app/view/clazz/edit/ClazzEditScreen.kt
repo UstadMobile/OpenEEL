@@ -17,7 +17,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.openeel.app.components.defaultItemPadding
 import org.openeel.app.components.uiTextStringResource
 import org.openeel.lib.dataloadstate.ext.dataOrNull
-import org.openeel.datalayer.school.model.Clazz
+import org.openeel.lib.directory.model.Clazz
 import org.openeel.shared.generated.resources.Res
 import org.openeel.shared.generated.resources.class_name
 import org.openeel.shared.generated.resources.description

@@ -6,7 +6,7 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.toLocalDateTime
 import org.openeel.lib.directory.model.PersonRoleEnum
-import org.openeel.datalayer.school.model.StatusEnum
+import org.openeel.lib.directory.model.StatusEnum
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import org.openeel.datalayer.db.school.xapi.entities.XapiActivityInteractionEntityPropEnum
@@ -15,7 +15,7 @@ import org.openeel.datalayer.db.school.xapi.entities.XapiActorEntityTypeEnum
 import org.openeel.datalayer.db.school.xapi.entities.XapiStatementContextActivityJoinTypeEnum
 import org.openeel.datalayer.db.school.xapi.entities.XapiStatementEntityObjectTypeEnum
 import org.openeel.datalayer.school.model.AssignmentAssigneeRefTypeEnum
-import org.openeel.datalayer.school.model.ClassInviteModeEnum
+import org.openeel.lib.directory.model.ClassInviteModeEnum
 import org.openeel.lib.directory.model.EnrollmentRoleEnum
 import org.openeel.lib.directory.model.PersonGenderEnum
 import org.openeel.lib.directory.model.PersonStatusEnum

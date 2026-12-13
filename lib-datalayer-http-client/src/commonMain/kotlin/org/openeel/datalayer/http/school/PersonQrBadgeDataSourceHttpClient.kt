@@ -21,10 +21,10 @@ import org.openeel.datalayer.http.ext.appendCommonListParams
 import org.openeel.datalayer.http.ext.appendIfNotNull
 import org.openeel.datalayer.http.ext.respectEndpointUrl
 import org.openeel.datalayer.networkvalidation.ExtendedDataSourceValidationHelper
-import org.openeel.datalayer.school.PersonQrBadgeDataSource
-import org.openeel.datalayer.school.model.PersonQrBadge
+import org.openeel.lib.directory.resources.PersonQrBadgeDataSource
+import org.openeel.lib.directory.model.PersonQrBadge
 import org.openeel.datalayer.schooldirectory.SchoolDirectoryEntryResource
-import org.openeel.datalayer.shared.params.GetListCommonParams
+import org.openeel.lib.directory.params.GetListCommonParams
 
 class PersonQrBadgeDataSourceHttpClient(
     override val schoolUrl: Url,

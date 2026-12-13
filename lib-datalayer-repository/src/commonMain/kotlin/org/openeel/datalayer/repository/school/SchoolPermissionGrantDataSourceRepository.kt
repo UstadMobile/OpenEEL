@@ -16,7 +16,7 @@ import org.openeel.datalayer.school.model.SchoolPermissionGrant
 import org.openeel.datalayer.school.writequeue.RemoteWriteQueue
 import org.openeel.datalayer.school.writequeue.WriteQueueItem
 import org.openeel.datalayer.shared.RepositoryModelDataSource
-import org.openeel.datalayer.shared.paging.IPagingSourceFactory
+import org.openeel.lib.directory.paging.IPagingSourceFactory
 import org.openeel.libutil.util.time.systemTimeInMillis
 
 class SchoolPermissionGrantDataSourceRepository(

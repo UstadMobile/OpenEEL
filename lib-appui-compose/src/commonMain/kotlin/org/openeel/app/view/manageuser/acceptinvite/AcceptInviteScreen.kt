@@ -38,8 +38,8 @@ import org.openeel.app.components.OpenEelDetailField
 import org.openeel.app.components.defaultItemPadding
 import org.openeel.app.components.langMapString
 import org.openeel.app.components.uiTextStringResource
-import org.openeel.datalayer.school.model.ClassInvite
-import org.openeel.datalayer.school.model.NewUserInvite
+import org.openeel.lib.directory.model.ClassInvite
+import org.openeel.lib.directory.model.NewUserInvite
 import org.openeel.shared.generated.resources.Res
 import org.openeel.shared.generated.resources.class_name
 import org.openeel.shared.generated.resources.device_name

@@ -14,10 +14,10 @@ import org.openeel.datalayer.db.SchoolDatabase
 import org.openeel.datalayer.db.school.adapters.asEntity
 import org.openeel.datalayer.db.school.adapters.asModel
 import org.openeel.datalayer.exceptions.ForbiddenException
-import org.openeel.datalayer.school.PersonQrCodeBadgeDataSourceLocal
-import org.openeel.datalayer.school.PersonQrBadgeDataSource
+import org.openeel.lib.directory.resources.PersonQrCodeBadgeDataSourceLocal
+import org.openeel.lib.directory.resources.PersonQrBadgeDataSource
 import org.openeel.datalayer.school.domain.CheckPersonPermissionUseCase
-import org.openeel.datalayer.school.model.PersonQrBadge
+import org.openeel.lib.directory.model.PersonQrBadge
 import kotlin.time.Clock
 
 class PersonQrBadgeDataSourceDb(

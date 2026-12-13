@@ -11,7 +11,7 @@ import io.ktor.server.routing.get
 import io.ktor.server.routing.post
 import org.openeel.lib.dataloadstate.DataLoadParams
 import org.openeel.datalayer.SchoolDataSource
-import org.openeel.datalayer.school.EnrollmentDataSource
+import org.openeel.lib.directory.resources.EnrollmentDataSource
 import org.openeel.datalayer.school.domain.GetPermissionLastModifiedUseCase
 import org.openeel.server.util.ext.offsetLimitPagingLoadParams
 import org.openeel.server.util.ext.getUserAccountScope

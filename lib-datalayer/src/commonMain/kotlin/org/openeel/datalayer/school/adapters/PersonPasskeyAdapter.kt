@@ -4,7 +4,7 @@ import io.ktor.util.decodeBase64Bytes
 import kotlinx.serialization.json.Json
 import org.openeel.credentials.passkey.CreatePasskeyUseCase
 import org.openeel.credentials.passkey.model.ClientDataJSON
-import org.openeel.datalayer.school.model.PersonPasskey
+import org.openeel.lib.directory.model.PersonPasskey
 import kotlin.time.Clock
 
 fun CreatePasskeyUseCase.PasskeyCreatedResult.toPersonPasskey(

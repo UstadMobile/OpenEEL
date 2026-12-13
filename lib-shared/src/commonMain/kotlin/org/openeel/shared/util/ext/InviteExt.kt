@@ -1,11 +1,11 @@
 package org.openeel.shared.util.ext
 
 import org.jetbrains.compose.resources.StringResource
-import org.openeel.datalayer.school.model.ClassInvite
-import org.openeel.datalayer.school.model.ClassInviteModeEnum
-import org.openeel.datalayer.school.model.FamilyMemberInvite
-import org.openeel.datalayer.school.model.Invite2
-import org.openeel.datalayer.school.model.NewUserInvite
+import org.openeel.lib.directory.model.ClassInvite
+import org.openeel.lib.directory.model.ClassInviteModeEnum
+import org.openeel.lib.directory.model.FamilyMemberInvite
+import org.openeel.lib.directory.model.Invite2
+import org.openeel.lib.directory.model.NewUserInvite
 import org.openeel.lib.directory.model.PersonRoleEnum
 
 val Invite2.roleLabel: StringResource

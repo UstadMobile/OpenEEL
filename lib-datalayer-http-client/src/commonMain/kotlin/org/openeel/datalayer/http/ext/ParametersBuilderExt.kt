@@ -2,7 +2,7 @@ package org.openeel.datalayer.http.ext
 
 import io.ktor.http.ParametersBuilder
 import org.openeel.lib.dataloadstate.DataLayerParams
-import org.openeel.datalayer.shared.params.GetListCommonParams
+import org.openeel.lib.directory.params.GetListCommonParams
 import kotlin.uuid.Uuid
 
 fun ParametersBuilder.appendIfNotNull(

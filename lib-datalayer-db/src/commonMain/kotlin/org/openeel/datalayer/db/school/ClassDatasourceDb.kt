@@ -16,11 +16,11 @@ import org.openeel.datalayer.db.school.adapters.toClassEntities
 import org.openeel.datalayer.db.school.adapters.toEntities
 import org.openeel.datalayer.db.school.adapters.toModel
 import org.openeel.datalayer.exceptions.ForbiddenException
-import org.openeel.datalayer.school.ClassDataSource
-import org.openeel.datalayer.school.ClassDataSourceLocal
-import org.openeel.datalayer.school.model.Clazz
-import org.openeel.datalayer.school.model.PermissionFlags
-import org.openeel.datalayer.shared.paging.IPagingSourceFactory
+import org.openeel.lib.directory.resources.ClassDataSource
+import org.openeel.lib.directory.resources.ClassDataSourceLocal
+import org.openeel.lib.directory.model.Clazz
+import org.openeel.lib.directory.model.PermissionFlags
+import org.openeel.lib.directory.paging.IPagingSourceFactory
 import org.openeel.datalayer.shared.paging.map
 import kotlin.collections.map
 import kotlin.time.Clock

@@ -2,11 +2,11 @@ package org.openeel.datalayer.db.school.adapters
 
 import org.openeel.datalayer.UidNumberMapper
 import org.openeel.datalayer.db.school.entities.InviteEntity
-import org.openeel.datalayer.school.model.ClassInvite
-import org.openeel.datalayer.school.model.ClassInviteModeEnum
-import org.openeel.datalayer.school.model.FamilyMemberInvite
-import org.openeel.datalayer.school.model.Invite2
-import org.openeel.datalayer.school.model.NewUserInvite
+import org.openeel.lib.directory.model.ClassInvite
+import org.openeel.lib.directory.model.ClassInviteModeEnum
+import org.openeel.lib.directory.model.FamilyMemberInvite
+import org.openeel.lib.directory.model.Invite2
+import org.openeel.lib.directory.model.NewUserInvite
 
 fun InviteEntity.toModel(): Invite2 {
     return when {
