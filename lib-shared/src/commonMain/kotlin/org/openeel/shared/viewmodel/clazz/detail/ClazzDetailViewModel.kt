@@ -25,9 +25,6 @@ import org.openeel.datalayer.school.model.Enrollment
 import org.openeel.lib.directory.model.EnrollmentRoleEnum
 import org.openeel.lib.directory.model.Person
 import org.openeel.datalayer.school.model.StatusEnum
-import org.openeel.datalayer.shared.paging.EmptyPagingSourceFactory
-import org.openeel.datalayer.shared.paging.IPagingSourceFactory
-import org.openeel.datalayer.shared.paging.PagingSourceFactoryHolder
 import org.openeel.libutil.util.time.localDateInCurrentTimeZone
 import org.openeel.shared.domain.account.AppAccountManager
 import org.openeel.shared.domain.account.invite.ApproveOrDeclineInviteRequestUseCase
@@ -70,10 +67,10 @@ import kotlin.getValue
 import kotlin.time.Clock
 
 data class ClazzDetailUiState(
-    val teachers: IPagingSourceFactory<Int, Person> = EmptyPagingSourceFactory() ,
-    val students: IPagingSourceFactory<Int, Person> = EmptyPagingSourceFactory(),
-    val pendingTeachers:IPagingSourceFactory<Int, Person> = EmptyPagingSourceFactory() ,
-    val pendingStudents: IPagingSourceFactory<Int, Person> = EmptyPagingSourceFactory() ,
+    val teachers: DataLoadState<List<Person>> = DataLoadingState(),
+    val students: DataLoadState<List<Person>> = DataLoadingState(),
+    val pendingTeachers: DataLoadState<List<Person>> = DataLoadingState(),
+    val pendingStudents: DataLoadState<List<Person>> = DataLoadingState(),
 
     val listOfPending: List<Person> = emptyList(),
     val chipOptions: List<FilterChipsOption> = emptyList(),
@@ -124,26 +121,23 @@ class ClazzDetailViewModel(
 
     private val updateClazzStudentXapiGroupUseCase: UpdateClazzStudentXapiGroupUseCase by inject()
 
-    private fun pagingSourceByRole(role: EnrollmentRoleEnum): PagingSourceFactoryHolder<Int, Person> {
-        return PagingSourceFactoryHolder {
-            schoolDataSource.personDataSource.listAsPagingSource(
+    private fun collectPersonsForRole(
+        role: EnrollmentRoleEnum,
+        updateState: (ClazzDetailUiState, DataLoadState<List<Person>>) -> ClazzDetailUiState,
+    ) {
+        viewModelScope.launch {
+            schoolDataSource.personDataSource.listAsFlow(
                 loadParams = DataLoadParams(),
                 params = PersonDirectoryResource.GetListParams(
                     filterByClazzUid = route.guid,
                     filterByEnrolmentRole = role,
                     inClassOnDay = localDateInCurrentTimeZone(),
                 )
-            )
+            ).collect { persons ->
+                _uiState.update { updateState(it, persons) }
+            }
         }
     }
-
-    private val teacherPagingSource =  pagingSourceByRole(EnrollmentRoleEnum.TEACHER)
-
-    private val studentPagingSource =  pagingSourceByRole(EnrollmentRoleEnum.STUDENT)
-
-    private val teachersPendingPagingSource = pagingSourceByRole(EnrollmentRoleEnum.PENDING_TEACHER)
-
-    private val studentsPendingPagingSource = pagingSourceByRole(EnrollmentRoleEnum.PENDING_STUDENT)
 
     private val enqueuePullSyncUseCase: EnqueueRunPullSyncUseCase by inject()
 
@@ -163,10 +157,6 @@ class ClazzDetailViewModel(
 
         _uiState.update {
             it.copy(
-                teachers = teacherPagingSource,
-                students = studentPagingSource,
-                pendingTeachers = teachersPendingPagingSource,
-                pendingStudents = studentsPendingPagingSource,
                 sortOptions = listOf(
                     SortOrderOption(
                         fieldMessageId = Res.string.first_name, flag = 1, order = true
@@ -179,6 +169,19 @@ class ClazzDetailViewModel(
                     FilterChipsOption(Res.string.active.asUiText())
                 ),
             )
+        }
+
+        collectPersonsForRole(EnrollmentRoleEnum.TEACHER) { state, persons ->
+            state.copy(teachers = persons)
+        }
+        collectPersonsForRole(EnrollmentRoleEnum.STUDENT) { state, persons ->
+            state.copy(students = persons)
+        }
+        collectPersonsForRole(EnrollmentRoleEnum.PENDING_TEACHER) { state, persons ->
+            state.copy(pendingTeachers = persons)
+        }
+        collectPersonsForRole(EnrollmentRoleEnum.PENDING_STUDENT) { state, persons ->
+            state.copy(pendingStudents = persons)
         }
 
 

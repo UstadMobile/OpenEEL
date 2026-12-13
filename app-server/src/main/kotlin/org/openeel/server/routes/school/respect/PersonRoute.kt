@@ -14,9 +14,8 @@ import org.openeel.datalayer.SchoolDataSource
 import org.openeel.datalayer.school.BuiltinPersonDirectoryResource
 import org.openeel.lib.directory.model.Person
 import org.openeel.lib.directory.resources.PersonDirectoryResource
-import org.openeel.server.util.ext.offsetLimitPagingLoadParams
 import org.openeel.server.util.ext.getUserAccountScope
-import org.openeel.server.util.ext.respondOffsetLimitPaging
+import org.openeel.lib.dataloadstate.ktorserver.respondDataLoadState
 
 @Suppress("FunctionName")
 fun Route.PersonRoute(
@@ -25,19 +24,15 @@ fun Route.PersonRoute(
     },
 ) {
     get(BuiltinPersonDirectoryResource.ENDPOINT_NAME) {
-        val schoolDataSource = schoolDataSource(call)
         call.response.header(HttpHeaders.Vary, HttpHeaders.Authorization)
-        val getListParams = PersonDirectoryResource.GetListParams.fromParams(
-            call.request.queryParameters
-        )
 
-        val loadParams = call.request.queryParameters.offsetLimitPagingLoadParams()
-
-        call.respondOffsetLimitPaging(
-            params = loadParams,
-            pagingSource = schoolDataSource.personDataSource.listAsPagingSource(
-                DataLoadParams(), getListParams
-            ).invoke()
+        call.respondDataLoadState(
+            schoolDataSource(call).personDataSource.list(
+                loadParams = DataLoadParams(),
+                params = PersonDirectoryResource.GetListParams.fromParams(
+                    call.request.queryParameters
+                ),
+            )
         )
     }
 

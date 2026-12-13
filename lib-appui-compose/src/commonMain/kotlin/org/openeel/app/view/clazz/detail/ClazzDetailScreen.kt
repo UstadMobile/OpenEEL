@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.MoreVert
@@ -25,12 +26,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.unit.dp
-import androidx.paging.compose.collectAsLazyPagingItems
 import org.jetbrains.compose.resources.stringResource
 import org.openeel.app.components.OpenEelListSortHeader
 import org.openeel.app.components.OpenEelPersonAvatar
-import org.openeel.app.components.openEelPagingItems
-import org.openeel.app.components.openEelRememberPager
 import org.openeel.datalayer.db.school.ext.fullName
 import org.openeel.lib.dataloadstate.ext.dataOrNull
 import org.openeel.lib.directory.model.EnrollmentRoleEnum
@@ -95,22 +93,10 @@ fun ClazzDetailScreen(
     onClickManageEnrollments: (Person, EnrollmentRoleEnum) -> Unit,
     onClickPerson: (Person) -> Unit,
 ) {
-    val teacherPager = openEelRememberPager(uiState.teachers)
-    val studentPager = openEelRememberPager(uiState.students)
-
-    val pendingTeacherPager = openEelRememberPager(uiState.pendingTeachers)
-    val pendingStudentPager = openEelRememberPager(uiState.pendingStudents)
-
-    val teacherLazyPagingItems = teacherPager.flow.collectAsLazyPagingItems()
-    val studentLazyPagingItems = studentPager.flow.collectAsLazyPagingItems()
-    val pendingTeacherLazyPagingItems = pendingTeacherPager.flow.collectAsLazyPagingItems()
-    val pendingStudentLazyPagingItems = pendingStudentPager.flow.collectAsLazyPagingItems()
-
-    fun Person?.key(role: EnrollmentRoleEnum, index: Int): Any {
-        return this?.guid?.let {
-            Pair(it, role)
-        } ?: "${role}_$index"
-    }
+    val teachers = uiState.teachers.dataOrNull().orEmpty()
+    val students = uiState.students.dataOrNull().orEmpty()
+    val pendingTeachers = uiState.pendingTeachers.dataOrNull().orEmpty()
+    val pendingStudents = uiState.pendingStudents.dataOrNull().orEmpty()
 
 
     LazyColumn(
@@ -143,7 +129,7 @@ fun ClazzDetailScreen(
         }
 
         if ((uiState.showAddTeacher || uiState.showAddStudent) &&
-            (pendingTeacherLazyPagingItems.itemCount + pendingStudentLazyPagingItems.itemCount) > 0
+            (pendingTeachers.size + pendingStudents.size) > 0
         ) {
             item("pending_header") {
                 ListItem(
@@ -151,11 +137,8 @@ fun ClazzDetailScreen(
                         .clickable { onTogglePendingSection() },
                     headlineContent = {
                         Text(
-                            text = stringResource(Res.string.pending_requests)
-                                    + " (${
-                                pendingTeacherLazyPagingItems.itemCount
-                                        + pendingStudentLazyPagingItems.itemCount
-                            })"
+                            text = stringResource(Res.string.pending_requests) +
+                                    " (${pendingTeachers.size + pendingStudents.size})"
                         )
                     },
                     trailingContent = {
@@ -183,18 +166,14 @@ fun ClazzDetailScreen(
 
         if (uiState.isPendingExpanded) {
             if (uiState.showAddTeacher) {
-                openEelPagingItems(
-                    items = pendingTeacherLazyPagingItems,
-                    key = { person, index ->
-                        person.key(EnrollmentRoleEnum.PENDING_TEACHER, index)
-                    }
+                items(
+                    items = pendingTeachers,
+                    key = { Pair(it.guid, EnrollmentRoleEnum.PENDING_TEACHER) },
                 ) { person ->
                     ClassPendingPersonListItem(
                         person = person,
                         pendingRole = Res.string.teacher,
-                        showApproveDeclineOptions = person?.let {
-                            uiState.showApproveOption(it)
-                        } ?: false,
+                        showApproveDeclineOptions = uiState.showApproveOption(person),
                         onClickAcceptInvite = onClickAcceptInvite,
                         onClickDismissInvite = onClickDismissInvite,
                     )
@@ -202,18 +181,14 @@ fun ClazzDetailScreen(
             }
 
             if (uiState.showAddStudent) {
-                openEelPagingItems(
-                    items = pendingStudentLazyPagingItems,
-                    key = { person, index ->
-                        person.key(EnrollmentRoleEnum.PENDING_STUDENT, index)
-                    }
+                items(
+                    items = pendingStudents,
+                    key = { Pair(it.guid, EnrollmentRoleEnum.PENDING_STUDENT) },
                 ) { person ->
                     ClassPendingPersonListItem(
                         person = person,
                         pendingRole = Res.string.student,
-                        showApproveDeclineOptions = person?.let {
-                            uiState.showApproveOption(it)
-                        } ?: false,
+                        showApproveDeclineOptions = uiState.showApproveOption(person),
                         onClickAcceptInvite = onClickAcceptInvite,
                         onClickDismissInvite = onClickDismissInvite,
                     )
@@ -274,9 +249,9 @@ fun ClazzDetailScreen(
                 }
             }
 
-            openEelPagingItems(
-                items = teacherLazyPagingItems,
-                key = { person, index -> person.key(EnrollmentRoleEnum.TEACHER, index) }
+            items(
+                items = teachers,
+                key = { Pair(it.guid, EnrollmentRoleEnum.TEACHER) },
             ) { teacher ->
                 PersonListItemWithMenu(
                     person = teacher,
@@ -344,9 +319,9 @@ fun ClazzDetailScreen(
                     )
                 }
             }
-            openEelPagingItems(
-                items = studentLazyPagingItems,
-                key = { person, index -> person.key(EnrollmentRoleEnum.STUDENT, index) }
+            items(
+                items = students,
+                key = { Pair(it.guid, EnrollmentRoleEnum.STUDENT) },
             ) { student ->
                 PersonListItemWithMenu(
                     person = student,

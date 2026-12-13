@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Share
@@ -26,14 +27,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.unit.dp
-import androidx.paging.compose.collectAsLazyPagingItems
 import org.jetbrains.compose.resources.stringResource
 import org.openeel.app.components.OpenEelPersonAvatar
-import org.openeel.app.components.openEelPagingItems
-import org.openeel.app.components.openEelRememberPager
 import org.openeel.datalayer.db.school.ext.fullName
 import org.openeel.datalayer.school.BuiltinPersonDirectoryResource
 import org.openeel.datalayer.school.ext.primaryRoleOrNull
+import org.openeel.lib.dataloadstate.ext.dataOrNull
 import org.openeel.lib.directory.model.Person
 import org.openeel.datalayer.school.model.composites.PersonListDetails
 import org.openeel.shared.generated.resources.Res
@@ -70,12 +69,8 @@ fun PersonListScreen(
     onClickInvitePerson: () -> Unit,
     onTogglePendingInvites: () -> Unit,
 ) {
-    val pager = openEelRememberPager(uiState.persons)
-    val pendingPager = openEelRememberPager(uiState.pendingPersons)
-    val pendingItems = pendingPager.flow.collectAsLazyPagingItems()
-
-
-    val lazyPagingItems = pager.flow.collectAsLazyPagingItems()
+    val persons = uiState.persons.dataOrNull().orEmpty()
+    val pendingPersons = uiState.pendingPersons.dataOrNull().orEmpty()
 
     LazyColumn(modifier = Modifier.fillMaxSize()) {
         if(uiState.showAddPersonItem) {
@@ -114,13 +109,13 @@ fun PersonListScreen(
             }
         }
 
-        if (pendingItems.itemCount > 0) {
+        if (pendingPersons.isNotEmpty()) {
             item("pending_person_header") {
                 ListItem(
                     modifier = Modifier.clickable { onTogglePendingInvites() },
                     headlineContent = {
                         Text(stringResource(Res.string.pending_requests_to_join)+
-                                "(${pendingItems.itemCount})")
+                                "(${pendingPersons.size})")
                     },
                     trailingContent = {
                         Icon(
@@ -136,11 +131,8 @@ fun PersonListScreen(
         }
 
         if (uiState.isPendingExpanded) {
-            openEelPagingItems(
-                items = pendingItems,
-                key = { item, index -> (item?.guid + index.toString()) }
-            ) { person ->
-                val showApproveOption = person?.roles?.firstOrNull()?.roleEnum?.let {
+            items(items = pendingPersons, key = { it.guid }) { person ->
+                val showApproveOption = person.roles.firstOrNull()?.roleEnum?.let {
                     uiState.showApproveOption(it)
                 } ?: false
 
@@ -148,16 +140,16 @@ fun PersonListScreen(
                     modifier = Modifier.fillMaxWidth(),
                     leadingContent = {
                         OpenEelPersonAvatar(
-                            name = person?.fullName() ?: ""
+                            name = person.fullName()
                         )
                     },
                     headlineContent = {
                         Text(
-                            text = person?.fullName().orEmpty()
+                            text = person.fullName()
                         )
                     },
                     supportingContent = {
-                        person?.primaryRoleOrNull()?.also { primaryRole ->
+                        person.primaryRoleOrNull()?.also { primaryRole ->
                             Text(stringResource(primaryRole.label))
                         }
                     },
@@ -195,15 +187,15 @@ fun PersonListScreen(
             HorizontalDivider(Modifier.height(1.dp))
         }
 
-        openEelPagingItems(
-            items = lazyPagingItems,
-            key = { item, index -> item?.guid ?: index.toString() },
+        items(
+            items = persons,
+            key = { it.guid },
             contentType = { BuiltinPersonDirectoryResource.ENDPOINT_NAME },
         ) { person ->
             PersonListItem(
                 person = person,
                 modifier = Modifier.clickable {
-                    person?.also(onClickItem)
+                    onClickItem(person)
                 }
             )
         }

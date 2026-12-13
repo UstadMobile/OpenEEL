@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -21,13 +22,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
-import androidx.paging.compose.collectAsLazyPagingItems
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.openeel.app.components.OpenEelExpandCollapseListItem
 import org.openeel.app.components.defaultItemPadding
-import org.openeel.app.components.openEelPagingItems
-import org.openeel.app.components.openEelRememberPager
 import org.openeel.lib.directory.model.Person
 import org.openeel.lib.dataloadstate.ext.dataOrNull
 import org.openeel.shared.generated.resources.Res
@@ -83,12 +81,8 @@ fun SharedDevicesSettingsContent(
     onDismissBottomSheet: () -> Unit,
 ) {
     val focusManager = LocalFocusManager.current
-
-    val pager = openEelRememberPager(uiState.devices)
-    val lazyPagingItems = pager.flow.collectAsLazyPagingItems()
-
-    val pendingPager = openEelRememberPager(uiState.pendingDevices)
-    val pendingItems = pendingPager.flow.collectAsLazyPagingItems()
+    val devices = uiState.devices.dataOrNull().orEmpty()
+    val pendingDevices = uiState.pendingDevices.dataOrNull().orEmpty()
     // Handle bottom sheet dismissal
     LaunchedEffect(uiState.showBottomSheetOptions) {
         if (uiState.showBottomSheetOptions) {
@@ -139,7 +133,7 @@ fun SharedDevicesSettingsContent(
         }
 
         // Pending Requests Dropdown Section
-        if (pendingItems.itemCount > 0) {
+        if (pendingDevices.isNotEmpty()) {
             item("pending_person_header") {
                 OpenEelExpandCollapseListItem(
                     expanded = uiState.isPendingExpanded,
@@ -149,7 +143,7 @@ fun SharedDevicesSettingsContent(
                     headlineContent = {
                         Text(
                             text = stringResource(Res.string.pending_device_requests) +
-                                    " (${pendingItems.itemCount})"
+                                    " (${pendingDevices.size})"
                         )
                     },
                 )
@@ -157,28 +151,23 @@ fun SharedDevicesSettingsContent(
         }
 
         if (uiState.isPendingExpanded) {
-            openEelPagingItems(
-                items = pendingItems,
-                key = { item, index -> (item?.guid ?: "p_$index") }
-            ) { device ->
-                device?.let { device ->
-                    PendingSharedDeviceListItem(
-                        device = device,
-                        onClickAcceptOrDismissInvite = onClickAcceptOrDismissInvite,
-                    )
-                }
+            items(items = pendingDevices, key = { "pending_${it.guid}" }) { device ->
+                PendingSharedDeviceListItem(
+                    device = device,
+                    onClickAcceptOrDismissInvite = onClickAcceptOrDismissInvite,
+                )
             }
         }
 
         item("devices_heading") {
             Text(
-                text = stringResource(Res.string.devices) + " (${lazyPagingItems.itemCount})",
+                text = stringResource(Res.string.devices) + " (${devices.size})",
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.fillMaxWidth().defaultItemPadding(),
             )
         }
 
-        if (lazyPagingItems.itemCount == 0) {
+        if (devices.isEmpty()) {
             item("devices_empty") {
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -213,12 +202,12 @@ fun SharedDevicesSettingsContent(
                 }
             }
 
-            openEelPagingItems(
-                items = lazyPagingItems,
-                key = { item, index -> item?.guid ?: "a_$index" },
+            items(
+                items = devices,
+                key = { it.guid },
                 contentType = { "active_device" },
             ) { person ->
-                person?.takeIf { !uiState.isCurrentDevice(it) }?.also {
+                person.takeIf { !uiState.isCurrentDevice(it) }?.also {
                     ActiveSharedDeviceListItem(
                         person = it,
                         isCurrentDevice = uiState.isCurrentDevice(it),

@@ -17,9 +17,6 @@ import org.openeel.lib.directory.model.PersonStatusEnum
 import org.openeel.datalayer.school.model.SHARED_DEVICE_SETTINGS_ACTIVITY_ID
 import org.openeel.datalayer.school.model.SHARED_DEVICE_SETTINGS_PROFILE_ID
 import org.openeel.datalayer.school.model.SharedDeviceSettings
-import org.openeel.datalayer.shared.paging.EmptyPagingSource
-import org.openeel.datalayer.shared.paging.IPagingSourceFactory
-import org.openeel.datalayer.shared.paging.PagingSourceFactoryHolder
 import org.openeel.lib.directory.resources.PersonDirectoryResource
 import org.openeel.lib.dataloadstate.DataLoadParams
 import org.openeel.lib.dataloadstate.DataLoadState
@@ -53,12 +50,9 @@ import kotlin.random.Random
 import kotlin.time.Clock
 
 data class SharedDevicesSettingsUiState(
-    val devices: IPagingSourceFactory<Int, Person> = IPagingSourceFactory {
-        EmptyPagingSource()
-    },
+    val devices: DataLoadState<List<Person>> = DataLoadingState(),
     val thisDevice: DataLoadState<Person> = DataLoadingState(),
-    val pendingDevices: IPagingSourceFactory<Int, Person> =
-        IPagingSourceFactory { EmptyPagingSource() },
+    val pendingDevices: DataLoadState<List<Person>> = DataLoadingState(),
     val error: UiText? = null,
     val isPendingExpanded: Boolean = true,
     val sharedDeviceSettings: DataLoadState<SharedDeviceSettings> = DataLoadingState(),
@@ -97,27 +91,6 @@ class SharedDevicesSettingsViewModel(
 
     val schoolUrl = accountManager.activeAccount?.school?.self
         ?: throw IllegalStateException("No active school")
-    private val pendingPersonsPagingSource = PagingSourceFactoryHolder {
-        schoolDataSource.personDataSource.listAsPagingSource(
-            DataLoadParams(),
-            PersonDirectoryResource.GetListParams(
-                filterByPersonStatus = PersonStatusEnum.PENDING_APPROVAL,
-                filterByPersonRole = PersonRoleEnum.SHARED_SCHOOL_DEVICE
-            )
-        )
-    }
-
-    private val pagingSourceFactoryHolder = PagingSourceFactoryHolder {
-        schoolDataSource.personDataSource.listAsPagingSource(
-            DataLoadParams(),
-            PersonDirectoryResource.GetListParams(
-                filterByName = _appUiState.value.searchState.searchText.takeIf { it.isNotBlank() },
-                filterByPersonStatus = PersonStatusEnum.ACTIVE,
-                filterByPersonRole = PersonRoleEnum.SHARED_SCHOOL_DEVICE,
-            )
-        )
-    }
-
     init {
         _appUiState.update {
             it.copy(
@@ -133,11 +106,29 @@ class SharedDevicesSettingsViewModel(
             )
         }
 
-        _uiState.update {
-            it.copy(
-                devices = pagingSourceFactoryHolder,
-                pendingDevices = pendingPersonsPagingSource,
-            )
+        viewModelScope.launch {
+            schoolDataSource.personDataSource.listAsFlow(
+                loadParams = DataLoadParams(),
+                params = PersonDirectoryResource.GetListParams(
+                    filterByName = _appUiState.value.searchState.searchText.takeIf { it.isNotBlank() },
+                    filterByPersonStatus = PersonStatusEnum.ACTIVE,
+                    filterByPersonRole = PersonRoleEnum.SHARED_SCHOOL_DEVICE,
+                )
+            ).collect { devices ->
+                _uiState.update { it.copy(devices = devices) }
+            }
+        }
+
+        viewModelScope.launch {
+            schoolDataSource.personDataSource.listAsFlow(
+                loadParams = DataLoadParams(),
+                params = PersonDirectoryResource.GetListParams(
+                    filterByPersonStatus = PersonStatusEnum.PENDING_APPROVAL,
+                    filterByPersonRole = PersonRoleEnum.SHARED_SCHOOL_DEVICE,
+                )
+            ).collect { devices ->
+                _uiState.update { it.copy(pendingDevices = devices) }
+            }
         }
 
         viewModelScope.launch {

@@ -20,11 +20,8 @@ import org.openeel.datalayer.school.domain.CheckPersonPermissionUseCase
 import org.openeel.datalayer.school.ext.primaryRole
 import org.openeel.lib.directory.model.Person
 import org.openeel.lib.directory.resources.PersonDirectoryResource
-import org.openeel.datalayer.school.model.composites.PersonListDetails
 import org.openeel.datalayer.shared.maxLastModifiedOrNull
 import org.openeel.datalayer.shared.maxLastStoredOrNull
-import org.openeel.datalayer.shared.paging.IPagingSourceFactory
-import org.openeel.datalayer.shared.paging.map
 import org.openeel.libutil.util.time.atStartOfDayInMillisUtc
 import kotlin.time.Clock
 
@@ -144,31 +141,6 @@ class PersonDataSourceDb(
         }
     }
 
-    override fun listAsPagingSource(
-        loadParams: DataLoadParams,
-        params: PersonDirectoryResource.GetListParams,
-    ): IPagingSourceFactory<Int, Person> {
-        return IPagingSourceFactory {
-            schoolDb.getPersonEntityDao().listAsPagingSource(
-                authenticatedPersonUidNum = uidNumberMapper(authenticatedUser.guid),
-                since = params.since?.toEpochMilliseconds() ?: 0,
-                guidHash = params.filterByPersonGuid?.let { uidNumberMapper(it) } ?: 0,
-                inClazzGuidHash = params.filterByClazzUid?.let { uidNumberMapper(it) } ?: 0,
-                inClazzRoleFlag = params.filterByEnrolmentRole?.flag ?: 0,
-                inClassOnDayInUtcMs = params.inClassOnDay?.atStartOfDayInMillisUtc() ?: 0,
-                filterByName = params.filterByName,
-                filterByUsername = params.filterByUsername,
-                filterByPersonRole = params.filterByPersonRole?.flag ?: 0,
-                excludeByPersonRole = params.excludeByPersonRole?.flag ?: 0,
-                filterByPersonStatus = params.filterByPersonStatus?.flag ?: 0,
-                includeRelated = params.includeRelated,
-                includeDeleted = params.includeDeleted ?: false,
-            ).map(tag = { "PersonDataSourceDb/listAsPagingSource(params=$params)" }) {
-                it.toPersonEntities().toModel()
-            }
-        }
-    }
-
     override suspend fun list(
         loadParams: DataLoadParams,
         params: PersonDirectoryResource.GetListParams,
@@ -200,29 +172,6 @@ class PersonDataSourceDb(
                 consistentThrough = queryTime,
             )
         )
-    }
-
-    override fun listDetailsAsPagingSource(
-        loadParams: DataLoadParams,
-        listParams: PersonDirectoryResource.GetListParams,
-    ): IPagingSourceFactory<Int, PersonListDetails> {
-        return IPagingSourceFactory {
-            schoolDb.getPersonEntityDao().findAllListDetailsAsPagingSource(
-                authenticatedPersonUidNum = uidNumberMapper(authenticatedUser.guid),
-                since = listParams.since?.toEpochMilliseconds() ?: 0,
-                guidHash = listParams.filterByPersonGuid?.let { uidNumberMapper(it) } ?: 0,
-                inClazzGuidHash = listParams.filterByClazzUid?.let { uidNumberMapper(it) } ?: 0,
-                inClazzRoleFlag = listParams.filterByEnrolmentRole?.flag ?: 0,
-                inClassOnDayInUtcMs = listParams.inClassOnDay?.atStartOfDayInMillisUtc() ?: 0,
-                filterByName = listParams.filterByName,
-                filterByUsername = listParams.filterByUsername,
-                filterByPersonRole = listParams.filterByPersonRole?.flag ?: 0,
-                excludeByPersonRole = listParams.excludeByPersonRole?.flag ?: 0,
-                filterByPersonStatus = listParams.filterByPersonStatus?.flag ?: 0,
-                includeRelated = listParams.includeRelated,
-                includeDeleted = listParams.includeDeleted ?: false,
-            )
-        }
     }
 
 }

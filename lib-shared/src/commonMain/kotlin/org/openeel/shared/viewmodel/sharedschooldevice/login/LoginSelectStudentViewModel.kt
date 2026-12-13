@@ -14,10 +14,9 @@ import org.openeel.datalayer.SchoolDataSource
 import org.openeel.lib.directory.resources.PersonDirectoryResource
 import org.openeel.lib.directory.model.PersonStatusEnum
 import org.openeel.datalayer.school.writequeue.EnqueueRunPullSyncUseCase
-import org.openeel.datalayer.shared.paging.EmptyPagingSourceFactory
-import org.openeel.datalayer.shared.paging.IPagingSourceFactory
-import org.openeel.datalayer.shared.paging.PagingSourceFactoryHolder
 import org.openeel.lib.dataloadstate.DataLoadParams
+import org.openeel.lib.dataloadstate.DataLoadState
+import org.openeel.lib.dataloadstate.DataLoadingState
 import org.openeel.lib.dataloadstate.ext.dataOrNull
 import org.openeel.lib.directory.model.EnrollmentRoleEnum
 import org.openeel.lib.directory.model.Person
@@ -33,7 +32,7 @@ import org.openeel.shared.viewmodel.OpenEelViewModel
 
 data class LoginSelectStudentUiState(
     val error: UiText? = null,
-    val students: IPagingSourceFactory<Int, Person> = EmptyPagingSourceFactory(),
+    val students: DataLoadState<List<Person>> = DataLoadingState(),
 )
 
 class LoginSelectStudentViewModel(
@@ -49,16 +48,6 @@ class LoginSelectStudentViewModel(
     private val _uiState = MutableStateFlow(LoginSelectStudentUiState())
     val uiState = _uiState.asStateFlow()
 
-    private val pagingSourceHolder = PagingSourceFactoryHolder {
-        schoolDataSource.personDataSource.listAsPagingSource(
-            loadParams = DataLoadParams(),
-            params = PersonDirectoryResource.GetListParams(
-                filterByClazzUid = route.guid,
-                filterByEnrolmentRole = EnrollmentRoleEnum.STUDENT,
-                inClassOnDay = localDateInCurrentTimeZone()
-            )
-        )
-    }
     private val enqueuePullSyncUseCase: EnqueueRunPullSyncUseCase by inject()
 
     init {
@@ -80,10 +69,17 @@ class LoginSelectStudentViewModel(
         }
 
 
-        _uiState.update { prev ->
-            prev.copy(
-                students = pagingSourceHolder,
-            )
+        viewModelScope.launch {
+            schoolDataSource.personDataSource.listAsFlow(
+                loadParams = DataLoadParams(),
+                params = PersonDirectoryResource.GetListParams(
+                    filterByClazzUid = route.guid,
+                    filterByEnrolmentRole = EnrollmentRoleEnum.STUDENT,
+                    inClassOnDay = localDateInCurrentTimeZone()
+                )
+            ).collect { students ->
+                _uiState.update { it.copy(students = students) }
+            }
         }
 
         viewModelScope.launch {
@@ -107,9 +103,7 @@ class LoginSelectStudentViewModel(
                 )
             } catch (e: Exception) {
                 _uiState.update {
-                    it.copy(
-                        error = e.message?.asUiText(),
-                    )
+                    it.copy(error = e.message?.asUiText(),)
                 }
             }
         }

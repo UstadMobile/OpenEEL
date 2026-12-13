@@ -7,7 +7,6 @@ import io.ktor.http.ContentType
 import io.ktor.http.URLBuilder
 import io.ktor.http.Url
 import io.ktor.http.contentType
-import io.ktor.util.reflect.typeInfo
 import kotlinx.coroutines.flow.Flow
 import org.openeel.datalayer.AuthTokenProvider
 import org.openeel.lib.dataloadstate.DataLayerParams
@@ -19,16 +18,11 @@ import org.openeel.datalayer.ext.useTokenProvider
 import org.openeel.datalayer.ext.useValidationCacheControl
 import org.openeel.datalayer.http.ext.appendIfNotNull
 import org.openeel.datalayer.http.ext.respectEndpointUrl
-import org.openeel.datalayer.http.shared.paging.OffsetLimitHttpPagingSource
 import org.openeel.datalayer.networkvalidation.ExtendedDataSourceValidationHelper
 import org.openeel.datalayer.school.BuiltinPersonDirectoryResource
 import org.openeel.lib.directory.resources.PersonDirectoryResource
-import org.openeel.datalayer.school.adapters.asListDetails
 import org.openeel.lib.directory.model.Person
-import org.openeel.datalayer.school.model.composites.PersonListDetails
 import org.openeel.datalayer.schooldirectory.SchoolDirectoryEntryResource
-import org.openeel.datalayer.shared.paging.IPagingSourceFactory
-import org.openeel.datalayer.shared.paging.map
 
 class PersonDataSourceHttpClient(
     override val schoolUrl: Url,
@@ -85,41 +79,6 @@ class PersonDataSourceHttpClient(
         ) {
             useTokenProvider(tokenProvider)
             useValidationCacheControl(validationHelper)
-        }
-    }
-
-    override fun listAsPagingSource(
-        loadParams: DataLoadParams,
-        params: PersonDirectoryResource.GetListParams,
-    ): IPagingSourceFactory<Int, Person> {
-        return IPagingSourceFactory {
-            OffsetLimitHttpPagingSource(
-                baseUrlProvider = { params.urlWithParams() },
-                httpClient = httpClient,
-                validationHelper = validationHelper,
-                typeInfo = typeInfo<List<Person>>(),
-                requestBuilder = {
-                    useTokenProvider(tokenProvider)
-                    useValidationCacheControl(validationHelper)
-                },
-                logPrefixExtra =  { "Person-HTTP-listAsPagingSource(params=$params)" },
-            )
-        }
-    }
-
-    override fun listDetailsAsPagingSource(
-        loadParams: DataLoadParams,
-        listParams: PersonDirectoryResource.GetListParams
-    ): IPagingSourceFactory<Int, PersonListDetails> {
-        return IPagingSourceFactory {
-            OffsetLimitHttpPagingSource<Person>(
-                baseUrlProvider = { listParams.urlWithParams() },
-                httpClient = httpClient,
-                validationHelper = validationHelper,
-                typeInfo = typeInfo<List<Person>>(),
-            ).map(tag = { "PersonHttp-listDetails(params=$listParams)" }) { person ->
-                person.asListDetails()
-            }
         }
     }
 

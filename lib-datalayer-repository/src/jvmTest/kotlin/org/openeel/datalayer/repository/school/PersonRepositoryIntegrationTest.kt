@@ -1,6 +1,5 @@
 package org.openeel.datalayer.repository.school
 
-import androidx.paging.PagingSource
 import app.cash.turbine.test
 import io.github.aakira.napier.DebugAntilog
 import io.github.aakira.napier.Napier
@@ -11,7 +10,6 @@ import org.junit.Rule
 import org.junit.rules.TemporaryFolder
 import org.openeel.lib.dataloadstate.DataLoadParams
 import org.openeel.lib.dataloadstate.DataReadyState
-import org.openeel.lib.dataloadstate.NoDataLoadedState
 import org.openeel.lib.dataloadstate.ext.dataOrNull
 import org.openeel.lib.test.clientservertest.clientServerDatasourceTest
 import org.openeel.datalayer.school.SchoolPermissionGrantDataSource
@@ -51,7 +49,7 @@ class PersonRepositoryIntegrationTest {
     )
 
     @Test
-    fun givenRequestMade_whenSameRequestMadeAgain_thenRemoteDataWillReturnNotModified() {
+    fun givenRequestMade_whenSameRequestMadeAgain_thenRemoteListWillBeReturned() {
         runBlocking {
             clientServerDatasourceTest(temporaryFolder.newFolder("test")) {
                 serverRouting {
@@ -80,9 +78,9 @@ class PersonRepositoryIntegrationTest {
 
                 assertTrue(initData.dataOrNull()!!.any { it.guid == defaultTestPerson.guid })
 
-                assertEquals(
-                    NoDataLoadedState.Reason.NOT_MODIFIED,
-                    (validatedData.remoteState as? NoDataLoadedState)?.reason
+                assertTrue(validatedData.remoteState is DataReadyState)
+                assertTrue(
+                    validatedData.dataOrNull().orEmpty().any { it.guid == defaultTestPerson.guid }
                 )
 
                 assertTrue(initData.dataOrNull()!!.any { it.guid == defaultTestPerson.guid })
@@ -242,7 +240,7 @@ class PersonRepositoryIntegrationTest {
     }
 
     @Test
-    fun givenRemotePagingSourceWillLoad() {
+    fun givenRemoteListAsFlowWillLoad() {
         runBlocking {
             clientServerDatasourceTest(temporaryFolder.newFolder("test")) {
                 serverRouting {
@@ -260,13 +258,6 @@ class PersonRepositoryIntegrationTest {
 
                 serverSchoolDataSource.personDataSource.store(
                     listOf(defaultTestPerson)
-                )
-
-                val pagingSource = clients.first().schoolDataSource.personDataSource
-                    .listAsPagingSource(DataLoadParams(), PersonDirectoryResource.GetListParams())
-
-                pagingSource().load(
-                    PagingSource.LoadParams.Refresh(0, 50, false)
                 )
 
                 clients.first().schoolDataSource.personDataSource.listAsFlow(

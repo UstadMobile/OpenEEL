@@ -8,17 +8,13 @@ import org.openeel.lib.dataloadstate.DataReadyState
 import org.openeel.lib.dataloadstate.ext.combineWithRemote
 import org.openeel.datalayer.ext.updateFromRemoteListIfNeeded
 import org.openeel.datalayer.networkvalidation.ExtendedDataSourceValidationHelper
-import org.openeel.datalayer.repository.shared.paging.RepositoryPagingSourceFactory
-import org.openeel.datalayer.repository.shared.paging.loadAndUpdateLocal2
 import org.openeel.datalayer.school.BuiltinPersonDirectoryResource
 import org.openeel.datalayer.school.PersonDataSourceLocal
 import org.openeel.lib.directory.model.Person
-import org.openeel.datalayer.school.model.composites.PersonListDetails
 import org.openeel.datalayer.school.writequeue.RemoteWriteQueue
 import org.openeel.datalayer.school.writequeue.WriteQueueItem
 import org.openeel.lib.directory.resources.PersonDirectoryResource
 import org.openeel.datalayer.shared.RepositoryModelDataSource
-import org.openeel.datalayer.shared.paging.IPagingSourceFactory
 import org.openeel.libutil.util.time.systemTimeInMillis
 
 class PersonDataSourceRepository(
@@ -56,44 +52,6 @@ class PersonDataSourceRepository(
         }
 
         return local.list(loadParams, params).combineWithRemote(remote)
-    }
-
-    override fun listAsPagingSource(
-        loadParams: DataLoadParams,
-        params: PersonDirectoryResource.GetListParams,
-    ): IPagingSourceFactory<Int, Person> {
-        val remoteSource = remote.takeIf { !loadParams.onlyIfCached }?.listAsPagingSource(
-            loadParams = loadParams,
-            params = params.copy(
-                includeDeleted = true,
-                inClassOnDay = null,
-            )
-        )?.invoke()
-
-        return RepositoryPagingSourceFactory(
-            onRemoteLoad = { remoteLoadParams ->
-                remoteSource?.loadAndUpdateLocal2(
-                    remoteLoadParams, local::updateLocal,
-                )
-            },
-            local = local.listAsPagingSource(loadParams, params),
-            tag = { "Repo.listAsPaging(params=$params)" },
-        )
-    }
-
-    override fun listDetailsAsPagingSource(
-        loadParams: DataLoadParams,
-        listParams: PersonDirectoryResource.GetListParams
-    ): IPagingSourceFactory<Int, PersonListDetails> {
-        return RepositoryPagingSourceFactory(
-            onRemoteLoad = { remoteLoadParams ->
-                remote.listAsPagingSource(loadParams, listParams).invoke().loadAndUpdateLocal2(
-                    remoteLoadParams, local::updateLocal,
-                )
-            },
-            local = local.listDetailsAsPagingSource(loadParams, listParams),
-            tag = { "Repo.listDetailsAsPaging(params=$listParams)" },
-        )
     }
 
     override suspend fun store(list: List<Person>) {
