@@ -30,10 +30,10 @@ import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import org.openeel.app.components.OpenEelPersonAvatar
 import org.openeel.datalayer.db.school.ext.fullName
-import org.openeel.datalayer.school.BuiltinPersonDirectoryResource
 import org.openeel.datalayer.school.ext.primaryRoleOrNull
 import org.openeel.lib.dataloadstate.ext.dataOrNull
 import org.openeel.lib.directory.model.Person
+import org.openeel.lib.directory.resources.PersonDirectoryResource
 import org.openeel.datalayer.school.model.composites.PersonListDetails
 import org.openeel.shared.generated.resources.Res
 import org.openeel.shared.generated.resources.accept_invite
@@ -190,7 +190,7 @@ fun PersonListScreen(
         items(
             items = persons,
             key = { it.guid },
-            contentType = { BuiltinPersonDirectoryResource.ENDPOINT_NAME },
+            contentType = { PersonDirectoryResource.ENDPOINT_NAME },
         ) { person ->
             PersonListItem(
                 person = person,

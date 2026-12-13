@@ -8,7 +8,6 @@ import org.openeel.lib.dataloadstate.DataReadyState
 import org.openeel.lib.dataloadstate.ext.combineWithRemote
 import org.openeel.datalayer.ext.updateFromRemoteListIfNeeded
 import org.openeel.datalayer.networkvalidation.ExtendedDataSourceValidationHelper
-import org.openeel.datalayer.school.BuiltinPersonDirectoryResource
 import org.openeel.datalayer.school.PersonDataSourceLocal
 import org.openeel.lib.directory.model.Person
 import org.openeel.datalayer.school.writequeue.RemoteWriteQueue
@@ -19,10 +18,12 @@ import org.openeel.libutil.util.time.systemTimeInMillis
 
 class PersonDataSourceRepository(
     override val local: PersonDataSourceLocal,
-    override val remote: BuiltinPersonDirectoryResource,
+    override val remote: PersonDirectoryResource,
     private val validationHelper: ExtendedDataSourceValidationHelper,
     private val remoteWriteQueue: RemoteWriteQueue,
-) : BuiltinPersonDirectoryResource, RepositoryModelDataSource<Person> {
+) : PersonDirectoryResource, RepositoryModelDataSource<Person> {
+
+    override fun isReadOnly(): Boolean = false
 
     override fun listAsFlow(
         loadParams: DataLoadParams,

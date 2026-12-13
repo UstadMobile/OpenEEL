@@ -23,7 +23,6 @@ import org.openeel.datalayer.school.ClassDataSource
 import org.openeel.datalayer.school.EnrollmentDataSource
 import org.openeel.datalayer.school.IndicatorDataSource
 import org.openeel.datalayer.school.InviteDataSource
-import org.openeel.datalayer.school.BuiltinPersonDirectoryResource
 import org.openeel.datalayer.school.PersonPasskeyDataSource
 import org.openeel.datalayer.school.PersonPasswordDataSource
 import org.openeel.datalayer.school.PersonQrBadgeDataSource
@@ -33,6 +32,7 @@ import org.openeel.datalayer.school.opds.OpdsFeedDataSource
 import org.openeel.datalayer.school.opds.OpdsPublicationDataSource
 import org.openeel.datalayer.schooldirectory.SchoolDirectoryEntryResource
 import org.openeel.lib.xapi.resources.XapiResource
+import org.openeel.lib.directory.resources.PersonDirectoryResource
 
 class SchoolDataSourceHttpClient(
     private val schoolUrl: Url,
@@ -56,7 +56,7 @@ class SchoolDataSourceHttpClient(
         )
     }
 
-    override val personDataSource: BuiltinPersonDirectoryResource by lazy {
+    override val personDataSource: PersonDirectoryResource by lazy {
         PersonDataSourceHttpClient(
             schoolUrl = schoolUrl,
             schoolDirectoryEntryResource = schoolDirectoryEntryResource,

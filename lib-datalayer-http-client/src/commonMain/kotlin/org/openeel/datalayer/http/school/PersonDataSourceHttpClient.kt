@@ -19,7 +19,6 @@ import org.openeel.datalayer.ext.useValidationCacheControl
 import org.openeel.datalayer.http.ext.appendIfNotNull
 import org.openeel.datalayer.http.ext.respectEndpointUrl
 import org.openeel.datalayer.networkvalidation.ExtendedDataSourceValidationHelper
-import org.openeel.datalayer.school.BuiltinPersonDirectoryResource
 import org.openeel.lib.directory.resources.PersonDirectoryResource
 import org.openeel.lib.directory.model.Person
 import org.openeel.datalayer.schooldirectory.SchoolDirectoryEntryResource
@@ -30,10 +29,12 @@ class PersonDataSourceHttpClient(
     private val httpClient: HttpClient,
     private val tokenProvider: AuthTokenProvider,
     private val validationHelper: ExtendedDataSourceValidationHelper?,
-) : BuiltinPersonDirectoryResource, SchoolUrlBasedDataSource {
+) : PersonDirectoryResource, SchoolUrlBasedDataSource {
+
+    override fun isReadOnly(): Boolean = false
 
     private suspend fun PersonDirectoryResource.GetListParams.urlWithParams(): Url {
-        return URLBuilder(respectEndpointUrl(BuiltinPersonDirectoryResource.ENDPOINT_NAME))
+        return URLBuilder(respectEndpointUrl(PersonDirectoryResource.ENDPOINT_NAME))
             .apply {
                 parameters.appendIfNotNull(DataLayerParams.GUID, filterByPersonGuid)
                 parameters.appendIfNotNull(DataLayerParams.SINCE, since?.toString())
@@ -84,7 +85,7 @@ class PersonDataSourceHttpClient(
 
     override suspend fun store(list: List<Person>) {
         httpClient.post(
-            url = respectEndpointUrl(BuiltinPersonDirectoryResource.ENDPOINT_NAME)
+            url = respectEndpointUrl(PersonDirectoryResource.ENDPOINT_NAME)
         ) {
             useTokenProvider(tokenProvider)
             contentType(ContentType.Application.Json)

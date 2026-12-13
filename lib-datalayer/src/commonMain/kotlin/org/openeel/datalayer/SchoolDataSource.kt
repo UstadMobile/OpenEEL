@@ -6,13 +6,13 @@ import org.openeel.datalayer.school.EnrollmentDataSource
 import org.openeel.datalayer.school.ReportDataSource
 import org.openeel.datalayer.school.IndicatorDataSource
 import org.openeel.datalayer.school.InviteDataSource
-import org.openeel.datalayer.school.BuiltinPersonDirectoryResource
 import org.openeel.datalayer.school.PersonPasskeyDataSource
 import org.openeel.datalayer.school.PersonPasswordDataSource
 import org.openeel.datalayer.school.PersonQrBadgeDataSource
 import org.openeel.datalayer.school.SchoolPermissionGrantDataSource
 import org.openeel.datalayer.school.opds.OpdsFeedDataSource
 import org.openeel.lib.xapi.resources.XapiResource
+import org.openeel.lib.directory.resources.PersonDirectoryResource
 
 /**
  * DataSource for data which is specific to a given School and authenticated user (see
@@ -24,7 +24,7 @@ interface SchoolDataSource {
 
     val schoolPermissionGrantDataSource: SchoolPermissionGrantDataSource
 
-    val personDataSource: BuiltinPersonDirectoryResource
+    val personDataSource: PersonDirectoryResource
 
     val personPasskeyDataSource: PersonPasskeyDataSource
 

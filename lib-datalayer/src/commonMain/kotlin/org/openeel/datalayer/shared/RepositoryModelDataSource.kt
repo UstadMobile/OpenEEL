@@ -1,5 +1,7 @@
 package org.openeel.datalayer.shared
 
+import org.openeel.lib.directory.WritableDataSource
+
 /**
  * Interface that is implemented on RESPECT Repository DataSources that includes a local model
  * DataSource and a writable remote datasource. This allows common logic in the remote write queue

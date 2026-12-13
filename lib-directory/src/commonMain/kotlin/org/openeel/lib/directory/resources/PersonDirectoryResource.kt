@@ -8,11 +8,12 @@ import org.openeel.lib.directory.model.Person
 import org.openeel.lib.dataloadstate.DataLoadParams
 import org.openeel.lib.dataloadstate.DataLayerParams
 import org.openeel.lib.dataloadstate.DataLoadState
+import org.openeel.lib.directory.WritableDataSource
 import org.openeel.lib.directory.model.EnrollmentRoleEnum
 import org.openeel.lib.directory.model.PersonRoleEnum
 import org.openeel.lib.directory.model.PersonStatusEnum
 
-interface PersonDirectoryResource {
+interface PersonDirectoryResource: WritableDataSource<Person> {
     fun isReadOnly(): Boolean
 
     /**
@@ -75,11 +76,12 @@ interface PersonDirectoryResource {
         params: GetListParams = GetListParams(),
     ): Flow<DataLoadState<List<Person>>>
 
-    suspend fun store(
+    override suspend fun store(
         list: List<Person>
     )
 
     companion object {
+        const val ENDPOINT_NAME = "person"
         const val FILTER_BY_PERSON_ROLE = "filterByPersonRole"
         const val EXCLUDE_BY_PERSON_ROLE = "excludeByPersonRole"
         const val FILTER_BY_USERNAME = "filterByUsername"

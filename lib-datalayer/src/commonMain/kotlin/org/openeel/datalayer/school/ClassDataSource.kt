@@ -5,7 +5,7 @@ import kotlinx.coroutines.flow.Flow
 import org.openeel.lib.dataloadstate.DataLoadParams
 import org.openeel.lib.dataloadstate.DataLoadState
 import org.openeel.datalayer.school.model.Clazz
-import org.openeel.datalayer.shared.WritableDataSource
+import org.openeel.lib.directory.WritableDataSource
 import org.openeel.datalayer.shared.paging.IPagingSourceFactory
 import org.openeel.datalayer.shared.params.GetListCommonParams
 
