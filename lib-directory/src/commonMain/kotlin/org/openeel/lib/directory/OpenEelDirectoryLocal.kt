@@ -5,8 +5,8 @@ import org.openeel.lib.directory.resources.EnrollmentDirectoryResourceLocal
 import org.openeel.lib.directory.resources.InviteResourceLocal
 import org.openeel.lib.directory.resources.PersonDirectoryResourceLocal
 import org.openeel.lib.directory.resources.PersonPasskeyResourceLocal
+import org.openeel.lib.directory.resources.PersonPasswordResourceLocal
 import org.openeel.lib.directory.resources.PersonQrCodeBadgeResourceLocal
-import org.openeel.lib.directory.resources.SchoolPermissionGrantResource
 import org.openeel.lib.directory.resources.SchoolPermissionGrantResourceLocal
 
 interface OpenEelDirectoryLocal : OpenEelDirectory{
@@ -21,7 +21,7 @@ interface OpenEelDirectoryLocal : OpenEelDirectory{
 
     override val personPasskeyResource: PersonPasskeyResourceLocal?
 
-    override val personPasswordResource: PersonPasskeyResourceLocal?
+    override val personPasswordResource: PersonPasswordResourceLocal?
 
     override val personQrBadgeResource: PersonQrCodeBadgeResourceLocal?
 

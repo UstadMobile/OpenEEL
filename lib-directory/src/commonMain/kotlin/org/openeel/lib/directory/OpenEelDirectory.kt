@@ -5,6 +5,7 @@ import org.openeel.lib.directory.resources.EnrollmentDirectoryResource
 import org.openeel.lib.directory.resources.InviteResource
 import org.openeel.lib.directory.resources.PersonDirectoryResource
 import org.openeel.lib.directory.resources.PersonPasskeyResource
+import org.openeel.lib.directory.resources.PersonPasswordResource
 import org.openeel.lib.directory.resources.PersonQrBadgeResource
 import org.openeel.lib.directory.resources.SchoolPermissionGrantResource
 
@@ -23,7 +24,7 @@ interface OpenEelDirectory {
 
     val personPasskeyResource: PersonPasskeyResource?
 
-    val personPasswordResource: PersonPasskeyResource?
+    val personPasswordResource: PersonPasswordResource?
 
     val personQrBadgeResource: PersonQrBadgeResource?
 
