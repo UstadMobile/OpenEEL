@@ -12,16 +12,15 @@ import org.koin.core.component.KoinScopeComponent
 import org.koin.core.component.inject
 import org.koin.core.scope.Scope
 import org.openeel.datalayer.SchoolDataSource
-import org.openeel.datalayer.school.BuiltinPersonDirectoryResource
 import org.openeel.datalayer.school.ext.newUserInviteUid
-import org.openeel.datalayer.school.model.PersonStatusEnum
+import org.openeel.lib.directory.model.PersonStatusEnum
 import org.openeel.datalayer.school.model.SHARED_DEVICE_SETTINGS_ACTIVITY_ID
 import org.openeel.datalayer.school.model.SHARED_DEVICE_SETTINGS_PROFILE_ID
 import org.openeel.datalayer.school.model.SharedDeviceSettings
 import org.openeel.datalayer.shared.paging.EmptyPagingSource
 import org.openeel.datalayer.shared.paging.IPagingSourceFactory
 import org.openeel.datalayer.shared.paging.PagingSourceFactoryHolder
-import org.openeel.datalayer.shared.params.GetListCommonParams
+import org.openeel.lib.directory.resources.PersonDirectoryResource
 import org.openeel.lib.dataloadstate.DataLoadParams
 import org.openeel.lib.dataloadstate.DataLoadState
 import org.openeel.lib.dataloadstate.DataLoadingState
@@ -101,7 +100,7 @@ class SharedDevicesSettingsViewModel(
     private val pendingPersonsPagingSource = PagingSourceFactoryHolder {
         schoolDataSource.personDataSource.listAsPagingSource(
             DataLoadParams(),
-            BuiltinPersonDirectoryResource.GetListParams(
+            PersonDirectoryResource.GetListParams(
                 filterByPersonStatus = PersonStatusEnum.PENDING_APPROVAL,
                 filterByPersonRole = PersonRoleEnum.SHARED_SCHOOL_DEVICE
             )
@@ -111,7 +110,7 @@ class SharedDevicesSettingsViewModel(
     private val pagingSourceFactoryHolder = PagingSourceFactoryHolder {
         schoolDataSource.personDataSource.listAsPagingSource(
             DataLoadParams(),
-            BuiltinPersonDirectoryResource.GetListParams(
+            PersonDirectoryResource.GetListParams(
                 filterByName = _appUiState.value.searchState.searchText.takeIf { it.isNotBlank() },
                 filterByPersonStatus = PersonStatusEnum.ACTIVE,
                 filterByPersonRole = PersonRoleEnum.SHARED_SCHOOL_DEVICE,
@@ -168,8 +167,8 @@ class SharedDevicesSettingsViewModel(
                  */
                 schoolDataSource.personDataSource.listAsFlow(
                     loadParams = DataLoadParams(),
-                    params = BuiltinPersonDirectoryResource.GetListParams(
-                        common = GetListCommonParams(guid = currentDeviceGuid),
+                    params = PersonDirectoryResource.GetListParams(
+                        filterByPersonGuid = currentDeviceGuid,
                         filterByPersonRole = PersonRoleEnum.SHARED_SCHOOL_DEVICE,
                     )
                 ).collect { thisDevice ->

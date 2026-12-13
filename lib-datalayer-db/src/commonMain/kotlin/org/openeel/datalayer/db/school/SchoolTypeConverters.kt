@@ -18,7 +18,7 @@ import org.openeel.datalayer.school.model.AssignmentAssigneeRefTypeEnum
 import org.openeel.datalayer.school.model.ClassInviteModeEnum
 import org.openeel.lib.directory.model.EnrollmentRoleEnum
 import org.openeel.lib.directory.model.PersonGenderEnum
-import org.openeel.datalayer.school.model.PersonStatusEnum
+import org.openeel.lib.directory.model.PersonStatusEnum
 import org.openeel.datalayer.school.writequeue.WriteQueueItem
 import org.openeel.lib.xapi.model.XapiInteractionTypeEnum
 import org.openeel.lib.xapi.remotewritequeue.XapiRemoteWriteQueueItem

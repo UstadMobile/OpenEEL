@@ -13,9 +13,8 @@ import org.koin.core.scope.Scope
 import org.openeel.lib.dataloadstate.DataLoadParams
 import org.openeel.datalayer.SchoolDataSource
 import org.openeel.lib.dataloadstate.ext.dataOrNull
-import org.openeel.datalayer.school.BuiltinPersonDirectoryResource
-import org.openeel.datalayer.school.model.PersonStatusEnum
-import org.openeel.datalayer.shared.params.GetListCommonParams
+import org.openeel.lib.directory.resources.PersonDirectoryResource
+import org.openeel.lib.directory.model.PersonStatusEnum
 import org.openeel.shared.domain.account.AppAccountManager
 import org.openeel.shared.domain.navigation.onappstart.NavigateOnAppStartUseCase
 import org.openeel.shared.generated.resources.Res
@@ -60,10 +59,8 @@ class WaitingForApprovalViewModel(
             while(true) {
                 val personsLoaded = schoolDataSource.personDataSource.list(
                     loadParams = DataLoadParams(),
-                    params = BuiltinPersonDirectoryResource.GetListParams(
-                        common = GetListCommonParams(
-                            guid = activeUserUid,
-                        ),
+                    params = PersonDirectoryResource.GetListParams(
+                        filterByPersonGuid = activeUserUid,
                         includeRelated = true,
                     )
                 ).dataOrNull()

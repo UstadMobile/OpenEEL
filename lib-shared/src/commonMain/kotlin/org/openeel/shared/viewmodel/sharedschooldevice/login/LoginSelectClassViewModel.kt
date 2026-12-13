@@ -14,7 +14,6 @@ import org.koin.core.scope.Scope
 import org.openeel.datalayer.SchoolDataSource
 import org.openeel.datalayer.db.school.ext.fullName
 import org.openeel.datalayer.school.ClassDataSource
-import org.openeel.datalayer.school.BuiltinPersonDirectoryResource
 import org.openeel.datalayer.school.model.Clazz
 import org.openeel.datalayer.school.model.SHARED_DEVICE_SETTINGS_ACTIVITY_ID
 import org.openeel.datalayer.school.model.SHARED_DEVICE_SETTINGS_PROFILE_ID
@@ -22,7 +21,7 @@ import org.openeel.datalayer.school.model.SharedDeviceSettings
 import org.openeel.datalayer.shared.paging.EmptyPagingSourceFactory
 import org.openeel.datalayer.shared.paging.IPagingSourceFactory
 import org.openeel.datalayer.shared.paging.PagingSourceFactoryHolder
-import org.openeel.datalayer.shared.params.GetListCommonParams
+import org.openeel.lib.directory.resources.PersonDirectoryResource
 import org.openeel.lib.dataloadstate.DataLoadParams
 import org.openeel.lib.dataloadstate.DataLoadState
 import org.openeel.lib.dataloadstate.DataLoadingState
@@ -114,11 +113,9 @@ class LoginSelectClassViewModel(
         viewModelScope.launch {
             schoolDataSource.personDataSource.listAsFlow(
                 loadParams = DataLoadParams(),
-                params = BuiltinPersonDirectoryResource.GetListParams(
-                    common = GetListCommonParams(
-                        guid = settings.getString(
-                            key = EnableSharedDeviceModeUseCase.CURRENT_DEVICE_GUID, "0"
-                        )
+                params = PersonDirectoryResource.GetListParams(
+                    filterByPersonGuid = settings.getString(
+                        key = EnableSharedDeviceModeUseCase.CURRENT_DEVICE_GUID, "0"
                     )
                 )
             ).collect { deviceData ->

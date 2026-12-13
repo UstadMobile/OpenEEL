@@ -14,11 +14,10 @@ import org.openeel.lib.dataloadstate.ext.dataOrNull
 import org.openeel.lib.directory.model.Person
 import org.openeel.lib.directory.model.PersonGenderEnum
 import org.openeel.lib.directory.model.PersonRoleEnum
-import org.openeel.datalayer.school.model.PersonStatusEnum
+import org.openeel.lib.directory.model.PersonStatusEnum
 import org.openeel.datalayer.school.opds.crawlpublications.CrawlPublicationQueue
 import org.openeel.datalayer.school.opds.crawlpublications.CrawlPublicationQueueItemStatusEnum
 import org.openeel.lib.dataloadstate.DataLoadParams
-import org.openeel.lib.dataloadstate.ext.dataOrNull
 import org.openeel.lib.xapi.remotewritequeue.XapiRemoteWriteQueue
 import org.openeel.libutil.ext.replaceOrAppend
 import org.openeel.shared.domain.account.AppAccountManager

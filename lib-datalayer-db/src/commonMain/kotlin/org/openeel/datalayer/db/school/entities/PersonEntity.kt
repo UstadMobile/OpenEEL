@@ -5,7 +5,7 @@ import androidx.room.PrimaryKey
 import kotlinx.datetime.LocalDate
 import kotlinx.serialization.json.JsonObject
 import org.openeel.lib.directory.model.PersonGenderEnum
-import org.openeel.datalayer.school.model.PersonStatusEnum
+import org.openeel.lib.directory.model.PersonStatusEnum
 
 /**
  * @property pGuid the uid of the person

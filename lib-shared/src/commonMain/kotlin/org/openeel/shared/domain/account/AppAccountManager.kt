@@ -27,8 +27,7 @@ import org.openeel.datalayer.SchoolDataSource
 import org.openeel.lib.dataloadstate.ext.dataOrNull
 import org.openeel.datalayer.respect.model.SchoolDirectoryEntry
 import org.openeel.datalayer.respect.model.KeycloakUserDirectoryConfig
-import org.openeel.datalayer.school.BuiltinPersonDirectoryResource
-import org.openeel.datalayer.shared.params.GetListCommonParams
+import org.openeel.lib.directory.resources.PersonDirectoryResource
 import org.openeel.datalayer.school.SchoolPermissionGrantDataSource
 import org.openeel.lib.directory.model.Person
 import org.openeel.lib.directory.model.PersonRoleEnum
@@ -111,10 +110,8 @@ class AppAccountManager(
 
                 schoolDataSource.personDataSource.listAsFlow(
                     loadParams = DataLoadParams(),
-                    params = BuiltinPersonDirectoryResource.GetListParams(
-                        common = GetListCommonParams(
-                            guid = session.activePersonUid
-                        ),
+                    params = PersonDirectoryResource.GetListParams(
+                        filterByPersonGuid = session.activePersonUid,
                         includeRelated = true,
                     )
                 ).combine(
@@ -122,10 +119,8 @@ class AppAccountManager(
                     //needed
                     flow = schoolDataSource.personDataSource.listAsFlow(
                         loadParams = DataLoadParams(),
-                        params = BuiltinPersonDirectoryResource.GetListParams(
-                            common = GetListCommonParams(
-                                guid = session.account.userGuid,
-                            ),
+                        params = PersonDirectoryResource.GetListParams(
+                            filterByPersonGuid = session.account.userGuid,
                             filterByPersonRole = PersonRoleEnum.SHARED_SCHOOL_DEVICE,
                         ),
                     )
@@ -271,10 +266,8 @@ class AppAccountManager(
             //Ensure the active user is loaded into the database
             schoolDataSource.personDataSource.list(
                 loadParams = DataLoadParams(),
-                params = BuiltinPersonDirectoryResource.GetListParams(
-                    common = GetListCommonParams(
-                        guid = authResponse.person.guid
-                    ),
+                params = PersonDirectoryResource.GetListParams(
+                    filterByPersonGuid = authResponse.person.guid,
                     includeRelated = true,
                 )
             )

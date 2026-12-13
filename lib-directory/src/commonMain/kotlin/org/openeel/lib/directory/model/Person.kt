@@ -3,7 +3,6 @@ package org.openeel.lib.directory.model
 import kotlinx.datetime.LocalDate
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonObject
-import org.openeel.datalayer.school.model.PersonStatusEnum
 import org.openeel.lib.directory.ModelWithTimes
 import org.openeel.lib.serializers.InstantAsISO8601
 import kotlin.time.Clock

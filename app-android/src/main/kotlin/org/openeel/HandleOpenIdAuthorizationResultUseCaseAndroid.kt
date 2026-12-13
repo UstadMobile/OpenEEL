@@ -10,7 +10,7 @@ import net.openid.appauth.AuthorizationResponse
 import net.openid.appauth.AuthorizationService
 import org.openeel.LaunchOpenIdAuthorizationUseCaseAndroid.Companion.openIdAppAuthConfiguration
 import org.openeel.datalayer.AuthenticatedUserPrincipalId
-import org.openeel.datalayer.school.model.PersonStatusEnum
+import org.openeel.lib.directory.model.PersonStatusEnum
 import org.openeel.shared.domain.account.AppAccountManager
 import org.openeel.shared.domain.account.TokenManager
 import org.openeel.shared.domain.account.authwithopenid.GetTokenAndUserProfileWithOpenIdUseCase

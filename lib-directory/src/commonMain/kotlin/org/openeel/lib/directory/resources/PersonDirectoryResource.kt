@@ -1,16 +1,18 @@
 package org.openeel.lib.directory.resources
 
+import io.ktor.util.StringValues
 import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.LocalDate
-import org.openeel.datalayer.school.model.PersonStatusEnum
+import kotlin.time.Instant
 import org.openeel.lib.directory.model.Person
 import org.openeel.lib.dataloadstate.DataLoadParams
+import org.openeel.lib.dataloadstate.DataLayerParams
 import org.openeel.lib.dataloadstate.DataLoadState
 import org.openeel.lib.directory.model.EnrollmentRoleEnum
 import org.openeel.lib.directory.model.PersonRoleEnum
+import org.openeel.lib.directory.model.PersonStatusEnum
 
 interface PersonDirectoryResource {
-
     fun isReadOnly(): Boolean
 
     /**
@@ -27,7 +29,39 @@ interface PersonDirectoryResource {
         val includeRelated: Boolean = false,
         val filterByPersonStatus: PersonStatusEnum? = null,
         val inClassOnDay: LocalDate? = null,
-    )
+        val since: Instant? = null,
+        val sinceIfPermissionsNotChangedSince: Instant? = null,
+        val includeDeleted: Boolean? = null,
+        val excludeByPersonRole: PersonRoleEnum? = null,
+    ) {
+        companion object {
+            fun fromParams(stringValues: StringValues): GetListParams = GetListParams(
+                filterByClazzUid = stringValues[DataLayerParams.FILTER_BY_CLASS_UID],
+                filterByPersonGuid = stringValues[DataLayerParams.GUID],
+                filterByEnrolmentRole = stringValues[DataLayerParams.FILTER_BY_ENROLLMENT_ROLE]?.let {
+                    EnrollmentRoleEnum.fromValue(it)
+                },
+                filterByName = stringValues[DataLayerParams.FILTER_BY_NAME]
+                    ?: stringValues[DataLayerParams.SEARCH_QUERY],
+                filterByPersonRole = stringValues[PersonDirectoryResource.FILTER_BY_PERSON_ROLE]?.let {
+                    PersonRoleEnum.fromValue(it)
+                },
+                includeRelated = stringValues[DataLayerParams.INCLUDE_RELATED]?.toBoolean() ?: false,
+                filterByPersonStatus = stringValues[DataLayerParams.FILTER_BY_PERSON_STATUS]?.let {
+                    PersonStatusEnum.fromValue(it)
+                },
+                inClassOnDay = stringValues[DataLayerParams.IN_CLASS_ON_DAY]?.let(LocalDate::parse),
+                since = stringValues[DataLayerParams.SINCE]?.let(Instant::parse),
+                sinceIfPermissionsNotChangedSince = stringValues[
+                    DataLayerParams.SINCE_IF_PERMISSIONS_NOT_CHANGED_SINCE
+                ]?.let(Instant::parse),
+                includeDeleted = stringValues[DataLayerParams.INCLUDE_DELETED]?.toBoolean(),
+                excludeByPersonRole = stringValues[PersonDirectoryResource.EXCLUDE_BY_PERSON_ROLE]?.let {
+                    PersonRoleEnum.fromValue(it)
+                },
+            )
+        }
+    }
 
     suspend fun list(
         loadParams: DataLoadParams,
@@ -42,4 +76,9 @@ interface PersonDirectoryResource {
     suspend fun store(
         list: List<Person>
     )
+
+    companion object {
+        const val FILTER_BY_PERSON_ROLE = "filterByPersonRole"
+        const val EXCLUDE_BY_PERSON_ROLE = "excludeByPersonRole"
+    }
 }

@@ -3,7 +3,7 @@ package org.openeel.shared.util
 import org.openeel.lib.directory.model.Person
 import org.openeel.lib.directory.model.PersonRole
 import org.openeel.lib.directory.model.PersonRoleEnum
-import org.openeel.datalayer.school.model.PersonStatusEnum
+import org.openeel.lib.directory.model.PersonStatusEnum
 import org.openeel.shared.domain.account.invite.RedeemInviteRequest
 
 fun RedeemInviteRequest.PersonInfo.toPerson(

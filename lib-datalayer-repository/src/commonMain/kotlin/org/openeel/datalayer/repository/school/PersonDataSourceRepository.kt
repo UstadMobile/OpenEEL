@@ -17,6 +17,7 @@ import org.openeel.lib.directory.model.Person
 import org.openeel.datalayer.school.model.composites.PersonListDetails
 import org.openeel.datalayer.school.writequeue.RemoteWriteQueue
 import org.openeel.datalayer.school.writequeue.WriteQueueItem
+import org.openeel.lib.directory.resources.PersonDirectoryResource
 import org.openeel.datalayer.shared.RepositoryModelDataSource
 import org.openeel.datalayer.shared.paging.IPagingSourceFactory
 import org.openeel.libutil.util.time.systemTimeInMillis
@@ -56,11 +57,9 @@ class PersonDataSourceRepository(
 
     override fun listAsFlow(
         loadParams: DataLoadParams,
-        params: BuiltinPersonDirectoryResource.GetListParams,
+        params: PersonDirectoryResource.GetListParams,
     ): Flow<DataLoadState<List<Person>>> {
-        val remoteParams = params.copy(
-            common = params.common.copy(includeDeleted = true),
-        )
+        val remoteParams = params.copy(includeDeleted = true)
 
         return local.listAsFlow(loadParams, params).combineWithRemote(
             remoteFlow = remote.listAsFlow(loadParams, remoteParams).onEach {
@@ -71,7 +70,7 @@ class PersonDataSourceRepository(
 
     override suspend fun list(
         loadParams: DataLoadParams,
-        params: BuiltinPersonDirectoryResource.GetListParams,
+        params: PersonDirectoryResource.GetListParams,
     ): DataLoadState<List<Person>> {
         val remote = remote.list(loadParams, params)
         if(remote is DataReadyState) {
@@ -84,12 +83,12 @@ class PersonDataSourceRepository(
 
     override fun listAsPagingSource(
         loadParams: DataLoadParams,
-        params: BuiltinPersonDirectoryResource.GetListParams,
+        params: PersonDirectoryResource.GetListParams,
     ): IPagingSourceFactory<Int, Person> {
         val remoteSource = remote.takeIf { !loadParams.onlyIfCached }?.listAsPagingSource(
             loadParams = loadParams,
             params = params.copy(
-                common = params.common.copy(includeDeleted = true),
+                includeDeleted = true,
                 inClassOnDay = null,
             )
         )?.invoke()
@@ -107,7 +106,7 @@ class PersonDataSourceRepository(
 
     override fun listDetailsAsPagingSource(
         loadParams: DataLoadParams,
-        listParams: BuiltinPersonDirectoryResource.GetListParams
+        listParams: PersonDirectoryResource.GetListParams
     ): IPagingSourceFactory<Int, PersonListDetails> {
         return RepositoryPagingSourceFactory(
             onRemoteLoad = { remoteLoadParams ->

@@ -22,7 +22,7 @@ import org.openeel.datalayer.SchoolDirectoryDataSource
 import org.openeel.datalayer.respect.model.AuthenticationOption
 import org.openeel.datalayer.respect.model.OpenIdAuthOptionConfig
 import org.openeel.datalayer.respect.model.SchoolDirectoryEntry
-import org.openeel.datalayer.school.model.PersonStatusEnum
+import org.openeel.lib.directory.model.PersonStatusEnum
 import org.openeel.lib.dataloadstate.throwable.unwrapHttpStatusCode
 import org.openeel.shared.domain.account.AppAccountManager
 import org.openeel.shared.domain.account.authwithopenid.LaunchOpenIdAuthorizationUseCase

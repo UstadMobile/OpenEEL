@@ -5,15 +5,14 @@ import org.openeel.datalayer.SchoolDataSource
 import org.openeel.datalayer.db.school.ext.isStudent
 import org.openeel.datalayer.db.school.ext.isTeacher
 import org.openeel.datalayer.school.EnrollmentDataSource
-import org.openeel.datalayer.school.BuiltinPersonDirectoryResource
 import org.openeel.datalayer.school.ext.copyAsApproved
 import org.openeel.datalayer.school.ext.inviteCodeOrNull
 import org.openeel.datalayer.school.ext.relatedPersonRoleEnum
 import org.openeel.datalayer.school.model.ClassInvite
 import org.openeel.lib.directory.model.PersonRoleEnum
-import org.openeel.datalayer.school.model.PersonStatusEnum
+import org.openeel.lib.directory.model.PersonStatusEnum
 import org.openeel.datalayer.school.model.StatusEnum
-import org.openeel.datalayer.shared.params.GetListCommonParams
+import org.openeel.lib.directory.resources.PersonDirectoryResource
 import org.openeel.lib.dataloadstate.ext.dataOrNull
 import org.openeel.shared.domain.enrollments.UpdateClazzStudentXapiGroupUseCase
 import kotlin.time.Clock
@@ -37,10 +36,8 @@ class ApproveOrDeclineInviteRequestUseCase(
     ) {
         val persons = schoolDataSource.personDataSource.list(
             loadParams = DataLoadParams(),
-            params = BuiltinPersonDirectoryResource.GetListParams(
-                common = GetListCommonParams(
-                    guid = personUid
-                ),
+            params = PersonDirectoryResource.GetListParams(
+                filterByPersonGuid = personUid,
                 includeRelated = true,
             )
         ).dataOrNull() ?: throw IllegalArgumentException("Can't find person")

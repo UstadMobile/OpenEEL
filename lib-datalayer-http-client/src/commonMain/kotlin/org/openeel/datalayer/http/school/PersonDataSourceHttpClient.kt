@@ -20,18 +20,17 @@ import org.openeel.datalayer.ext.getDataLoadResultAsFlow
 import org.openeel.datalayer.ext.useTokenProvider
 import org.openeel.datalayer.ext.useValidationCacheControl
 import org.openeel.datalayer.http.ext.appendIfNotNull
-import org.openeel.datalayer.http.ext.appendCommonListParams
 import org.openeel.datalayer.http.ext.respectEndpointUrl
 import org.openeel.datalayer.http.shared.paging.OffsetLimitHttpPagingSource
 import org.openeel.datalayer.networkvalidation.ExtendedDataSourceValidationHelper
 import org.openeel.datalayer.school.BuiltinPersonDirectoryResource
+import org.openeel.lib.directory.resources.PersonDirectoryResource
 import org.openeel.datalayer.school.adapters.asListDetails
 import org.openeel.lib.directory.model.Person
 import org.openeel.datalayer.school.model.composites.PersonListDetails
 import org.openeel.datalayer.schooldirectory.SchoolDirectoryEntryResource
 import org.openeel.datalayer.shared.paging.IPagingSourceFactory
 import org.openeel.datalayer.shared.paging.map
-import org.openeel.datalayer.shared.params.GetListCommonParams
 
 class PersonDataSourceHttpClient(
     override val schoolUrl: Url,
@@ -41,16 +40,22 @@ class PersonDataSourceHttpClient(
     private val validationHelper: ExtendedDataSourceValidationHelper?,
 ) : BuiltinPersonDirectoryResource, SchoolUrlBasedDataSource {
 
-    private suspend fun BuiltinPersonDirectoryResource.GetListParams.urlWithParams(): Url {
+    private suspend fun PersonDirectoryResource.GetListParams.urlWithParams(): Url {
         return URLBuilder(respectEndpointUrl(BuiltinPersonDirectoryResource.ENDPOINT_NAME))
             .apply {
-                parameters.appendCommonListParams(common)
+                parameters.appendIfNotNull(DataLayerParams.GUID, filterByPersonGuid)
+                parameters.appendIfNotNull(DataLayerParams.SINCE, since?.toString())
+                parameters.appendIfNotNull(
+                    DataLayerParams.SINCE_IF_PERMISSIONS_NOT_CHANGED_SINCE,
+                    sinceIfPermissionsNotChangedSince?.toString(),
+                )
+                parameters.appendIfNotNull(DataLayerParams.INCLUDE_DELETED, includeDeleted?.toString())
                 parameters.appendIfNotNull(DataLayerParams.FILTER_BY_CLASS_UID, filterByClazzUid)
                 parameters.appendIfNotNull(DataLayerParams.FILTER_BY_ENROLLMENT_ROLE, filterByEnrolmentRole?.value)
                 parameters.appendIfNotNull(DataLayerParams.FILTER_BY_PERSON_STATUS, filterByPersonStatus?.value)
                 parameters.appendIfNotNull(DataLayerParams.FILTER_BY_NAME, filterByName)
-                parameters.appendIfNotNull(BuiltinPersonDirectoryResource.FILTER_BY_PERSON_ROLE, filterByPersonRole?.value)
-                parameters.appendIfNotNull(BuiltinPersonDirectoryResource.EXCLUDE_BY_PERSON_ROLE, excludeByPersonRole?.value)
+                parameters.appendIfNotNull(PersonDirectoryResource.FILTER_BY_PERSON_ROLE, filterByPersonRole?.value)
+                parameters.appendIfNotNull(PersonDirectoryResource.EXCLUDE_BY_PERSON_ROLE, excludeByPersonRole?.value)
                 parameters.appendIfNotNull(DataLayerParams.INCLUDE_RELATED, includeRelated.toString())
                 parameters.appendIfNotNull(DataLayerParams.IN_CLASS_ON_DAY, inClassOnDay?.toString())
             }
@@ -66,8 +71,8 @@ class PersonDataSourceHttpClient(
         guid: String
     ): DataLoadState<Person> {
         return httpClient.getAsDataLoadState<List<Person>>(
-            BuiltinPersonDirectoryResource.GetListParams(
-                GetListCommonParams(guid = guid)
+            PersonDirectoryResource.GetListParams(
+                filterByPersonGuid = guid
             ).urlWithParams()
         ) {
             useTokenProvider(tokenProvider)
@@ -78,8 +83,8 @@ class PersonDataSourceHttpClient(
     override fun findByGuidAsFlow(guid: String): Flow<DataLoadState<Person>> {
         return httpClient.getDataLoadResultAsFlow<List<Person>>(
             urlFn = {
-                BuiltinPersonDirectoryResource.GetListParams(
-                    GetListCommonParams(guid = guid)
+                PersonDirectoryResource.GetListParams(
+                    filterByPersonGuid = guid
                 ).urlWithParams()
             },
             dataLoadParams = DataLoadParams()
@@ -93,7 +98,7 @@ class PersonDataSourceHttpClient(
 
     override fun listAsFlow(
         loadParams: DataLoadParams,
-        params: BuiltinPersonDirectoryResource.GetListParams,
+        params: PersonDirectoryResource.GetListParams,
     ): Flow<DataLoadState<List<Person>>> {
         return httpClient.getDataLoadResultAsFlow<List<Person>>(
             urlFn = { params.urlWithParams() },
@@ -107,7 +112,7 @@ class PersonDataSourceHttpClient(
 
     override suspend fun list(
         loadParams: DataLoadParams,
-        params: BuiltinPersonDirectoryResource.GetListParams,
+        params: PersonDirectoryResource.GetListParams,
     ): DataLoadState<List<Person>> {
         return httpClient.getAsDataLoadState<List<Person>>(
             url = params.urlWithParams(),
@@ -120,7 +125,7 @@ class PersonDataSourceHttpClient(
 
     override fun listAsPagingSource(
         loadParams: DataLoadParams,
-        params: BuiltinPersonDirectoryResource.GetListParams,
+        params: PersonDirectoryResource.GetListParams,
     ): IPagingSourceFactory<Int, Person> {
         return IPagingSourceFactory {
             OffsetLimitHttpPagingSource(
@@ -139,7 +144,7 @@ class PersonDataSourceHttpClient(
 
     override fun listDetailsAsPagingSource(
         loadParams: DataLoadParams,
-        listParams: BuiltinPersonDirectoryResource.GetListParams
+        listParams: PersonDirectoryResource.GetListParams
     ): IPagingSourceFactory<Int, PersonListDetails> {
         return IPagingSourceFactory {
             OffsetLimitHttpPagingSource<Person>(

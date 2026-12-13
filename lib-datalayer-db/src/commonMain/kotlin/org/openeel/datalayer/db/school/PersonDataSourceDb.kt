@@ -16,11 +16,11 @@ import org.openeel.datalayer.db.school.adapters.toEntities
 import org.openeel.datalayer.db.school.adapters.toModel
 import org.openeel.datalayer.db.school.adapters.toPersonEntities
 import org.openeel.datalayer.exceptions.ForbiddenException
-import org.openeel.datalayer.school.BuiltinPersonDirectoryResource
 import org.openeel.datalayer.school.PersonDataSourceLocal
 import org.openeel.datalayer.school.domain.CheckPersonPermissionUseCase
 import org.openeel.datalayer.school.ext.primaryRole
 import org.openeel.lib.directory.model.Person
+import org.openeel.lib.directory.resources.PersonDirectoryResource
 import org.openeel.datalayer.school.model.composites.PersonListDetails
 import org.openeel.datalayer.shared.maxLastModifiedOrNull
 import org.openeel.datalayer.shared.maxLastStoredOrNull
@@ -146,12 +146,12 @@ class PersonDataSourceDb(
 
     override fun listAsFlow(
         loadParams: DataLoadParams,
-        params: BuiltinPersonDirectoryResource.GetListParams,
+        params: PersonDirectoryResource.GetListParams,
     ): Flow<DataLoadState<List<Person>>> {
         return schoolDb.getPersonEntityDao().listAsFlow(
             authenticatedPersonUidNum = uidNumberMapper(authenticatedUser.guid),
-            since = params.common.since?.toEpochMilliseconds() ?: 0,
-            guidHash = params.common.guid?.let { uidNumberMapper(it) } ?: 0,
+            since = params.since?.toEpochMilliseconds() ?: 0,
+            guidHash = params.filterByPersonGuid?.let { uidNumberMapper(it) } ?: 0,
             inClazzGuidHash = params.filterByClazzUid?.let { uidNumberMapper(it) } ?: 0,
             inClazzRoleFlag = params.filterByEnrolmentRole?.flag ?: 0,
             inClassOnDayInUtcMs = params.inClassOnDay?.atStartOfDayInMillisUtc() ?: 0,
@@ -160,7 +160,7 @@ class PersonDataSourceDb(
             excludeByPersonRole = params.excludeByPersonRole?.flag ?: 0,
             filterByPersonStatus = params.filterByPersonStatus?.flag ?: 0,
             includeRelated = params.includeRelated,
-            includeDeleted = params.common.includeDeleted ?: false,
+            includeDeleted = params.includeDeleted ?: false,
         ).map { list ->
             DataReadyState(
                 data = list.map {
@@ -172,13 +172,13 @@ class PersonDataSourceDb(
 
     override fun listAsPagingSource(
         loadParams: DataLoadParams,
-        params: BuiltinPersonDirectoryResource.GetListParams,
+        params: PersonDirectoryResource.GetListParams,
     ): IPagingSourceFactory<Int, Person> {
         return IPagingSourceFactory {
             schoolDb.getPersonEntityDao().listAsPagingSource(
                 authenticatedPersonUidNum = uidNumberMapper(authenticatedUser.guid),
-                since = params.common.since?.toEpochMilliseconds() ?: 0,
-                guidHash = params.common.guid?.let { uidNumberMapper(it) } ?: 0,
+                since = params.since?.toEpochMilliseconds() ?: 0,
+                guidHash = params.filterByPersonGuid?.let { uidNumberMapper(it) } ?: 0,
                 inClazzGuidHash = params.filterByClazzUid?.let { uidNumberMapper(it) } ?: 0,
                 inClazzRoleFlag = params.filterByEnrolmentRole?.flag ?: 0,
                 inClassOnDayInUtcMs = params.inClassOnDay?.atStartOfDayInMillisUtc() ?: 0,
@@ -187,7 +187,7 @@ class PersonDataSourceDb(
                 excludeByPersonRole = params.excludeByPersonRole?.flag ?: 0,
                 filterByPersonStatus = params.filterByPersonStatus?.flag ?: 0,
                 includeRelated = params.includeRelated,
-                includeDeleted = params.common.includeDeleted ?: false,
+                includeDeleted = params.includeDeleted ?: false,
             ).map(tag = { "PersonDataSourceDb/listAsPagingSource(params=$params)" }) {
                 it.toPersonEntities().toModel()
             }
@@ -196,13 +196,13 @@ class PersonDataSourceDb(
 
     override suspend fun list(
         loadParams: DataLoadParams,
-        params: BuiltinPersonDirectoryResource.GetListParams,
+        params: PersonDirectoryResource.GetListParams,
     ): DataLoadState<List<Person>> {
         val queryTime = Clock.System.now()
         val data = schoolDb.getPersonEntityDao().list(
             authenticatedPersonUidNum = uidNumberMapper(authenticatedUser.guid),
-            since = params.common.since?.toEpochMilliseconds() ?: 0,
-            guidHash = params.common.guid?.let { uidNumberMapper(it) } ?: 0,
+            since = params.since?.toEpochMilliseconds() ?: 0,
+            guidHash = params.filterByPersonGuid?.let { uidNumberMapper(it) } ?: 0,
             inClazzGuidHash = params.filterByClazzUid?.let { uidNumberMapper(it) } ?: 0,
             inClazzRoleFlag = params.filterByEnrolmentRole?.flag ?: 0,
             inClassOnDayInUtcMs = params.inClassOnDay?.atStartOfDayInMillisUtc() ?: 0,
@@ -211,7 +211,7 @@ class PersonDataSourceDb(
             excludeByPersonRole = params.excludeByPersonRole?.flag ?: 0,
             filterByPersonStatus = params.filterByPersonStatus?.flag ?: 0,
             includeRelated = params.includeRelated,
-            includeDeleted = params.common.includeDeleted ?: false,
+            includeDeleted = params.includeDeleted ?: false,
         ).map {
             it.toPersonEntities().toModel()
         }
@@ -228,13 +228,13 @@ class PersonDataSourceDb(
 
     override fun listDetailsAsPagingSource(
         loadParams: DataLoadParams,
-        listParams: BuiltinPersonDirectoryResource.GetListParams,
+        listParams: PersonDirectoryResource.GetListParams,
     ): IPagingSourceFactory<Int, PersonListDetails> {
         return IPagingSourceFactory {
             schoolDb.getPersonEntityDao().findAllListDetailsAsPagingSource(
                 authenticatedPersonUidNum = uidNumberMapper(authenticatedUser.guid),
-                since = listParams.common.since?.toEpochMilliseconds() ?: 0,
-                guidHash = listParams.common.guid?.let { uidNumberMapper(it) } ?: 0,
+                since = listParams.since?.toEpochMilliseconds() ?: 0,
+                guidHash = listParams.filterByPersonGuid?.let { uidNumberMapper(it) } ?: 0,
                 inClazzGuidHash = listParams.filterByClazzUid?.let { uidNumberMapper(it) } ?: 0,
                 inClazzRoleFlag = listParams.filterByEnrolmentRole?.flag ?: 0,
                 inClassOnDayInUtcMs = listParams.inClassOnDay?.atStartOfDayInMillisUtc() ?: 0,
@@ -243,7 +243,7 @@ class PersonDataSourceDb(
                 excludeByPersonRole = listParams.excludeByPersonRole?.flag ?: 0,
                 filterByPersonStatus = listParams.filterByPersonStatus?.flag ?: 0,
                 includeRelated = listParams.includeRelated,
-                includeDeleted = listParams.common.includeDeleted ?: false,
+                includeDeleted = listParams.includeDeleted ?: false,
             )
         }
     }

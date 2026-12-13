@@ -23,9 +23,10 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            api(projects.libDataloadstate)
-            api(projects.libIhttpCore)
-            api(projects.libSerializers)
+            api(libs.openeel.dataloadstate)
+            api(libs.openeel.thriftyhttp.ihttp.core)
+            api(libs.openeel.common.serializers)
+            api(libs.ktor.client.core)
             implementation(libs.kotlinx.serialization.json)
             api(libs.kotlinx.date.time)
         }

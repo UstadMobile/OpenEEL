@@ -21,7 +21,7 @@ import org.openeel.datalayer.respect.model.invite.InviteInfo
 import org.openeel.datalayer.school.ext.accepterPersonRole
 import org.openeel.datalayer.school.ext.isChildUser
 import org.openeel.lib.directory.model.Person
-import org.openeel.datalayer.school.model.PersonStatusEnum
+import org.openeel.lib.directory.model.PersonStatusEnum
 import org.openeel.lib.dataloadstate.ext.dataOrNull
 import org.openeel.lib.directory.model.PersonRoleEnum
 import org.openeel.lib.opds.model.LangMap

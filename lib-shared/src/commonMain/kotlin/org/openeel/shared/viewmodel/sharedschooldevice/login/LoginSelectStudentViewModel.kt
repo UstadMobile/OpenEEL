@@ -11,8 +11,8 @@ import org.koin.core.component.KoinScopeComponent
 import org.koin.core.component.inject
 import org.koin.core.scope.Scope
 import org.openeel.datalayer.SchoolDataSource
-import org.openeel.datalayer.school.BuiltinPersonDirectoryResource
-import org.openeel.datalayer.school.model.PersonStatusEnum
+import org.openeel.lib.directory.resources.PersonDirectoryResource
+import org.openeel.lib.directory.model.PersonStatusEnum
 import org.openeel.datalayer.school.writequeue.EnqueueRunPullSyncUseCase
 import org.openeel.datalayer.shared.paging.EmptyPagingSourceFactory
 import org.openeel.datalayer.shared.paging.IPagingSourceFactory
@@ -52,7 +52,7 @@ class LoginSelectStudentViewModel(
     private val pagingSourceHolder = PagingSourceFactoryHolder {
         schoolDataSource.personDataSource.listAsPagingSource(
             loadParams = DataLoadParams(),
-            params = BuiltinPersonDirectoryResource.GetListParams(
+            params = PersonDirectoryResource.GetListParams(
                 filterByClazzUid = route.guid,
                 filterByEnrolmentRole = EnrollmentRoleEnum.STUDENT,
                 inClassOnDay = localDateInCurrentTimeZone()

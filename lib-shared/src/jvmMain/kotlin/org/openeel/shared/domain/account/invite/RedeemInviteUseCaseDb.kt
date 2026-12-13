@@ -30,7 +30,7 @@ import org.openeel.lib.directory.model.EnrollmentRoleEnum
 import org.openeel.datalayer.school.model.Invite2
 import org.openeel.datalayer.school.model.NewUserInvite
 import org.openeel.lib.directory.model.PersonRoleEnum
-import org.openeel.datalayer.school.model.PersonStatusEnum
+import org.openeel.lib.directory.model.PersonStatusEnum
 import org.openeel.datalayer.school.model.StatusEnum
 import org.openeel.lib.dataloadstate.throwable.withHttpStatus
 import org.openeel.libutil.ext.randomString
