@@ -1,7 +1,7 @@
 package org.openeel.shared.domain.account.invite
 
 import org.openeel.lib.dataloadstate.DataLoadParams
-import org.openeel.datalayer.SchoolDataSource
+import org.openeel.lib.directory.OpenEelDirectory
 import org.openeel.datalayer.db.school.ext.isStudent
 import org.openeel.datalayer.db.school.ext.isTeacher
 import org.openeel.lib.directory.resources.EnrollmentDirectoryResource
@@ -23,7 +23,7 @@ import kotlin.time.Clock
  * account
  */
 class ApproveOrDeclineInviteRequestUseCase(
-    private val schoolDataSource: SchoolDataSource,
+    private val openEelDirectory: OpenEelDirectory,
     private val updateClazzStudentXapiGroupUseCase: UpdateClazzStudentXapiGroupUseCase,
 ) {
 
@@ -34,7 +34,7 @@ class ApproveOrDeclineInviteRequestUseCase(
         personUid: String,
         approved: Boolean,
     ) {
-        val persons = schoolDataSource.personDataSource.list(
+        val persons = openEelDirectory.personDirectoryResource.list(
             loadParams = DataLoadParams(),
             params = PersonDirectoryResource.GetListParams(
                 filterByPersonGuid = personUid,
@@ -48,7 +48,7 @@ class ApproveOrDeclineInviteRequestUseCase(
         val inviteCode = persons.first().inviteCodeOrNull()
 
         val invite = if(inviteCode != null) {
-            schoolDataSource.inviteResource.findByCode(code = inviteCode).dataOrNull()
+            requireNotNull(openEelDirectory.inviteResource).findByCode(code = inviteCode).dataOrNull()
         }else {
             null
         }
@@ -61,14 +61,14 @@ class ApproveOrDeclineInviteRequestUseCase(
                 if(studentOrTeacherPerson == null)
                     throw IllegalStateException("No student or teacher found for class invitation acceptance")
 
-                val enrollmentsToUpdate = schoolDataSource.enrollmentDirectoryResource.list(
+                val enrollmentsToUpdate = openEelDirectory.enrollmentDirectoryResource.list(
                     loadParams = DataLoadParams(),
                     listParams = EnrollmentDirectoryResource.GetListParams(
                         personUid = studentOrTeacherPerson.guid
                     )
                 ).dataOrNull() ?: emptyList()
 
-                schoolDataSource.enrollmentDirectoryResource.store(
+                openEelDirectory.enrollmentDirectoryResource.store(
                     enrollmentsToUpdate.map { enrollment ->
                         if(approved) {
                             enrollment.copyAsApproved().copy(lastModified = timeNow)
@@ -95,7 +95,7 @@ class ApproveOrDeclineInviteRequestUseCase(
             }
         }
 
-        schoolDataSource.personDataSource.store(
+        openEelDirectory.personDirectoryResource.store(
             persons.map { person ->
                 person.copy(
                     status = if(approved) {

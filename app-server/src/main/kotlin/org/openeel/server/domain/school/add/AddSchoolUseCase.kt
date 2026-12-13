@@ -3,7 +3,7 @@ package org.openeel.server.domain.school.add
 import io.ktor.http.HttpStatusCode
 import kotlinx.serialization.Serializable
 import org.koin.core.component.KoinComponent
-import org.openeel.datalayer.SchoolDataSourceLocal
+import org.openeel.lib.directory.OpenEelDirectoryLocal
 import org.openeel.lib.directory.model.Person
 import org.openeel.lib.directory.model.PersonRole
 import org.openeel.datalayer.schooldirectory.SchoolDirectoryResourceLocal
@@ -84,7 +84,7 @@ class AddSchoolUseCase(
 
                 accountScope.linkTo(schoolScope)
 
-                val schoolDataSource: SchoolDataSourceLocal = accountScope.get()
+                val openEelDirectory: OpenEelDirectoryLocal = accountScope.get()
                 val adminPerson = Person(
                     guid = adminGuid,
                     username = request.adminUsername,
@@ -100,9 +100,9 @@ class AddSchoolUseCase(
                 )
 
                 //Use updateLocal to bypass permission check for adding first user
-                schoolDataSource.personDataSource.updateLocal(listOf(adminPerson))
+                openEelDirectory.personDirectoryResource.updateLocal(listOf(adminPerson))
 
-                schoolDataSource.personPasswordResource.store(
+                requireNotNull(openEelDirectory.personPasswordResource).store(
                     listOf(
                         encryptPasswordUseCase(
                             EncryptPersonPasswordUseCase.Request(

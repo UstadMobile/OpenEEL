@@ -3,9 +3,9 @@ package org.openeel.datalayer.repository.school.pullsync
 import io.github.aakira.napier.Napier
 import org.openeel.datalayer.AuthenticatedUserPrincipalId
 import org.openeel.lib.dataloadstate.DataLoadParams
-import org.openeel.datalayer.SchoolDataSource
 import org.openeel.lib.dataloadstate.ext.dataOrNull
 import org.openeel.lib.dataloadstate.ext.isLoadedOrNotModified
+import org.openeel.lib.directory.OpenEelDirectory
 import org.openeel.lib.directory.resources.EnrollmentDirectoryResource
 import org.openeel.lib.directory.model.Enrollment
 import org.openeel.datalayer.school.model.PullSyncStatus
@@ -29,7 +29,7 @@ import kotlin.time.Instant
  */
 class RunPullSyncUseCase(
     private val pullSyncTracker: PullSyncTracker,
-    private val schoolDataSource: SchoolDataSource,
+    private val openEelDirectory: OpenEelDirectory,
     private val authenticatedUser: AuthenticatedUserPrincipalId,
 ) {
 
@@ -48,7 +48,7 @@ class RunPullSyncUseCase(
 
         do {
             Napier.d("PullSync: Loading since $since")
-            val loadResult = schoolDataSource.enrollmentDirectoryResource.list(
+            val loadResult = openEelDirectory.enrollmentDirectoryResource.list(
                 loadParams = DataLoadParams(),
                 listParams = EnrollmentDirectoryResource.GetListParams(
                     common = GetListCommonParams(

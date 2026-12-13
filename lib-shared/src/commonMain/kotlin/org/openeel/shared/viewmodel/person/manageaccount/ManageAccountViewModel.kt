@@ -17,7 +17,6 @@ import org.openeel.credentials.passkey.CreatePasskeyUseCase
 import org.openeel.lib.dataloadstate.DataLoadParams
 import org.openeel.lib.dataloadstate.DataLoadState
 import org.openeel.lib.dataloadstate.DataLoadingState
-import org.openeel.datalayer.SchoolDataSource
 import org.openeel.datalayer.db.school.ext.isStudent
 import org.openeel.lib.dataloadstate.ext.dataOrNull
 import org.openeel.datalayer.school.adapters.toPersonPasskey
@@ -27,6 +26,7 @@ import org.openeel.lib.directory.resources.ext.findByGuidAsFlow
 import org.openeel.lib.directory.model.PersonPassword
 import org.openeel.lib.directory.model.PersonQrBadge
 import org.openeel.datalayer.school.writequeue.EnqueueSavePersonQrBadgeUseCase
+import org.openeel.lib.directory.OpenEelDirectory
 import org.openeel.shared.domain.account.AppAccountManager
 import org.openeel.shared.domain.account.UserSessionAndPerson
 import org.openeel.shared.domain.getdeviceinfo.GetDeviceInfoUseCase
@@ -88,6 +88,8 @@ class ManageAccountViewModel(
 
     override val scope: Scope = accountManager.requireActiveAccountScope()
 
+    private val openEelDirectory: OpenEelDirectory by inject()
+
     private val checkPasskeySupportUseCase: CheckPasskeySupportUseCase by lazy {
         scope.get()
     }
@@ -95,8 +97,6 @@ class ManageAccountViewModel(
     private val createPasskeyUseCase: CreatePasskeyUseCase? by lazy {
         scope.getOrNull()
     }
-
-    private val schoolDataSource: SchoolDataSource by inject()
 
     private val enqueueSavePersonQrBadgeUseCase: EnqueueSavePersonQrBadgeUseCase by inject()
 
@@ -167,7 +167,7 @@ class ManageAccountViewModel(
         }
 
         viewModelScope.launch {
-            schoolDataSource.personPasswordResource.findByPersonGuidAsFlow(
+            requireNotNull(openEelDirectory.personPasswordResource).findByPersonGuidAsFlow(
                 route.guid
             ).collect { password ->
                 _uiState.update { it.copy(personPassword = password) }
@@ -175,7 +175,7 @@ class ManageAccountViewModel(
         }
 
         viewModelScope.launch {
-            schoolDataSource.personQrBadgeResource.findByGuidAsFlow(
+            requireNotNull(openEelDirectory.personQrBadgeResource).findByGuidAsFlow(
                 loadParams = DataLoadParams(),
                 guid = route.guid
             ).collect { qrBadgeState ->
@@ -197,7 +197,7 @@ class ManageAccountViewModel(
 
         viewModelScope.launch {
             launch {
-                schoolDataSource.personPasskeyResource.listAllAsFlow().collect {
+                requireNotNull(openEelDirectory.personPasskeyResource).listAllAsFlow().collect {
                     _uiState.update { prev ->
                         prev.copy(
                             passkeyCount = it.dataOrNull()?.size ?: 0,
@@ -207,7 +207,7 @@ class ManageAccountViewModel(
             }
 
             launch {
-                schoolDataSource.personDataSource.findByGuidAsFlow(
+                openEelDirectory.personDirectoryResource.findByGuidAsFlow(
                     route.guid
                 ).collect {
                     _uiState.update { prev ->
@@ -286,7 +286,7 @@ class ManageAccountViewModel(
             try {
                 val currentQrBadge = uiState.value.qrBadge.dataOrNull()
                 if (currentQrBadge != null) {
-                    schoolDataSource.personQrBadgeResource.store(
+                    requireNotNull(openEelDirectory.personQrBadgeResource).store(
                         listOf(
                             currentQrBadge.copy(
                                 qrCodeUrl = null,
@@ -331,11 +331,11 @@ class ManageAccountViewModel(
     }
 
     private suspend fun saveUsername(username: String?) {
-        val person = schoolDataSource.personDataSource.findByGuid(
+        val person = openEelDirectory.personDirectoryResource.findByGuid(
             DataLoadParams(), route.guid
         ).dataOrNull() ?: throw IllegalStateException("Person not found")
 
-        schoolDataSource.personDataSource.store(
+        openEelDirectory.personDirectoryResource.store(
             listOf(
                 person.copy(
                     username = username,
@@ -367,7 +367,7 @@ class ManageAccountViewModel(
             if (passkeyCreated != null) {
                 when (passkeyCreated) {
                     is CreatePasskeyUseCase.PasskeyCreatedResult -> {
-                        schoolDataSource.personPasskeyResource.store(
+                        requireNotNull(openEelDirectory.personPasskeyResource).store(
                             listOf(
                                 passkeyCreated.toPersonPasskey(
                                     json = json,

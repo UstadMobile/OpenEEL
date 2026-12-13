@@ -10,7 +10,6 @@ import org.koin.core.component.KoinScopeComponent
 import org.koin.core.component.inject
 import org.koin.core.scope.Scope
 import org.openeel.lib.dataloadstate.DataLoadParams
-import org.openeel.datalayer.SchoolDataSource
 import org.openeel.lib.directory.resources.ClassDirectoryResource
 import org.openeel.lib.directory.model.Clazz
 import org.openeel.datalayer.shared.paging.EmptyPagingSourceFactory
@@ -29,6 +28,7 @@ import org.openeel.shared.util.SortOrderOption
 import org.openeel.shared.util.ext.asUiText
 import org.openeel.lib.directory.model.PermissionFlags
 import org.openeel.datalayer.school.writequeue.EnqueueRunPullSyncUseCase
+import org.openeel.lib.directory.OpenEelDirectory
 import org.openeel.shared.domain.permissions.CheckSchoolPermissionsUseCase
 import org.openeel.shared.viewmodel.OpenEelViewModel
 import org.openeel.shared.viewmodel.app.appstate.FabUiState
@@ -48,8 +48,7 @@ class ClazzListViewModel(
 ) : OpenEelViewModel(savedStateHandle), KoinScopeComponent {
 
     override val scope: Scope = accountManager.requireActiveAccountScope()
-
-    private val schoolDataSource: SchoolDataSource by inject()
+    private val openEelDirectory: OpenEelDirectory by inject()
 
     private val checkSchoolPermissionsUseCase: CheckSchoolPermissionsUseCase by inject()
 
@@ -60,7 +59,7 @@ class ClazzListViewModel(
     private val enqueuePullSyncUseCase: EnqueueRunPullSyncUseCase by inject()
 
     private val pagingSourceHolder = PagingSourceFactoryHolder {
-        schoolDataSource.classDirectoryResource.listAsPagingSource(
+        openEelDirectory.classDirectoryResource.listAsPagingSource(
             loadParams = DataLoadParams(),
             params = ClassDirectoryResource.GetListParams()
         )

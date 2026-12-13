@@ -8,7 +8,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import org.openeel.datalayer.SchoolDataSource
+import org.openeel.lib.directory.OpenEelDirectory
 import org.openeel.datalayer.school.ext.primaryRole
 import org.openeel.lib.dataloadstate.ext.dataOrNull
 import org.openeel.lib.directory.model.Person
@@ -181,8 +181,8 @@ class AccountListViewModel(
                 storedAccountList.filter { it.externalPerson == null }.forEach { account ->
                     this@launch.launch {
                         val accountScope = appAccountManager.getOrCreateAccountScope(account)
-                        val dataSource: SchoolDataSource = accountScope.get()
-                        dataSource.personDataSource.findByGuidAsFlow(
+                        val openEelDirectory: OpenEelDirectory = accountScope.get()
+                        openEelDirectory.personDirectoryResource.findByGuidAsFlow(
                             account.userGuid
                         ).collect { person ->
                             _uiState.update { prev ->
@@ -219,7 +219,7 @@ class AccountListViewModel(
                 return@launch
             }
             val accountScope = appAccountManager.getOrCreateAccountScope(account)
-            val person = accountScope.get<SchoolDataSource>().personDataSource.findByGuid(
+            val person = accountScope.get<OpenEelDirectory>().personDirectoryResource.findByGuid(
                 loadParams = DataLoadParams(onlyIfCached = true),
                 guid = account.userGuid
             )

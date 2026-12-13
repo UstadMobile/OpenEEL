@@ -30,15 +30,20 @@ import org.openeel.datalayer.SchoolDataSourceLocal
 import org.openeel.datalayer.db.SchoolDirectoryDataSourceDb
 import org.openeel.datalayer.db.SchoolDirectoryDatabase
 import org.openeel.datalayer.db.SchoolDatabase
+import org.openeel.datalayer.db.OpenEelDirectoryDb
 import org.openeel.datalayer.db.networkvalidation.ExtendedDataSourceValidationHelperImpl
 import org.openeel.datalayer.db.school.domain.AddDefaultSchoolPermissionGrantsUseCase
 import org.openeel.datalayer.db.school.writequeue.RemoteWriteQueueDbImpl
 import org.openeel.datalayer.http.SchoolDataSourceHttpClient
+import org.openeel.datalayer.http.OpenEelDirectoryHttpClient
 import org.openeel.datalayer.networkvalidation.ExtendedDataSourceValidationHelper
 import org.openeel.datalayer.repository.SchoolDataSourceRepository
+import org.openeel.datalayer.repository.OpenEelDirectoryRepository
 import org.openeel.datalayer.repository.school.writequeue.DrainRemoteWriteQueueUseCase
 import org.openeel.datalayer.respect.model.SchoolDirectoryEntry
 import org.openeel.datalayer.school.model.AuthToken
+import org.openeel.lib.directory.OpenEelDirectory
+import org.openeel.lib.directory.OpenEelDirectoryLocal
 import org.openeel.lib.directory.model.Person
 import org.openeel.lib.directory.model.PersonGenderEnum
 import org.openeel.lib.directory.model.PersonRole
@@ -98,12 +103,15 @@ class ClientServerDataSourceTestBuilder internal constructor(
         val schoolDataSource: SchoolDataSource,
         val schoolDataSourceLocal: SchoolDataSourceLocal,
         val schoolDataSourceRemote: SchoolDataSource,
+        val openEelDirectory: OpenEelDirectory,
+        val openEelDirectoryLocal: OpenEelDirectoryLocal,
+        val openEelDirectoryRemote: OpenEelDirectory,
         val validationHelper: ExtendedDataSourceValidationHelper,
         val scope: CoroutineScope,
     ) {
 
         suspend fun insertServerAdminAndDefaultGrants() {
-            schoolDataSourceLocal.personDataSource.updateLocal(listOf(serverAdminPerson))
+            openEelDirectoryLocal.personDirectoryResource.updateLocal(listOf(serverAdminPerson))
             if(useDefaultPermissions) {
                 AddDefaultSchoolPermissionGrantsUseCase(
                     schoolDb = schoolDb,
@@ -131,17 +139,19 @@ class ClientServerDataSourceTestBuilder internal constructor(
         schoolUrl = schoolUrl,
     )
 
-    val serverSchoolDataSource = serverSchoolSourceAndDb.also { (database, datasource) ->
+    val serverSchoolDataSource = serverSchoolSourceAndDb.second
+
+    val serverOpenEelDirectory = serverSchoolSourceAndDb.third.also { directory ->
         runBlocking {
-            datasource.personDataSource.updateLocal(listOf(serverAdminPerson))
+            directory.personDirectoryResource.updateLocal(listOf(serverAdminPerson))
             if(useDefaultPermissions) {
                 AddDefaultSchoolPermissionGrantsUseCase(
-                    schoolDb = database,
+                    schoolDb = serverDb,
                     uidNumberMapper = XXHashUidNumberMapper(stringHasher),
                 ).invoke()
             }
         }
-    }.second
+    }
 
     val schoolDirectoryEntry = SchoolDirectoryEntry(
         name = LangMapStringValue("test school"),
@@ -190,7 +200,7 @@ class ClientServerDataSourceTestBuilder internal constructor(
             xxStringHasher = stringHasher
         )
 
-        val (schoolDb, schoolDataSourceLocal) = newLocalSchoolDatabase(
+        val (schoolDb, schoolDataSourceLocal, openEelDirectoryLocal) = newLocalSchoolDatabase(
             clientDir, stringHasher, adminUserId
         )
 
@@ -221,6 +231,14 @@ class ClientServerDataSourceTestBuilder internal constructor(
             json = json,
         )
 
+        val openEelDirectoryRemote = OpenEelDirectoryHttpClient(
+            schoolUrl = schoolUrl,
+            schoolDirectoryEntryResource = clientAppDataSource.schoolDirectoryEntryResource,
+            httpClient = httpClient,
+            tokenProvider = { AuthToken(token, systemTimeInMillis(), 3600) },
+            validationHelper = clientValidationHelper,
+        )
+
         val drainQueueSignal = Channel<Boolean>(capacity = Channel.UNLIMITED)
 
         val enqueueRemoteWorkUseCase = EnqueueDrainRemoteWriteQueueUseCase {
@@ -238,15 +256,20 @@ class ClientServerDataSourceTestBuilder internal constructor(
         val clientDataSource = SchoolDataSourceRepository(
             local = schoolDataSourceLocal,
             remote = schoolDataSourceRemote ,
-            validationHelper = clientValidationHelper,
-            remoteWriteQueue = remoteWriteQueue,
             json = json,
             xapiRemoteWriteQueue = mock {  },
         )
 
+        val clientDirectory = OpenEelDirectoryRepository(
+            local = openEelDirectoryLocal,
+            remote = openEelDirectoryRemote,
+            validationHelper = clientValidationHelper,
+            remoteWriteQueue = remoteWriteQueue,
+        )
+
         val drainRemoteWriteQueueUseCase = DrainRemoteWriteQueueUseCase(
             remoteWriteQueue = remoteWriteQueue,
-            dataSource = clientDataSource,
+            openEelDirectory = clientDirectory,
         )
 
         clientScope.launch {
@@ -261,6 +284,9 @@ class ClientServerDataSourceTestBuilder internal constructor(
             schoolDataSource = clientDataSource,
             schoolDataSourceLocal = schoolDataSourceLocal,
             schoolDataSourceRemote = schoolDataSourceRemote,
+            openEelDirectory = clientDirectory,
+            openEelDirectoryLocal = openEelDirectoryLocal,
+            openEelDirectoryRemote = openEelDirectoryRemote,
             validationHelper = clientValidationHelper,
             scope = clientScope,
         )

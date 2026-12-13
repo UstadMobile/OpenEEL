@@ -16,7 +16,6 @@ import org.koin.core.scope.Scope
 import org.openeel.lib.dataloadstate.DataLoadParams
 import org.openeel.lib.dataloadstate.DataLoadState
 import org.openeel.lib.dataloadstate.DataLoadingState
-import org.openeel.datalayer.SchoolDataSource
 import org.openeel.lib.dataloadstate.ext.dataOrNull
 import org.openeel.lib.directory.resources.EnrollmentDirectoryResource
 import org.openeel.lib.directory.resources.PersonDirectoryResource
@@ -54,6 +53,7 @@ import org.openeel.lib.directory.ext.writePermissionFlag
 import org.openeel.lib.directory.model.ClassInvite
 import org.openeel.lib.directory.model.ClassInviteModeEnum
 import org.openeel.datalayer.school.writequeue.EnqueueRunPullSyncUseCase
+import org.openeel.lib.directory.OpenEelDirectory
 import org.openeel.shared.domain.enrollments.UpdateClazzStudentXapiGroupUseCase
 import org.openeel.shared.domain.permissions.CheckSchoolPermissionsUseCase
 import org.openeel.shared.ext.tryOrShowSnackbarOnError
@@ -106,8 +106,7 @@ class ClazzDetailViewModel(
 ) : OpenEelViewModel(savedStateHandle), KoinScopeComponent {
 
     override val scope: Scope = accountManager.requireActiveAccountScope()
-
-    private val schoolDataSource: SchoolDataSource by inject()
+    private val openEelDirectory: OpenEelDirectory by inject()
 
     private val approveOrDeclineInviteRequestUseCase: ApproveOrDeclineInviteRequestUseCase by inject()
 
@@ -126,7 +125,7 @@ class ClazzDetailViewModel(
         updateState: (ClazzDetailUiState, DataLoadState<List<Person>>) -> ClazzDetailUiState,
     ) {
         viewModelScope.launch {
-            schoolDataSource.personDataSource.listAsFlow(
+            openEelDirectory.personDirectoryResource.listAsFlow(
                 loadParams = DataLoadParams(),
                 params = PersonDirectoryResource.GetListParams(
                     filterByClazzUid = route.guid,
@@ -195,7 +194,7 @@ class ClazzDetailViewModel(
         }
 
         viewModelScope.launch {
-            schoolDataSource.classDirectoryResource.findByGuidAsFlow(route.guid).collect { clazz ->
+            openEelDirectory.classDirectoryResource.findByGuidAsFlow(route.guid).collect { clazz ->
                 _appUiState.update {
                     it.copy(title = clazz.dataOrNull()?.title?.asUiText())
                 }
@@ -233,7 +232,7 @@ class ClazzDetailViewModel(
                     val personToEnrol = navResult.result as? Person ?: return@collect
 
                     snackBarDispatcher.tryOrShowSnackbarOnError {
-                        schoolDataSource.enrollmentDirectoryResource.store(
+                        openEelDirectory.enrollmentDirectoryResource.store(
                             listOf(
                                 Enrollment(
                                     uid = schoolPrimaryKeyGenerator.primaryKeyGenerator.nextId(
@@ -337,7 +336,7 @@ class ClazzDetailViewModel(
     fun onClickRemovePersonFromClass(person: Person, role: EnrollmentRoleEnum) {
         viewModelScope.launch {
             try {
-                val personEnrollments = schoolDataSource.enrollmentDirectoryResource.list(
+                val personEnrollments = openEelDirectory.enrollmentDirectoryResource.list(
                     loadParams = DataLoadParams(),
                     listParams = EnrollmentDirectoryResource.GetListParams(
                         personUid = person.guid,
@@ -365,7 +364,7 @@ class ClazzDetailViewModel(
                     )
                 }
 
-                schoolDataSource.enrollmentDirectoryResource.store(enrollmentsToStore)
+                openEelDirectory.enrollmentDirectoryResource.store(enrollmentsToStore)
 
             }catch(e: Throwable) {
                 //do something

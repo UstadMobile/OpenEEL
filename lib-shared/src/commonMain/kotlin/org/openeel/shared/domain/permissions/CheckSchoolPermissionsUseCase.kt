@@ -1,7 +1,7 @@
 package org.openeel.shared.domain.permissions
 
 import org.openeel.lib.dataloadstate.DataLoadParams
-import org.openeel.datalayer.SchoolDataSource
+import org.openeel.lib.directory.OpenEelDirectory
 import org.openeel.lib.dataloadstate.ext.dataOrNull
 import org.openeel.lib.directory.resources.SchoolPermissionGrantResource
 import org.openeel.datalayer.school.domain.CheckPersonPermissionUseCase.PermissionsRequiredByRole
@@ -12,7 +12,7 @@ import org.openeel.datalayer.school.ext.filterPermissions
  * scoped in dependency injection to the account level so it returns values for the active account.
  */
 class CheckSchoolPermissionsUseCase(
-    private val schoolDataSource: SchoolDataSource
+    private val openEelDirectory: OpenEelDirectory
 ) {
 
     /**
@@ -23,7 +23,7 @@ class CheckSchoolPermissionsUseCase(
     suspend operator fun invoke(
         permissionFlags: List<Long>
     ): List<Long> {
-        return schoolDataSource.schoolPermissionGrantResource.list(
+        return requireNotNull(openEelDirectory.schoolPermissionGrantResource).list(
             loadParams = DataLoadParams(onlyIfCached = true),
             params = SchoolPermissionGrantResource.GetListParams()
         ).dataOrNull()?.filterPermissions(

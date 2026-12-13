@@ -11,13 +11,13 @@ import kotlinx.coroutines.launch
 import org.koin.core.component.KoinScopeComponent
 import org.koin.core.component.inject
 import org.koin.core.scope.Scope
-import org.openeel.datalayer.SchoolDataSource
 import org.openeel.lib.directory.resources.PersonDirectoryResource
 import org.openeel.lib.directory.model.PersonStatusEnum
 import org.openeel.lib.directory.model.PersonRoleEnum
 import org.openeel.lib.dataloadstate.DataLoadParams
 import org.openeel.lib.dataloadstate.ext.dataOrNull
 import org.openeel.lib.dataloadstate.ext.map
+import org.openeel.lib.directory.OpenEelDirectory
 import org.openeel.shared.domain.account.AppAccountManager
 import org.openeel.shared.generated.resources.Res
 import org.openeel.shared.generated.resources.school
@@ -39,7 +39,7 @@ class SchoolSettingsViewModel(
 ) : OpenEelViewModel(savedStateHandle), KoinScopeComponent {
     override val scope: Scope = accountManager.requireActiveAccountScope()
 
-    private val schoolDataSource: SchoolDataSource by inject()
+    private val openEelDirectory: OpenEelDirectory by inject()
 
     private val _uiState = MutableStateFlow(SchoolSettingsUiState())
 
@@ -62,7 +62,7 @@ class SchoolSettingsViewModel(
                 )
             }
 
-            schoolDataSource.personDataSource.listAsFlow(
+            openEelDirectory.personDirectoryResource.listAsFlow(
                 loadParams = DataLoadParams(),
                 params = PersonDirectoryResource.GetListParams(
                     filterByPersonRole = PersonRoleEnum.SHARED_SCHOOL_DEVICE,

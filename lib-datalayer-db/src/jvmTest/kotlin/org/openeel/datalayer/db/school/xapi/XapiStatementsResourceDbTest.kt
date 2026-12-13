@@ -14,6 +14,7 @@ import org.openeel.libxapi.test.res.SampleXapiStatement
 import org.openeel.datalayer.db.school.insertAdmin
 import org.openeel.datalayer.db.school.testSchoolDb
 import org.openeel.datalayer.db.school.toDataSource
+import org.openeel.datalayer.db.school.toOpenEelDirectory
 import org.openeel.datalayer.db.school.xapi.adapters.toEntities
 import org.openeel.datalayer.db.school.xapi.adapters.toModel
 import org.openeel.datalayer.school.xapi.ext.addStatementIdIfNotPresent
@@ -71,7 +72,7 @@ class XapiStatementsResourceDbTest: AbstractXapiStatementResourceTest() {
                 authenticatedUserUid = "1",
                 schoolUrl = Url("http://localhost:8098/"),
             ).also {
-                it.insertAdmin()
+                db.toOpenEelDirectory(authenticatedUserUid = "1").insertAdmin()
             }
 
             block(dataSource.xapiResource.statements)

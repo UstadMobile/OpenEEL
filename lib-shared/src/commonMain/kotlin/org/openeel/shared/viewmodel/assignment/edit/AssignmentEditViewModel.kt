@@ -28,6 +28,7 @@ import org.openeel.lib.dataloadstate.ext.dataOrNull
 import org.openeel.lib.dataloadstate.ext.firstOrNotFound
 import org.openeel.lib.dataloadstate.ext.isReadyAndSettled
 import org.openeel.lib.dataloadstate.ext.map
+import org.openeel.lib.directory.OpenEelDirectory
 import org.openeel.lib.opds.model.Publication
 import org.openeel.lib.xapi.ext.addActivitiesToContextActivitiesGrouping
 import org.openeel.lib.xapi.ext.mostRecentByTimestampOrNull
@@ -91,6 +92,7 @@ class AssignmentEditViewModel(
 ) : OpenEelViewModel(savedStateHandle), KoinScopeComponent {
 
     override val scope: Scope = accountManager.requireActiveAccountScope()
+    private val openEelDirectory: OpenEelDirectory by inject()
 
     private val route: AssignmentEdit = savedStateHandle.toRoute()
 
@@ -135,7 +137,7 @@ class AssignmentEditViewModel(
         launchWithLoadingIndicator(
             onShowError = { snackBarDispatcher.showSnackBar(Snack(it)) }
         ) {
-            val classes = schoolDataSource.classDirectoryResource.list(
+            val classes = openEelDirectory.classDirectoryResource.list(
                 DataLoadParams(),
                 ClassDirectoryResource.GetListParams()
             ).dataOrNull() ?: emptyList()

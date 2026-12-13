@@ -4,6 +4,7 @@ import io.github.aakira.napier.Napier
 import io.ktor.http.Url
 import org.openeel.datalayer.AuthenticatedUserPrincipalId
 import org.openeel.datalayer.SchoolDataSource
+import org.openeel.lib.directory.OpenEelDirectory
 import org.openeel.lib.directory.resources.PersonDirectoryResource
 import org.openeel.lib.directory.resources.ext.findByGuid
 import org.openeel.datalayer.school.ext.asXapiAgent
@@ -16,6 +17,7 @@ import org.openeel.shared.ext.studentsXapiGroup
 import kotlin.uuid.ExperimentalUuidApi
 
 class UpdateClazzStudentXapiGroupUseCase(
+    private val openEelDirectory: OpenEelDirectory,
     private val schoolDataSource: SchoolDataSource,
     private val authenticatedUserPrincipalId: AuthenticatedUserPrincipalId,
     private val schoolUrl: Url,
@@ -25,7 +27,7 @@ class UpdateClazzStudentXapiGroupUseCase(
     suspend operator fun invoke(
         clazzUid: String,
     ) {
-        val studentsInClass = schoolDataSource.personDataSource.list(
+        val studentsInClass = openEelDirectory.personDirectoryResource.list(
             loadParams = DataLoadParams(),
             params = PersonDirectoryResource.GetListParams(
                 filterByClazzUid = clazzUid,
@@ -33,12 +35,12 @@ class UpdateClazzStudentXapiGroupUseCase(
             )
         ).dataOrNull()
 
-        val clazz = schoolDataSource.classDirectoryResource.findByGuid(
+        val clazz = openEelDirectory.classDirectoryResource.findByGuid(
             params = DataLoadParams(),
             guid = clazzUid,
         ).dataOrNull()
 
-        val activePerson = schoolDataSource.personDataSource.findByGuid(
+        val activePerson = openEelDirectory.personDirectoryResource.findByGuid(
             loadParams = DataLoadParams(onlyIfCached = true),
             guid = authenticatedUserPrincipalId.guid,
         ).dataOrNull()

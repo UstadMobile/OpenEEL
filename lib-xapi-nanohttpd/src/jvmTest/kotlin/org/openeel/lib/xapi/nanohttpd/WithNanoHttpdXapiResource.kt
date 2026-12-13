@@ -28,7 +28,7 @@ suspend fun withNanoHttpdXapiResource(
         schoolUrl = schoolUrl,
         getAuthenticatedXapiAgentsUseCase = authenticatedXapiAgents,
     ) {
-        datasource.insertAdminAndDefaultGrants(db)
+        directory.insertAdminAndDefaultGrants(db)
 
         val app = XapiNanoHttpdApp(
             port = port,

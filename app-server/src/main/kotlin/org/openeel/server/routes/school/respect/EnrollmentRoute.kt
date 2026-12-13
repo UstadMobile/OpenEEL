@@ -10,7 +10,7 @@ import io.ktor.server.routing.Route
 import io.ktor.server.routing.get
 import io.ktor.server.routing.post
 import org.openeel.lib.dataloadstate.DataLoadParams
-import org.openeel.datalayer.SchoolDataSource
+import org.openeel.lib.directory.OpenEelDirectory
 import org.openeel.lib.directory.resources.EnrollmentDirectoryResource
 import org.openeel.datalayer.school.domain.GetPermissionLastModifiedUseCase
 import org.openeel.server.util.ext.offsetLimitPagingLoadParams
@@ -18,7 +18,7 @@ import org.openeel.server.util.ext.getUserAccountScope
 import org.openeel.server.util.ext.respondOffsetLimitPaging
 
 fun Route.EnrollmentRoute(
-    schoolDataSource: (ApplicationCall) -> SchoolDataSource = { call ->
+    openEelDirectory: (ApplicationCall) -> OpenEelDirectory = { call ->
         call.getUserAccountScope().get()
     },
     getPermissionLastModifiedUseCase: (ApplicationCall) -> GetPermissionLastModifiedUseCase = { call ->
@@ -29,7 +29,7 @@ fun Route.EnrollmentRoute(
         call.response.header(HttpHeaders.Vary, HttpHeaders.Authorization)
         call.respondOffsetLimitPaging(
             params = call.request.queryParameters.offsetLimitPagingLoadParams(),
-            pagingSource = schoolDataSource(call).enrollmentDirectoryResource.listAsPagingSource(
+            pagingSource = openEelDirectory(call).enrollmentDirectoryResource.listAsPagingSource(
                 loadParams = DataLoadParams(),
                 listParams = EnrollmentDirectoryResource.GetListParams.fromParams(call.request.queryParameters)
             ).invoke(),
@@ -38,7 +38,7 @@ fun Route.EnrollmentRoute(
     }
 
     post(EnrollmentDirectoryResource.ENDPOINT_NAME) {
-        schoolDataSource(call).enrollmentDirectoryResource.store(
+        openEelDirectory(call).enrollmentDirectoryResource.store(
             list = call.receive()
         )
         call.respond(HttpStatusCode.NoContent)

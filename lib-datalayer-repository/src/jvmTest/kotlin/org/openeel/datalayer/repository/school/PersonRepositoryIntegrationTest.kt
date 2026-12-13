@@ -54,26 +54,26 @@ class PersonRepositoryIntegrationTest {
             clientServerDatasourceTest(temporaryFolder.newFolder("test")) {
                 serverRouting {
                     route("api/school/respect") {
-                        PersonRoute(schoolDataSource = { serverSchoolDataSource } )
-                        SchoolPermissionGrantRoute(schoolDataSource = { serverSchoolDataSource })
+                        PersonRoute(openEelDirectory = { serverOpenEelDirectory } )
+                        SchoolPermissionGrantRoute(openEelDirectory = { serverOpenEelDirectory })
                     }
                 }
 
                 server.start()
 
-                clients.first().schoolDataSource.schoolPermissionGrantResource.list(
+                requireNotNull(clients.first().openEelDirectory.schoolPermissionGrantResource).list(
                     loadParams = DataLoadParams(),
                     params = SchoolPermissionGrantResource.GetListParams()
                 )
 
-                serverSchoolDataSource.personDataSource.store(
+                serverOpenEelDirectory.personDirectoryResource.store(
                     listOf(defaultTestPerson)
                 )
 
-                val initData = clients.first().schoolDataSource.personDataSource
+                val initData = clients.first().openEelDirectory.personDirectoryResource
                     .list(DataLoadParams())
 
-                val validatedData = clients.first().schoolDataSource.personDataSource
+                val validatedData = clients.first().openEelDirectory.personDirectoryResource
                     .list(DataLoadParams())
 
                 assertTrue(initData.dataOrNull()!!.any { it.guid == defaultTestPerson.guid })
@@ -94,30 +94,30 @@ class PersonRepositoryIntegrationTest {
             clientServerDatasourceTest(temporaryFolder.newFolder("test")) {
                 serverRouting {
                     route("api/school/respect") {
-                        PersonRoute(schoolDataSource = { serverSchoolDataSource })
-                        SchoolPermissionGrantRoute(schoolDataSource = { serverSchoolDataSource })
+                        PersonRoute(openEelDirectory = { serverOpenEelDirectory })
+                        SchoolPermissionGrantRoute(openEelDirectory = { serverOpenEelDirectory })
                     }
                 }
 
                 server.start()
 
-                clients.first().schoolDataSource.schoolPermissionGrantResource.list(
+                requireNotNull(clients.first().openEelDirectory.schoolPermissionGrantResource).list(
                     loadParams = DataLoadParams(),
                     params = SchoolPermissionGrantResource.GetListParams()
                 )
 
-                serverSchoolDataSource.personDataSource.store(
+                serverOpenEelDirectory.personDirectoryResource.store(
                     listOf(defaultTestPerson)
                 )
 
-                val initData = clients.first().schoolDataSource.personDataSource
+                val initData = clients.first().openEelDirectory.personDirectoryResource
                     .list(DataLoadParams())
 
                 val updatedName = "updated"
                 //DataSource will need to reject same-second changes and respond with a wait message.
                 Thread.sleep(2_000)
 
-                serverSchoolDataSource.personDataSource.store(
+                serverOpenEelDirectory.personDirectoryResource.store(
                     listOf(
                         defaultTestPerson.copy(
                             givenName = updatedName,
@@ -126,7 +126,7 @@ class PersonRepositoryIntegrationTest {
                     )
                 )
 
-                val newData = clients.first().schoolDataSource.personDataSource
+                val newData = clients.first().openEelDirectory.personDirectoryResource
                     .list(DataLoadParams())
 
                 assertTrue(initData.dataOrNull()!!.any { it.guid == defaultTestPerson.guid })
@@ -151,24 +151,24 @@ class PersonRepositoryIntegrationTest {
             clientServerDatasourceTest(temporaryFolder.newFolder("test")) {
                 serverRouting {
                     route("api/school/respect") {
-                        PersonRoute(schoolDataSource = { serverSchoolDataSource })
+                        PersonRoute(openEelDirectory = { serverOpenEelDirectory })
                     }
                 }
 
                 server.start()
 
-                serverSchoolDataSource.personDataSource.store(
+                serverOpenEelDirectory.personDirectoryResource.store(
                     listOf(defaultTestPerson)
                 )
 
                 val startTime = Clock.System.now()
-                val initData = clients.first().schoolDataSource.personDataSource
+                val initData = clients.first().openEelDirectory.personDirectoryResource
                     .list(DataLoadParams())
                 println(initData)
                 val answer1ConsistentThrough = initData.remoteState?.metaInfo?.consistentThrough!!
                 assertTrue(initData.remoteState?.metaInfo?.consistentThrough!! >= startTime)
 
-                val dataSince = clients.first().schoolDataSource.personDataSource
+                val dataSince = clients.first().openEelDirectory.personDirectoryResource
                     .list(
                         loadParams = DataLoadParams(),
                         PersonDirectoryResource.GetListParams(
@@ -192,25 +192,25 @@ class PersonRepositoryIntegrationTest {
             clientServerDatasourceTest(temporaryFolder.newFolder("test")) {
                 serverRouting {
                     route("api/school/respect") {
-                        PersonRoute(schoolDataSource = { serverSchoolDataSource })
+                        PersonRoute(openEelDirectory = { serverOpenEelDirectory })
                     }
                 }
 
                 server.start()
 
-                serverSchoolDataSource.personDataSource.store(
+                serverOpenEelDirectory.personDirectoryResource.store(
                     listOf(defaultTestPerson)
                 )
 
                 val startTime = Clock.System.now()
-                val initData = clients.first().schoolDataSource.personDataSource
+                val initData = clients.first().openEelDirectory.personDirectoryResource
                     .list(DataLoadParams())
                 println(initData)
                 val answer1ConsistentThrough = initData.remoteState?.metaInfo?.consistentThrough!!
                 assertTrue(initData.remoteState?.metaInfo?.consistentThrough!! >= startTime)
 
                 val updatedName = "updated"
-                serverSchoolDataSource.personDataSource.store(
+                serverOpenEelDirectory.personDirectoryResource.store(
                     listOf(
                         defaultTestPerson.copy(
                             givenName = "updated",
@@ -219,7 +219,7 @@ class PersonRepositoryIntegrationTest {
                     )
                 )
 
-                val dataSince = clients.first().schoolDataSource.personDataSource
+                val dataSince = clients.first().openEelDirectory.personDirectoryResource
                     .list(
                         loadParams = DataLoadParams(),
                         params = PersonDirectoryResource.GetListParams(
@@ -245,22 +245,22 @@ class PersonRepositoryIntegrationTest {
             clientServerDatasourceTest(temporaryFolder.newFolder("test")) {
                 serverRouting {
                     route("api/school/respect") {
-                        PersonRoute(schoolDataSource = { serverSchoolDataSource })
-                        SchoolPermissionGrantRoute(schoolDataSource = { serverSchoolDataSource })
+                        PersonRoute(openEelDirectory = { serverOpenEelDirectory })
+                        SchoolPermissionGrantRoute(openEelDirectory = { serverOpenEelDirectory })
                     }
                 }
 
                 server.start()
-                clients.first().schoolDataSource.schoolPermissionGrantResource.list(
+                requireNotNull(clients.first().openEelDirectory.schoolPermissionGrantResource).list(
                     loadParams = DataLoadParams(),
                     params = SchoolPermissionGrantResource.GetListParams()
                 )
 
-                serverSchoolDataSource.personDataSource.store(
+                serverOpenEelDirectory.personDirectoryResource.store(
                     listOf(defaultTestPerson)
                 )
 
-                clients.first().schoolDataSource.personDataSource.listAsFlow(
+                clients.first().openEelDirectory.personDirectoryResource.listAsFlow(
                     DataLoadParams(), PersonDirectoryResource.GetListParams()
                 ).filter { it is DataReadyState && it.data.isNotEmpty() }.test(
                     timeout = 10.seconds
@@ -281,7 +281,7 @@ class PersonRepositoryIntegrationTest {
             clientServerDatasourceTest(temporaryFolder.newFolder("test")) {
                 serverRouting {
                     route("api/school/respect") {
-                        PersonRoute(schoolDataSource = { serverSchoolDataSource })
+                        PersonRoute(openEelDirectory = { serverOpenEelDirectory })
                     }
                 }
 
@@ -289,11 +289,11 @@ class PersonRepositoryIntegrationTest {
 
                 clients.first().insertServerAdminAndDefaultGrants()
 
-                clients.first().schoolDataSource.personDataSource.store(
+                clients.first().openEelDirectory.personDirectoryResource.store(
                     listOf(defaultTestPerson)
                 )
 
-                serverSchoolDataSource.personDataSource.findByGuidAsFlow(
+                serverOpenEelDirectory.personDirectoryResource.findByGuidAsFlow(
                     defaultTestPerson.guid
                 ).filter {
                     it is DataReadyState

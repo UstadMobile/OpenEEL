@@ -23,13 +23,13 @@ import org.openeel.credentials.passkey.OpenEelCredential
 import org.openeel.shared.domain.account.invite.RedeemInviteRequest
 import org.openeel.lib.dataloadstate.DataLoadParams
 import org.openeel.datalayer.SchoolDirectoryDataSource
-import org.openeel.datalayer.SchoolDataSource
 import org.openeel.lib.dataloadstate.ext.dataOrNull
 import org.openeel.datalayer.respect.model.SchoolDirectoryEntry
 import org.openeel.datalayer.respect.model.KeycloakUserDirectoryConfig
 import org.openeel.lib.directory.resources.PersonDirectoryResource
 import org.openeel.lib.directory.resources.ext.findByGuid
 import org.openeel.lib.directory.resources.SchoolPermissionGrantResource
+import org.openeel.lib.directory.OpenEelDirectory
 import org.openeel.lib.directory.model.Person
 import org.openeel.lib.directory.model.PersonRoleEnum
 import org.openeel.libutil.util.putDebugCrashCustomData
@@ -107,9 +107,9 @@ class AppAccountManager(
                     return@collectLatest
                 }
                 val accountScope = getOrCreateAccountScope(session.account)
-                val schoolDataSource: SchoolDataSource = accountScope.get()
+                val openEelDirectory: OpenEelDirectory = accountScope.get()
 
-                schoolDataSource.personDataSource.listAsFlow(
+                openEelDirectory.personDirectoryResource.listAsFlow(
                     loadParams = DataLoadParams(),
                     params = PersonDirectoryResource.GetListParams(
                         filterByPersonGuid = session.activePersonUid,
@@ -118,7 +118,7 @@ class AppAccountManager(
                 ).combine(
                     //this could check if shared device mode is enabled at all - avoid running if not
                     //needed
-                    flow = schoolDataSource.personDataSource.listAsFlow(
+                    flow = openEelDirectory.personDirectoryResource.listAsFlow(
                         loadParams = DataLoadParams(),
                         params = PersonDirectoryResource.GetListParams(
                             filterByPersonGuid = session.account.userGuid,
@@ -262,10 +262,10 @@ class AppAccountManager(
         val accountScope = getOrCreateAccountScope(session.account)
 
         if (session.account.externalPerson == null) {
-            val schoolDataSource: SchoolDataSource = accountScope.get()
+            val openEelDirectory: OpenEelDirectory = accountScope.get()
 
             //Ensure the active user is loaded into the database
-            schoolDataSource.personDataSource.list(
+            openEelDirectory.personDirectoryResource.list(
                 loadParams = DataLoadParams(),
                 params = PersonDirectoryResource.GetListParams(
                     filterByPersonGuid = authResponse.person.guid,
@@ -274,7 +274,7 @@ class AppAccountManager(
             )
 
             //Load school permission grants (rules)
-            schoolDataSource.schoolPermissionGrantResource.list(
+            requireNotNull(openEelDirectory.schoolPermissionGrantResource).list(
                 DataLoadParams(), SchoolPermissionGrantResource.GetListParams()
             ).dataOrNull() ?: throw IllegalStateException("Could not load permission grants")
         }
@@ -414,8 +414,8 @@ class AppAccountManager(
         }
 
         val accountScope = getOrCreateAccountScope(currentSession.account)
-        val schoolDataSource: SchoolDataSource = accountScope.get()
-        schoolDataSource.personDataSource.findByGuid(
+        val openEelDirectory: OpenEelDirectory = accountScope.get()
+        openEelDirectory.personDirectoryResource.findByGuid(
             DataLoadParams(),
             personUid
         )

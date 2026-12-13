@@ -13,7 +13,6 @@ import org.koin.core.component.inject
 import org.koin.core.scope.Scope
 import org.openeel.credentials.passkey.OpenEelPasswordCredential
 import org.openeel.lib.dataloadstate.DataLoadParams
-import org.openeel.datalayer.SchoolDataSource
 import org.openeel.lib.dataloadstate.ext.dataOrNull
 import org.openeel.lib.directory.resources.ext.findByGuid
 import org.openeel.lib.directory.resources.ext.findByGuidAsFlow
@@ -32,6 +31,7 @@ import org.openeel.shared.resources.UiText
 import org.openeel.shared.util.exception.getUiTextOrGeneric
 import org.openeel.shared.util.ext.asUiText
 import org.openeel.datalayer.db.school.ext.canAdminAccountFor
+import org.openeel.lib.directory.OpenEelDirectory
 import org.openeel.shared.viewmodel.OpenEelViewModel
 import org.openeel.shared.viewmodel.app.appstate.ActionBarButtonUiState
 import org.openeel.shared.viewmodel.app.appstate.Snack
@@ -56,7 +56,7 @@ class ChangePasswordViewModel(
 
     override val scope: Scope = accountManager.requireActiveAccountScope()
 
-    private val schoolDataSource : SchoolDataSource by inject()
+    private val openEelDirectory: OpenEelDirectory by inject()
 
     private val authenticatePasswordUseCase: AuthenticatePasswordUseCase by inject()
 
@@ -81,7 +81,7 @@ class ChangePasswordViewModel(
 
         viewModelScope.launch {
             val selectedAcctFlow = accountManager.selectedAccountAndPersonFlow
-            val personFlow = schoolDataSource.personDataSource.findByGuidAsFlow(
+            val personFlow = openEelDirectory.personDirectoryResource.findByGuidAsFlow(
                 guid = route.guid
             )
 
@@ -114,7 +114,7 @@ class ChangePasswordViewModel(
                 )
             }
 
-            val person = schoolDataSource.personDataSource.findByGuid(
+            val person = openEelDirectory.personDirectoryResource.findByGuid(
                 DataLoadParams(),route.guid
             ).dataOrNull() ?: return@launchWithLoadingIndicator
 
@@ -147,7 +147,7 @@ class ChangePasswordViewModel(
                     return@launchWithLoadingIndicator
                 }
 
-                schoolDataSource.personPasswordResource.store(
+                requireNotNull(openEelDirectory.personPasswordResource).store(
                     listOf(
                         encryptPersonPasswordUseCase(
                             EncryptPersonPasswordUseCase.Request(

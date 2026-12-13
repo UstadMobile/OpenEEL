@@ -1,6 +1,6 @@
 package org.openeel.shared.domain.createclass
 
-import org.openeel.datalayer.SchoolDataSource
+import org.openeel.lib.directory.OpenEelDirectory
 import org.openeel.lib.directory.model.ClassInvite
 import org.openeel.lib.directory.model.ClassInviteModeEnum
 import org.openeel.lib.directory.model.Clazz
@@ -16,15 +16,15 @@ import org.openeel.lib.directory.model.Invite2
  * 2) Stores invites for the class for each role
  */
 class CreateClassUseCase(
-    private val dataSource: SchoolDataSource
+    private val openEelDirectory: OpenEelDirectory
 ) {
 
     suspend operator fun invoke(
         clazz: Clazz
     ) {
-        dataSource.classDirectoryResource.store(listOf(clazz))
+        openEelDirectory.classDirectoryResource.store(listOf(clazz))
 
-        dataSource.inviteResource.store(
+        requireNotNull(openEelDirectory.inviteResource).store(
             listOf(
                 Pair(EnrollmentRoleEnum.TEACHER, ClassInviteModeEnum.DIRECT),
                 Pair(EnrollmentRoleEnum.STUDENT, ClassInviteModeEnum.DIRECT),

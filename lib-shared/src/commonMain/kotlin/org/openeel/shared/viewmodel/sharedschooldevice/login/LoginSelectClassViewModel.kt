@@ -26,6 +26,7 @@ import org.openeel.lib.dataloadstate.DataLoadParams
 import org.openeel.lib.dataloadstate.DataLoadState
 import org.openeel.lib.dataloadstate.DataLoadingState
 import org.openeel.lib.dataloadstate.ext.dataOrNull
+import org.openeel.lib.directory.OpenEelDirectory
 import org.openeel.lib.xapi.ext.getJsonAsFlow
 import org.openeel.lib.xapi.resources.XapiActivityProfileResource
 import org.openeel.shared.domain.account.AppAccountManager
@@ -60,12 +61,15 @@ class LoginSelectClassViewModel(
 
     override val scope: Scope = accountManager.requireActiveAccountScope()
 
+    private val openEelDirectory: OpenEelDirectory by inject()
+
     private val schoolDataSource: SchoolDataSource by inject()
 
     val schoolUrl = accountManager.activeAccount?.school?.self
         ?: throw IllegalStateException("No active school")
+
     private val pagingSourceHolder = PagingSourceFactoryHolder {
-        schoolDataSource.classDirectoryResource.listAsPagingSource(
+        openEelDirectory.classDirectoryResource.listAsPagingSource(
             loadParams = DataLoadParams(),
             params = ClassDirectoryResource.GetListParams()
         )
@@ -111,7 +115,7 @@ class LoginSelectClassViewModel(
         }
 
         viewModelScope.launch {
-            schoolDataSource.personDataSource.listAsFlow(
+            openEelDirectory.personDirectoryResource.listAsFlow(
                 loadParams = DataLoadParams(),
                 params = PersonDirectoryResource.GetListParams(
                     filterByPersonGuid = settings.getString(

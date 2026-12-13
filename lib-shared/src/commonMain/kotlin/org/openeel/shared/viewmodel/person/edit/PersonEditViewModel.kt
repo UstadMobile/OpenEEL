@@ -19,10 +19,10 @@ import org.koin.core.scope.Scope
 import org.openeel.lib.dataloadstate.DataLoadState
 import org.openeel.lib.dataloadstate.DataLoadingState
 import org.openeel.lib.dataloadstate.DataReadyState
-import org.openeel.datalayer.SchoolDataSource
 import org.openeel.lib.dataloadstate.ext.dataOrNull
 import org.openeel.lib.dataloadstate.ext.isReadyAndSettled
 import org.openeel.datalayer.school.domain.GetWritableRolesListUseCase
+import org.openeel.lib.directory.OpenEelDirectory
 import org.openeel.lib.directory.model.Person
 import org.openeel.lib.directory.model.PersonGenderEnum
 import org.openeel.lib.directory.model.PersonRole
@@ -117,7 +117,7 @@ class PersonEditViewModel(
 
     override val scope: Scope = accountManager.requireActiveAccountScope()
 
-    private val schoolDataSource: SchoolDataSource by inject()
+    private val openEelDirectory: OpenEelDirectory by inject()
 
     val route: PersonEdit = savedStateHandle.toRoute()
 
@@ -180,7 +180,7 @@ class PersonEditViewModel(
                     serializer = ListSerializer(Person.serializer()),
                     initialStateKey = KEY_INITIAL_STATE,
                     loadFn = { loadParams ->
-                        schoolDataSource.personDataSource.list(
+                        openEelDirectory.personDirectoryResource.list(
                             loadParams = loadParams,
                             params = PersonDirectoryResource.GetListParams(
                                 filterByPersonGuid = route.guid,
@@ -388,7 +388,7 @@ class PersonEditViewModel(
                     }
                 } ?: emptyList()
 
-                schoolDataSource.personDataSource.store(
+                openEelDirectory.personDirectoryResource.store(
                     familyMembersAdded + familyMembersRemoved + personToSave.copy(lastModified = modTime)
                 )
 

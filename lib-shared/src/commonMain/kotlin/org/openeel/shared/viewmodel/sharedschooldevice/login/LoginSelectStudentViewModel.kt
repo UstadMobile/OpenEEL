@@ -10,7 +10,6 @@ import kotlinx.coroutines.launch
 import org.koin.core.component.KoinScopeComponent
 import org.koin.core.component.inject
 import org.koin.core.scope.Scope
-import org.openeel.datalayer.SchoolDataSource
 import org.openeel.lib.directory.resources.PersonDirectoryResource
 import org.openeel.lib.directory.model.PersonStatusEnum
 import org.openeel.datalayer.school.writequeue.EnqueueRunPullSyncUseCase
@@ -42,7 +41,8 @@ class LoginSelectStudentViewModel(
 
     override val scope: Scope = accountManager.requireActiveAccountScope()
 
-    private val schoolDataSource: SchoolDataSource by inject()
+    private val openEelDirectory: org.openeel.lib.directory.OpenEelDirectory by inject()
+
     private val route: LoginSelectStudent = savedStateHandle.toRoute()
 
     private val _uiState = MutableStateFlow(LoginSelectStudentUiState())
@@ -59,7 +59,7 @@ class LoginSelectStudentViewModel(
         }
 
         viewModelScope.launch {
-            schoolDataSource.classDirectoryResource.findByGuidAsFlow(
+            openEelDirectory.classDirectoryResource.findByGuidAsFlow(
                 guid = route.guid
             ).collect {
                 _appUiState.update { prev ->
@@ -70,7 +70,7 @@ class LoginSelectStudentViewModel(
 
 
         viewModelScope.launch {
-            schoolDataSource.personDataSource.listAsFlow(
+            openEelDirectory.personDirectoryResource.listAsFlow(
                 loadParams = DataLoadParams(),
                 params = PersonDirectoryResource.GetListParams(
                     filterByClazzUid = route.guid,

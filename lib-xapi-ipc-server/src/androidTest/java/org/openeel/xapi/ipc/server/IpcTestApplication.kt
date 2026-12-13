@@ -9,6 +9,7 @@ import kotlinx.serialization.json.Json
 import org.openeel.datalayer.AuthenticatedUserPrincipalId
 import org.openeel.datalayer.db.SchoolDatabase
 import org.openeel.datalayer.db.SchoolDataSourceDb
+import org.openeel.datalayer.db.OpenEelDirectoryDb
 import org.openeel.datalayer.db.school.domain.AddDefaultSchoolPermissionGrantsUseCase
 import org.openeel.datalayer.db.school.domain.CheckPersonPermissionUseCaseDbImpl
 import org.openeel.lib.directory.model.Person
@@ -77,7 +78,16 @@ class IpcTestApplication: Application(), XapiResourceProvider{
                     } ?: emptyList()
                 },
             ).also {
-                it.personDataSource.updateLocal(listOf(adminPerson))
+                OpenEelDirectoryDb(
+                    schoolDb = schoolDb,
+                    uidNumberMapper = numMapper,
+                    authenticatedUser = authUser,
+                    checkPersonPermissionUseCase = CheckPersonPermissionUseCaseDbImpl(
+                        authenticatedUser = authUser,
+                        schoolDb = schoolDb,
+                        uidNumberMapper = numMapper,
+                    ),
+                ).personDirectoryResource.updateLocal(listOf(adminPerson))
 
                 AddDefaultSchoolPermissionGrantsUseCase(
                     schoolDb = schoolDb,

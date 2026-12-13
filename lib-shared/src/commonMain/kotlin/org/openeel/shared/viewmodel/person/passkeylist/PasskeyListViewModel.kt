@@ -15,8 +15,8 @@ import org.openeel.credentials.passkey.CheckPasskeySupportUseCase
 import org.openeel.credentials.passkey.CreatePasskeyUseCase
 import org.openeel.lib.dataloadstate.DataLoadState
 import org.openeel.lib.dataloadstate.DataLoadingState
-import org.openeel.datalayer.SchoolDataSource
 import org.openeel.datalayer.school.adapters.toPersonPasskey
+import org.openeel.lib.directory.OpenEelDirectory
 import org.openeel.lib.directory.model.PersonPasskey
 import org.openeel.shared.domain.account.AppAccountManager
 import org.openeel.shared.domain.getdeviceinfo.GetDeviceInfoUseCase
@@ -49,6 +49,8 @@ class PasskeyListViewModel(
 
     override val scope: Scope = accountManager.requireActiveAccountScope()
 
+    private val openEelDirectory: OpenEelDirectory by inject()
+
     private val createPasskeyUseCase: CreatePasskeyUseCase? by lazy {
         scope.getOrNull()
     }
@@ -56,8 +58,6 @@ class PasskeyListViewModel(
     private val checkPasskeySupportUseCase: CheckPasskeySupportUseCase? by lazy {
         scope.getOrNull()
     }
-
-    private val schoolDataSource: SchoolDataSource by inject()
 
     private val _uiState = MutableStateFlow(
         PasskeyListUiState()
@@ -92,7 +92,7 @@ class PasskeyListViewModel(
         }
 
         viewModelScope.launch {
-            schoolDataSource.personPasskeyResource.listAllAsFlow().collect {
+            requireNotNull(openEelDirectory.personPasskeyResource).listAllAsFlow().collect {
                 _uiState.update { prev ->
                     prev.copy(
                         passkeys = it
@@ -127,7 +127,7 @@ class PasskeyListViewModel(
 
                 when(passkeyResult) {
                     is CreatePasskeyUseCase.PasskeyCreatedResult -> {
-                        schoolDataSource.personPasskeyResource.store(
+                        requireNotNull(openEelDirectory.personPasskeyResource).store(
                             listOf(
                                 passkeyResult.toPersonPasskey(
                                     json = json,
@@ -166,7 +166,7 @@ class PasskeyListViewModel(
 
         viewModelScope.launch {
             try {
-                schoolDataSource.personPasskeyResource.store(
+                requireNotNull(openEelDirectory.personPasskeyResource).store(
                     listOf(
                         keyToRevoke.copy(
                             isRevoked = true,

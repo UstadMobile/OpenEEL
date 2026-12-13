@@ -8,6 +8,7 @@ import org.openeel.datalayer.AuthenticatedUserPrincipalId
 import org.openeel.datalayer.UidNumberMapper
 import org.openeel.datalayer.db.SchoolDatabase
 import org.openeel.datalayer.db.SchoolDataSourceDb
+import org.openeel.datalayer.db.OpenEelDirectoryDb
 import org.openeel.datalayer.db.school.domain.CheckPersonPermissionUseCaseDbImpl
 import org.openeel.lib.directory.model.Person
 import org.openeel.lib.directory.model.PersonGenderEnum
@@ -38,7 +39,7 @@ suspend fun testSchoolDb(
     }
 }
 
-suspend fun SchoolDataSourceDb.insertAdmin(
+suspend fun OpenEelDirectoryDb.insertAdmin(
     adminUserUid: String = "1"
 ) : Person{
     val adminPerson = Person(
@@ -53,8 +54,25 @@ suspend fun SchoolDataSourceDb.insertAdmin(
             )
         ),
     )
-    personDataSource.updateLocal(listOf(adminPerson))
+    personDirectoryResource.updateLocal(listOf(adminPerson))
     return adminPerson
+}
+
+fun SchoolDatabase.toOpenEelDirectory(
+    authenticatedUserUid: String,
+    uidNumberMapper: UidNumberMapper = XXHashUidNumberMapper(XXStringHasherCommonJvm()),
+): OpenEelDirectoryDb {
+    val authenticatedUser = AuthenticatedUserPrincipalId(authenticatedUserUid)
+    return OpenEelDirectoryDb(
+        schoolDb = this,
+        uidNumberMapper = uidNumberMapper,
+        authenticatedUser = authenticatedUser,
+        checkPersonPermissionUseCase = CheckPersonPermissionUseCaseDbImpl(
+            authenticatedUser = authenticatedUser,
+            schoolDb = this,
+            uidNumberMapper = uidNumberMapper,
+        ),
+    )
 }
 
 fun SchoolDatabase.toDataSource(

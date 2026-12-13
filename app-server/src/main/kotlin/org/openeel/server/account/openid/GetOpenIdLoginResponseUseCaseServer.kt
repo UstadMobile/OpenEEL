@@ -3,7 +3,7 @@ package org.openeel.server.account.openid
 import io.ktor.server.auth.oidc.OidcToken
 import io.ktor.utils.io.ExperimentalKtorApi
 import org.openeel.datalayer.AuthenticatedUserPrincipalId
-import org.openeel.datalayer.SchoolDataSourceLocal
+import org.openeel.lib.directory.OpenEelDirectoryLocal
 import org.openeel.datalayer.UidNumberMapper
 import org.openeel.datalayer.db.SchoolDatabase
 import org.openeel.datalayer.db.school.adapters.toEntity
@@ -55,8 +55,8 @@ class GetOpenIdLoginResponseUseCaseServer(
         val accountScope = serverAccountScopeManager.getOrCreateAccountScope(
             AuthenticatedUserPrincipalId(personGuid)
         )
-        val personDataSource = accountScope.get<SchoolDataSourceLocal>().personDataSource
-        val existingPerson = personDataSource.findByGuid(
+        val personDirectoryResource = accountScope.get<OpenEelDirectoryLocal>().personDirectoryResource
+        val existingPerson = personDirectoryResource.findByGuid(
             loadParams = DataLoadParams(),
             guid = personGuid,
         ).dataOrNull()
@@ -86,7 +86,7 @@ class GetOpenIdLoginResponseUseCaseServer(
         }
 
         if (existingPerson == null) {
-            personDataSource.updateLocal(listOf(person))
+            personDirectoryResource.updateLocal(listOf(person))
         }
 
         val token = AuthToken(

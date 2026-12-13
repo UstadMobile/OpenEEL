@@ -12,6 +12,7 @@ import org.openeel.libxapi.test.XapiAgentProfileTestParams
 import org.openeel.datalayer.db.school.insertAdmin
 import org.openeel.datalayer.db.school.testSchoolDb
 import org.openeel.datalayer.db.school.toDataSource
+import org.openeel.datalayer.db.school.toOpenEelDirectory
 import org.openeel.lib.dataloadstate.datetime.roundToEpochSeconds
 import org.openeel.lib.dataloadstate.datetime.toGMTDate
 import org.openeel.lib.dataloadstate.ext.dataOrNull
@@ -40,7 +41,7 @@ class XapiAgentProfileResourceDbTest : AbstractXapiAgentProfileResourceTest() {
                 schoolUrl = Url("http://localhost:8098/"),
                 authenticatedAgents = authenticatedAgents,
             ).also {
-                it.insertAdmin()
+                db.toOpenEelDirectory(authenticatedUserUid = "1").insertAdmin()
             }
 
             block(dataSource.xapiResource.agentProfile)
@@ -58,7 +59,7 @@ class XapiAgentProfileResourceDbTest : AbstractXapiAgentProfileResourceTest() {
                 schoolUrl = Url("http://localhost:8098/"),
                 authenticatedAgents = { listOf(params.agent) }
             ).also {
-                it.insertAdmin()
+                db.toOpenEelDirectory(authenticatedUserUid = "1").insertAdmin()
             }
 
             val resource = dataSource.xapiResource.agentProfile

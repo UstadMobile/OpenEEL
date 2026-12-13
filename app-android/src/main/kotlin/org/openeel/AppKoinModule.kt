@@ -79,6 +79,7 @@ import org.openeel.datalayer.db.SchoolDirectoryDataSourceDb
 import org.openeel.datalayer.db.SchoolDirectoryDatabase
 import org.openeel.datalayer.db.SchoolDatabase
 import org.openeel.datalayer.db.SchoolDataSourceDb
+import org.openeel.datalayer.db.OpenEelDirectoryDb
 import org.openeel.datalayer.db.addCommonMigrations
 import org.openeel.datalayer.db.networkvalidation.ExtendedDataSourceValidationHelperImpl
 import org.openeel.datalayer.db.school.opds.crawlpublications.CrawlPublicationQueueDbImpl
@@ -89,9 +90,11 @@ import org.openeel.datalayer.db.school.xapi.writequeue.XapiRemoteWriteQueueDbImp
 import org.openeel.datalayer.db.shared.PullSyncTrackerDbImpl
 import org.openeel.datalayer.http.SchoolDirectoryDataSourceHttp
 import org.openeel.datalayer.http.SchoolDataSourceHttpClient
+import org.openeel.datalayer.http.OpenEelDirectoryHttpClient
 import org.openeel.datalayer.networkvalidation.ExtendedDataSourceValidationHelper
 import org.openeel.datalayer.repository.SchoolDirectoryResourceRepository
 import org.openeel.datalayer.repository.SchoolDataSourceRepository
+import org.openeel.datalayer.repository.OpenEelDirectoryRepository
 import org.openeel.datalayer.repository.school.opds.crawlpublications.EnqueueCrawlPublicationCollectionUseCaseAndroidImpl
 import org.openeel.datalayer.repository.school.pullsync.EnqueueRunPullSyncUseCaseAndroidImpl
 import org.openeel.datalayer.repository.school.pullsync.RunPullSyncUseCase
@@ -101,6 +104,8 @@ import org.openeel.datalayer.repository.school.writequeue.DrainRemoteWriteQueueU
 import org.openeel.datalayer.repository.school.writequeue.EnqueueDrainRemoteWriteQueueUseCaseAndroidImpl
 import org.openeel.datalayer.repository.school.writequeue.EnqueueDrainXapiRemoteWriteQueueUseCaseAndroidImpl
 import org.openeel.datalayer.respect.model.SchoolDirectoryEntry
+import org.openeel.lib.directory.OpenEelDirectory
+import org.openeel.lib.directory.OpenEelDirectoryLocal
 import org.openeel.datalayer.school.domain.CheckPersonPermissionUseCase
 import org.openeel.datalayer.school.domain.GetWritableRolesListUseCase
 import org.openeel.datalayer.school.domain.GetWritableRolesListUseCaseImpl
@@ -1149,7 +1154,7 @@ val appKoinModule = module {
             if (account?.school?.userDirectory is KeycloakUserDirectoryConfig) {
                 get<KeycloakPersonDirectoryResource>()
             } else {
-                get<SchoolDataSourceRepository>().personDataSource
+                get<OpenEelDirectory>().personDirectoryResource
             }
         }
 
@@ -1235,7 +1240,7 @@ val appKoinModule = module {
 
         scoped<SavePersonQrBadgeUseCase> {
             SavePersonQrBadgeUseCase(
-                personQrBadgeResource = get<SchoolDataSource>().personQrBadgeResource,
+                personQrBadgeResource = requireNotNull(get<OpenEelDirectory>().personQrBadgeResource),
             )
         }
 
@@ -1250,7 +1255,7 @@ val appKoinModule = module {
         scoped<DrainRemoteWriteQueueUseCase> {
             DrainRemoteWriteQueueUseCase(
                 remoteWriteQueue = get(),
-                dataSource = get(),
+                openEelDirectory = get(),
             )
         }
 
@@ -1279,6 +1284,19 @@ val appKoinModule = module {
             )
         }
 
+        scoped<OpenEelDirectoryLocal> {
+            val accountScopeId = UserAccountScopeId.parse(id)
+
+            OpenEelDirectoryDb(
+                schoolDb = get(),
+                uidNumberMapper = get(),
+                authenticatedUser = AuthenticatedUserPrincipalId(
+                    requireNotNull(accountScopeId.accountPrincipalId).guid
+                ),
+                checkPersonPermissionUseCase = get(),
+            )
+        }
+
         scoped<SchoolDataSourceRepository> {
             val schoolUrl = get<UserAccountSchoolScopeLink>()
             val localDs = get<SchoolDataSourceLocal>()
@@ -1297,11 +1315,29 @@ val appKoinModule = module {
                     opdsPublicationValidationHelper = localDs.opdsPublicationDataSource
                         .publicationNetworkValidationHelper
                 ),
-                validationHelper = get(),
-                remoteWriteQueue = get(),
                 xapiRemoteWriteQueue = get(),
                 json = get(),
             )
+        }
+
+        scoped<OpenEelDirectoryRepository> {
+            val schoolUrl = get<UserAccountSchoolScopeLink>()
+            OpenEelDirectoryRepository(
+                local = get<OpenEelDirectoryLocal>(),
+                remote = OpenEelDirectoryHttpClient(
+                    schoolUrl = schoolUrl.url,
+                    schoolDirectoryEntryResource = get<SchoolDirectoryDataSource>().schoolDirectoryEntryResource,
+                    httpClient = get(),
+                    tokenProvider = get(),
+                    validationHelper = get(),
+                ),
+                validationHelper = get(),
+                remoteWriteQueue = get(),
+            )
+        }
+
+        scoped<OpenEelDirectory> {
+            get<OpenEelDirectoryRepository>()
         }
 
         scoped<SchoolDataSource> {
@@ -1310,7 +1346,7 @@ val appKoinModule = module {
 
         scoped<ApproveOrDeclineInviteRequestUseCase> {
             ApproveOrDeclineInviteRequestUseCase(
-                schoolDataSource = get(),
+                openEelDirectory = get(),
                 updateClazzStudentXapiGroupUseCase = get(),
             )
         }
@@ -1321,7 +1357,7 @@ val appKoinModule = module {
                 authTokenProvider = get(),
                 httpClient = get(),
                 schoolDirectoryEntryResource = get<SchoolDirectoryDataSource>().schoolDirectoryEntryResource,
-                schoolDataSourceLocal = get(),
+                openEelDirectoryLocal = get(),
             )
         }
 
@@ -1350,7 +1386,7 @@ val appKoinModule = module {
 
         scoped<CheckSchoolPermissionsUseCase> {
             CheckSchoolPermissionsUseCase(
-                schoolDataSource = get(),
+                openEelDirectory = get(),
             )
         }
 
@@ -1377,7 +1413,7 @@ val appKoinModule = module {
         scoped<RunPullSyncUseCase> {
             RunPullSyncUseCase(
                 pullSyncTracker = get(),
-                schoolDataSource = get(),
+                openEelDirectory = get(),
                 authenticatedUser = requireNotNull(
                     UserAccountScopeId.parse(id).accountPrincipalId
                 ),
@@ -1389,7 +1425,7 @@ val appKoinModule = module {
         }
 
         scoped<CreateClassUseCase> {
-            CreateClassUseCase(dataSource = get())
+            CreateClassUseCase(openEelDirectory = get())
         }
 
         scoped<LaunchAppUseCase> {
@@ -1437,6 +1473,7 @@ val appKoinModule = module {
             val accountScopeId = UserAccountScopeId.parse(id)
 
             UpdateClazzStudentXapiGroupUseCase(
+                openEelDirectory = get(),
                 schoolDataSource = get(),
                 authenticatedUserPrincipalId = requireNotNull(accountScopeId.accountPrincipalId),
                 schoolUrl = accountScopeId.schoolUrl,

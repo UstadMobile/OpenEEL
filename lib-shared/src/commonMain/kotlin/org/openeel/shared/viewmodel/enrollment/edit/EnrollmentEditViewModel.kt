@@ -14,9 +14,9 @@ import org.koin.core.scope.Scope
 import org.openeel.lib.dataloadstate.DataLoadState
 import org.openeel.lib.dataloadstate.DataLoadingState
 import org.openeel.lib.dataloadstate.DataReadyState
-import org.openeel.datalayer.SchoolDataSource
 import org.openeel.lib.dataloadstate.ext.dataOrNull
 import org.openeel.lib.dataloadstate.ext.isReadyAndSettled
+import org.openeel.lib.directory.OpenEelDirectory
 import org.openeel.lib.directory.model.Enrollment
 import org.openeel.lib.directory.model.EnrollmentRoleEnum
 import org.openeel.libutil.util.time.localDateInCurrentTimeZone
@@ -55,10 +55,9 @@ class EnrollmentEditViewModel(
 ) : OpenEelViewModel(savedStateHandle), KoinScopeComponent {
 
     override val scope: Scope = accountManager.requireActiveAccountScope()
+    private val openEelDirectory: OpenEelDirectory by inject()
 
     val route: EnrollmentEdit = savedStateHandle.toRoute()
-
-    private val schoolDataSource: SchoolDataSource by inject()
 
     private val _uiState = MutableStateFlow(EnrollmentEditUiState())
 
@@ -91,7 +90,7 @@ class EnrollmentEditViewModel(
                     json = json,
                     serializer = Enrollment.serializer(),
                     loadFn = { params ->
-                        schoolDataSource.enrollmentDirectoryResource.findByGuid(
+                        openEelDirectory.enrollmentDirectoryResource.findByGuid(
                             loadParams = params,
                             guid = route.uid
                         )
@@ -167,7 +166,7 @@ class EnrollmentEditViewModel(
 
         launchWithLoadingIndicator {
             try {
-                schoolDataSource.enrollmentDirectoryResource.store(listOf(enrollment))
+                openEelDirectory.enrollmentDirectoryResource.store(listOf(enrollment))
 
                 if (route.uid == null) {
                     _navCommandFlow.tryEmit(

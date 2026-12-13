@@ -36,7 +36,7 @@ suspend fun withEmbeddedDataSourceServer(
         schoolUrl = schoolUrl,
         getAuthenticatedXapiAgentsUseCase = getAuthenticatedXapiAgentsUseCase,
     ) {
-        datasource.insertAdminAndDefaultGrants(db)
+        directory.insertAdminAndDefaultGrants(db)
         val context = EmbeddedDataSourceServerContext(
             schoolUrl = schoolUrl,
             datasourceContext = this

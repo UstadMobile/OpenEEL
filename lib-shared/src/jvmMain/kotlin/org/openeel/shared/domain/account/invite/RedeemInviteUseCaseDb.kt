@@ -12,7 +12,7 @@ import org.openeel.credentials.passkey.OpenEelQRBadgeCredential
 import org.openeel.credentials.passkey.OpenEelUserHandle
 import org.openeel.credentials.passkey.request.GetPasskeyProviderInfoUseCase
 import org.openeel.datalayer.AuthenticatedUserPrincipalId
-import org.openeel.datalayer.SchoolDataSourceLocal
+import org.openeel.lib.directory.OpenEelDirectoryLocal
 import org.openeel.datalayer.UidNumberMapper
 import org.openeel.datalayer.db.SchoolDatabase
 import org.openeel.datalayer.db.school.adapters.toEntity
@@ -41,6 +41,7 @@ import org.openeel.shared.domain.account.setpassword.EncryptPersonPasswordUseCas
 import org.openeel.shared.domain.account.username.checkusernameunique.CheckUsernameUniqueUseCase
 import org.openeel.shared.domain.enrollments.UpdateClazzStudentXapiGroupUseCase
 import org.openeel.shared.domain.school.SchoolPrimaryKeyGenerator
+import org.openeel.shared.util.di.OpenEelDirectoryLocalProvider
 import org.openeel.shared.util.di.SchoolDataSourceLocalProvider
 import org.openeel.shared.util.toPerson
 import kotlin.time.Clock
@@ -56,7 +57,8 @@ class RedeemInviteUseCaseDb(
     private val schoolUrl: Url,
     private val schoolPrimaryKeyGenerator: SchoolPrimaryKeyGenerator,
     private val getTokenAndUserProfileUseCase: GetTokenAndUserProfileWithCredentialUseCase,
-    private val schoolDataSource: SchoolDataSourceLocalProvider,
+    private val schoolDataSourceLocalProvider: SchoolDataSourceLocalProvider,
+    private val openEelDirectoryLocalProvider: OpenEelDirectoryLocalProvider,
     private val json: Json,
     private val getPasskeyProviderInfoUseCase: GetPasskeyProviderInfoUseCase,
     private val encryptPersonPasswordUseCase: EncryptPersonPasswordUseCase,
@@ -104,7 +106,10 @@ class RedeemInviteUseCaseDb(
         }
 
         val authenticatedPrincipleId = AuthenticatedUserPrincipalId(accountGuid)
-        val schoolDataSourceVal = schoolDataSource(
+        val schoolDataSourceVal = schoolDataSourceLocalProvider(
+            schoolUrl = schoolUrl, user = authenticatedPrincipleId,
+        )
+        val openEelDirectory = openEelDirectoryLocalProvider(
             schoolUrl = schoolUrl, user = authenticatedPrincipleId,
         )
 
@@ -113,13 +118,13 @@ class RedeemInviteUseCaseDb(
                 .withHttpStatus(400)
         }
 
-        schoolDataSourceVal.personDataSource.updateLocal(listOf(accountPerson))
+        openEelDirectory.personDirectoryResource.updateLocal(listOf(accountPerson))
 
         val enrollmentRole = inviteFromDb.accepterEnrollmentRole(approvalRequired)
         if(enrollmentRole != null && inviteFromDb is ClassInvite
                 && inviteFromDb.inviteMode != ClassInviteModeEnum.VIA_PARENT
         ) {
-            schoolDataSourceVal.enrollmentDirectoryResource.updateLocal(
+            openEelDirectory.enrollmentDirectoryResource.updateLocal(
                 listOf(
                     Enrollment(
                         uid = schoolPrimaryKeyGenerator.primaryKeyGenerator.nextId(
@@ -137,6 +142,7 @@ class RedeemInviteUseCaseDb(
 
             if(enrollmentRole == EnrollmentRoleEnum.STUDENT) {
                 val updateXapiGroupUseCase = UpdateClazzStudentXapiGroupUseCase(
+                    openEelDirectory = openEelDirectory,
                     schoolDataSource = schoolDataSourceVal,
                     authenticatedUserPrincipalId = authenticatedPrincipleId,
                     schoolUrl = schoolUrl,
@@ -149,7 +155,7 @@ class RedeemInviteUseCaseDb(
 
         val authResponse = when (credential) {
             is OpenEelPasswordCredential -> {
-                schoolDataSourceVal.personPasswordResource.store(
+                requireNotNull(openEelDirectory.personPasswordResource).store(
                     listOf(
                         encryptPersonPasswordUseCase(
                             EncryptPersonPasswordUseCase.Request(
@@ -175,7 +181,7 @@ class RedeemInviteUseCaseDb(
                     )
                 )
 
-                schoolDataSourceVal.personPasskeyResource.store(
+                requireNotNull(openEelDirectory.personPasskeyResource).store(
                     listOf(
                         passkeyCreatedResult.toPersonPasskey(
                             json = json,
@@ -233,7 +239,7 @@ class RedeemInviteUseCaseDb(
                 )
             }
         }
-        markFirstUserInviteAsDeleted(inviteFromDb, schoolDataSourceVal)
+        markFirstUserInviteAsDeleted(inviteFromDb, openEelDirectory)
 
         return authResponse
     }
@@ -243,7 +249,7 @@ class RedeemInviteUseCaseDb(
      */
     private suspend fun markFirstUserInviteAsDeleted(
         redeemedInvite: Invite2,
-        schoolDataSourceVal: SchoolDataSourceLocal
+        openEelDirectory: OpenEelDirectoryLocal
     ) {
         // Check if this is a NewUserInvite with firstUser = true
         if (redeemedInvite is NewUserInvite && redeemedInvite.firstUser) {
@@ -253,7 +259,7 @@ class RedeemInviteUseCaseDb(
                 lastModified = Clock.System.now()
             )
 
-            schoolDataSourceVal.inviteResource.store(listOf(deletedInvite))
+            requireNotNull(openEelDirectory.inviteResource).store(listOf(deletedInvite))
         }
     }
 }

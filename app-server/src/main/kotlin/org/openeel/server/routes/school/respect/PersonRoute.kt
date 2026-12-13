@@ -10,7 +10,7 @@ import io.ktor.server.routing.Route
 import io.ktor.server.routing.get
 import io.ktor.server.routing.post
 import org.openeel.lib.dataloadstate.DataLoadParams
-import org.openeel.datalayer.SchoolDataSource
+import org.openeel.lib.directory.OpenEelDirectory
 import org.openeel.lib.directory.model.Person
 import org.openeel.lib.directory.resources.PersonDirectoryResource
 import org.openeel.server.util.ext.getUserAccountScope
@@ -18,7 +18,7 @@ import org.openeel.lib.dataloadstate.ktorserver.respondDataLoadState
 
 @Suppress("FunctionName")
 fun Route.PersonRoute(
-    schoolDataSource: (ApplicationCall) -> SchoolDataSource = { call ->
+    openEelDirectory: (ApplicationCall) -> OpenEelDirectory = { call ->
         call.getUserAccountScope().get()
     },
 ) {
@@ -26,7 +26,7 @@ fun Route.PersonRoute(
         call.response.header(HttpHeaders.Vary, HttpHeaders.Authorization)
 
         call.respondDataLoadState(
-            schoolDataSource(call).personDataSource.list(
+            openEelDirectory(call).personDirectoryResource.list(
                 loadParams = DataLoadParams(),
                 params = PersonDirectoryResource.GetListParams.fromParams(
                     call.request.queryParameters
@@ -36,9 +36,9 @@ fun Route.PersonRoute(
     }
 
     post(PersonDirectoryResource.ENDPOINT_NAME) {
-        val schoolDataSource = schoolDataSource(call)
+        val openEelDirectory = openEelDirectory(call)
         val persons: List<Person> = call.receive()
-        schoolDataSource.personDataSource.store(persons)
+        openEelDirectory.personDirectoryResource.store(persons)
         call.respond(HttpStatusCode.NoContent)
     }
 

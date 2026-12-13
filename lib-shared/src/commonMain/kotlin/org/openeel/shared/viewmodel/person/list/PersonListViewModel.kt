@@ -24,6 +24,7 @@ import org.openeel.lib.dataloadstate.DataLoadState
 import org.openeel.lib.dataloadstate.DataLoadingState
 import org.openeel.lib.dataloadstate.ext.dataOrNull
 import org.openeel.lib.dataloadstate.ext.map
+import org.openeel.lib.directory.OpenEelDirectory
 import org.openeel.lib.directory.model.Person
 import org.openeel.lib.directory.model.PersonRoleEnum
 import org.openeel.lib.directory.model.PersonStatusEnum
@@ -82,7 +83,7 @@ class PersonListViewModel(
 
     override val scope: Scope = accountManager.requireActiveAccountScope()
 
-    private val schoolDataSource: SchoolDataSource by inject()
+    private val openEelDirectory: OpenEelDirectory by inject()
 
     private val personDirectory: PersonDirectoryResource by inject()
 
@@ -165,7 +166,7 @@ class PersonListViewModel(
                 .distinctUntilChanged()
                 .debounce(SEARCH_DEBOUNCE_TIME.milliseconds)
                 .collectLatest {
-                    schoolDataSource.personDataSource.listAsFlow(
+                    openEelDirectory.personDirectoryResource.listAsFlow(
                         loadParams = DataLoadParams(),
                         params = PersonDirectoryResource.GetListParams(
                             filterByName = _appUiState.value.searchState.searchText.takeIf { it.isNotBlank() },
@@ -189,7 +190,7 @@ class PersonListViewModel(
         }
 
         viewModelScope.launch {
-            schoolDataSource.personDataSource.listAsFlow(
+            openEelDirectory.personDirectoryResource.listAsFlow(
                 loadParams = DataLoadParams(),
                 params = PersonDirectoryResource.GetListParams(
                     filterByPersonStatus = PersonStatusEnum.PENDING_APPROVAL,
@@ -221,7 +222,7 @@ class PersonListViewModel(
                 resultReturner.sendResultIfResultExpected(
                     route = route,
                     navCommandFlow = _navCommandFlow,
-                    result = schoolDataSource.personDataSource.findByGuid(
+                    result = openEelDirectory.personDirectoryResource.findByGuid(
                         loadParams = DataLoadParams(),
                         guid = person.guid,
                     ).dataOrNull(),

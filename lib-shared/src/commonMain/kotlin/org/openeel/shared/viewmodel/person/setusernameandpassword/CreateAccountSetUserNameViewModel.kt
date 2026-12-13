@@ -13,10 +13,10 @@ import org.koin.core.component.KoinScopeComponent
 import org.koin.core.component.inject
 import org.koin.core.scope.Scope
 import org.openeel.lib.dataloadstate.DataLoadParams
-import org.openeel.datalayer.SchoolDataSource
 import org.openeel.datalayer.db.school.ext.fullName
 import org.openeel.datalayer.db.school.ext.isStudent
 import org.openeel.lib.dataloadstate.ext.dataOrNull
+import org.openeel.lib.directory.OpenEelDirectory
 import org.openeel.lib.directory.resources.ext.findByGuid
 import org.openeel.lib.directory.resources.ext.findByGuidAsFlow
 import org.openeel.shared.domain.account.AppAccountManager
@@ -67,7 +67,7 @@ class CreateAccountSetUserNameViewModel(
 
     override val scope: Scope = accountManager.requireActiveAccountScope()
 
-    private val schoolDataSource: SchoolDataSource by inject()
+    private val openEelDirectory: OpenEelDirectory by inject()
 
     private val route: CreateAccountSetUsername = savedStateHandle.toRoute()
 
@@ -88,7 +88,7 @@ class CreateAccountSetUserNameViewModel(
         }
 
         viewModelScope.launch {
-            schoolDataSource.personDataSource.findByGuidAsFlow(
+            openEelDirectory.personDirectoryResource.findByGuidAsFlow(
                 route.guid
             ).collectLatest { personResult ->
                 val person = personResult.dataOrNull()
@@ -132,7 +132,7 @@ class CreateAccountSetUserNameViewModel(
         }
 
         viewModelScope.launch {
-            schoolDataSource.personQrBadgeResource.findByGuidAsFlow(
+            requireNotNull(openEelDirectory.personQrBadgeResource).findByGuidAsFlow(
                 DataLoadParams(), route.guid
             ).collect {
                 _uiState.update { prev ->
@@ -190,11 +190,11 @@ class CreateAccountSetUserNameViewModel(
                     return@launchWithLoadingIndicator
                 }
 
-                val person = schoolDataSource.personDataSource.findByGuid(
+                val person = openEelDirectory.personDirectoryResource.findByGuid(
                     DataLoadParams(), route.guid
                 ).dataOrNull() ?: throw IllegalStateException()
 
-                schoolDataSource.personDataSource.store(
+                openEelDirectory.personDirectoryResource.store(
                     listOf(
                         person.copy(
                             username = username,
@@ -203,7 +203,7 @@ class CreateAccountSetUserNameViewModel(
                     )
                 )
 
-                schoolDataSource.personPasswordResource.store(
+                requireNotNull(openEelDirectory.personPasswordResource).store(
                     listOf(
                         encryptPersonPasswordUseCase(
                             EncryptPersonPasswordUseCase.Request(

@@ -9,6 +9,7 @@ import org.openeel.datalayer.SchoolDataSourceLocal
 import org.openeel.datalayer.UidNumberMapper
 import org.openeel.datalayer.db.SchoolDatabase
 import org.openeel.datalayer.db.SchoolDataSourceDb
+import org.openeel.datalayer.db.OpenEelDirectoryDb
 import org.openeel.datalayer.db.school.domain.AddDefaultSchoolPermissionGrantsUseCase
 import org.openeel.datalayer.db.school.domain.CheckPersonPermissionUseCaseDbImpl
 import org.openeel.lib.directory.model.Person
@@ -16,6 +17,7 @@ import org.openeel.lib.directory.model.PersonGenderEnum
 import org.openeel.lib.directory.model.PersonRole
 import org.openeel.lib.directory.model.PersonRoleEnum
 import org.openeel.datalayer.shared.XXHashUidNumberMapper
+import org.openeel.lib.directory.OpenEelDirectoryLocal
 import org.openeel.lib.xapi.auth.GetAuthenticatedXapiAgentsUseCase
 import org.openeel.libxxhash.XXStringHasher
 import org.openeel.libxxhash.jvmimpl.XXStringHasherCommonJvm
@@ -23,7 +25,8 @@ import java.io.File
 
 data class SchoolDbDataSourceContext(
     val db: SchoolDatabase,
-    val datasource: SchoolDataSourceLocal
+    val datasource: SchoolDataSourceLocal,
+    val directory: OpenEelDirectoryLocal,
 )
 
 suspend fun withSchoolDbDataSource(
@@ -41,22 +44,31 @@ suspend fun withSchoolDbDataSource(
     ).setDriver(BundledSQLiteDriver())
         .build()
 
+    val checkPersonPermissionUseCase = CheckPersonPermissionUseCaseDbImpl(
+        authenticatedUser = localAuthenticatedUser,
+        schoolDb = schoolDb,
+        uidNumberMapper = uidMapper,
+    )
+
     val schoolDataSource = SchoolDataSourceDb(
         schoolDb = schoolDb,
         uidNumberMapper = uidMapper,
         authenticatedUser = localAuthenticatedUser,
-        checkPersonPermissionUseCase = CheckPersonPermissionUseCaseDbImpl(
-            authenticatedUser = localAuthenticatedUser,
-            schoolDb = schoolDb,
-            uidNumberMapper = uidMapper,
-        ),
+        checkPersonPermissionUseCase = checkPersonPermissionUseCase,
         defaultAppCatalogUrl = null,
         json = Json { ignoreUnknownKeys = true },
         schoolUrl = schoolUrl,
         authenticatedXapiAgentsUseCase = getAuthenticatedXapiAgentsUseCase,
     )
 
-    block(SchoolDbDataSourceContext(schoolDb, schoolDataSource))
+    val directory = OpenEelDirectoryDb(
+        schoolDb = schoolDb,
+        uidNumberMapper = uidMapper,
+        authenticatedUser = localAuthenticatedUser,
+        checkPersonPermissionUseCase = checkPersonPermissionUseCase,
+    )
+
+    block(SchoolDbDataSourceContext(schoolDb, schoolDataSource, directory))
 }
 
 /**
@@ -69,31 +81,40 @@ fun newLocalSchoolDatabase(
     localAuthenticatedUser: AuthenticatedUserPrincipalId,
     uidMapper: UidNumberMapper = XXHashUidNumberMapper(stringHasher),
     getAuthenticatedXapiAgentsUseCase: GetAuthenticatedXapiAgentsUseCase? = null,
-): Pair<SchoolDatabase, SchoolDataSourceLocal> {
+): Triple<SchoolDatabase, SchoolDataSourceLocal, OpenEelDirectoryLocal> {
     val schoolDb = Room.databaseBuilder<SchoolDatabase>(
         name = File(dir, "school.db").absolutePath
     ).setDriver(BundledSQLiteDriver())
         .build()
 
+    val checkPersonPermissionUseCase = CheckPersonPermissionUseCaseDbImpl(
+        authenticatedUser = localAuthenticatedUser,
+        schoolDb = schoolDb,
+        uidNumberMapper = uidMapper,
+    )
+
     val schoolDataSource = SchoolDataSourceDb(
         schoolDb = schoolDb,
         uidNumberMapper = uidMapper,
         authenticatedUser = localAuthenticatedUser,
-        checkPersonPermissionUseCase = CheckPersonPermissionUseCaseDbImpl(
-            authenticatedUser = localAuthenticatedUser,
-            schoolDb = schoolDb,
-            uidNumberMapper = uidMapper,
-        ),
+        checkPersonPermissionUseCase = checkPersonPermissionUseCase,
         defaultAppCatalogUrl = null,
         json = Json { ignoreUnknownKeys = true },
         schoolUrl = schoolUrl,
         authenticatedXapiAgentsUseCase = getAuthenticatedXapiAgentsUseCase,
     )
 
-    return Pair(schoolDb, schoolDataSource)
+    val directory = OpenEelDirectoryDb(
+        schoolDb = schoolDb,
+        uidNumberMapper = uidMapper,
+        authenticatedUser = localAuthenticatedUser,
+        checkPersonPermissionUseCase = checkPersonPermissionUseCase,
+    )
+
+    return Triple(schoolDb, schoolDataSource, directory)
 }
 
-suspend fun SchoolDataSourceLocal.insertAdminAndDefaultGrants(
+suspend fun OpenEelDirectoryLocal.insertAdminAndDefaultGrants(
     schoolDb: SchoolDatabase,
     adminPerson: Person = Person(
         guid = "1",
@@ -106,7 +127,7 @@ suspend fun SchoolDataSourceLocal.insertAdminAndDefaultGrants(
     ),
     uidNumberMapper: UidNumberMapper = XXHashUidNumberMapper(XXStringHasherCommonJvm()),
 ): Person {
-    personDataSource.updateLocal(listOf(adminPerson))
+    personDirectoryResource.updateLocal(listOf(adminPerson))
     AddDefaultSchoolPermissionGrantsUseCase(
         schoolDb = schoolDb,
         uidNumberMapper = uidNumberMapper,

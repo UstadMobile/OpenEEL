@@ -1,6 +1,5 @@
 package org.openeel.datalayer.db.school
 
-import io.ktor.http.Url
 import kotlinx.coroutines.runBlocking
 import org.junit.Rule
 import org.junit.rules.TemporaryFolder
@@ -35,9 +34,8 @@ class TestPersonStorage {
 
         runBlocking {
             testSchoolDb(temporaryFolder.newFolder()) { db ->
-                val schoolDs = db.toDataSource(
+                val openEelDirectory = db.toOpenEelDirectory(
                     authenticatedUserUid = adminUid,
-                    schoolUrl = Url("http://localhost:8098/"),
                 )
 
                 val parentPerson = Person(
@@ -65,13 +63,13 @@ class TestPersonStorage {
                 }
 
 
-                schoolDs.insertAdmin(adminUid)
+                openEelDirectory.insertAdmin(adminUid)
                 AddDefaultSchoolPermissionGrantsUseCase(
                     db, XXHashUidNumberMapper(XXStringHasherCommonJvm())
                 ).invoke()
-                schoolDs.personDataSource.store(listOf(parentPerson, childPerson))
-                val parentFromDb = schoolDs.personDataSource.findByGuid(DataLoadParams(), parentGuid).dataOrNull()
-                val childFromDb = schoolDs.personDataSource.findByGuid(DataLoadParams(), childGuid).dataOrNull()
+                openEelDirectory.personDirectoryResource.store(listOf(parentPerson, childPerson))
+                val parentFromDb = openEelDirectory.personDirectoryResource.findByGuid(DataLoadParams(), parentGuid).dataOrNull()
+                val childFromDb = openEelDirectory.personDirectoryResource.findByGuid(DataLoadParams(), childGuid).dataOrNull()
                 assertDetailsMatch(parentPerson, parentFromDb)
                 assertDetailsMatch(childPerson, childFromDb)
 
@@ -87,9 +85,8 @@ class TestPersonStorage {
 
         runBlocking {
             testSchoolDb(temporaryFolder.newFolder()) { db ->
-                val schoolDs = db.toDataSource(
+                val openEelDirectory = db.toOpenEelDirectory(
                     authenticatedUserUid = adminUid,
-                    schoolUrl = Url("http://localhost:8098/"),
                 )
                 val person = Person(
                     guid = personGuid,
@@ -100,19 +97,19 @@ class TestPersonStorage {
                     roles = listOf(PersonRole(true, PersonRoleEnum.STUDENT)),
                 )
 
-                schoolDs.insertAdmin(adminUid)
+                openEelDirectory.insertAdmin(adminUid)
                 AddDefaultSchoolPermissionGrantsUseCase(
                     db, XXHashUidNumberMapper(XXStringHasherCommonJvm())
                 ).invoke()
-                schoolDs.personDataSource.store(listOf(person))
+                openEelDirectory.personDirectoryResource.store(listOf(person))
 
                 assertEquals(
                     personGuid,
-                    schoolDs.personDataSource.findByUsername(DataLoadParams(), username).dataOrNull()?.guid,
+                    openEelDirectory.personDirectoryResource.findByUsername(DataLoadParams(), username).dataOrNull()?.guid,
                 )
                 assertEquals(
                     null,
-                    schoolDs.personDataSource.findByUsername(DataLoadParams(), "unknown").dataOrNull(),
+                    openEelDirectory.personDirectoryResource.findByUsername(DataLoadParams(), "unknown").dataOrNull(),
                 )
             }
         }
@@ -127,9 +124,8 @@ class TestPersonStorage {
 
         runBlocking {
             testSchoolDb(temporaryFolder.newFolder()) { db ->
-                val schoolDs = db.toDataSource(
+                val openEelDirectory = db.toOpenEelDirectory(
                     authenticatedUserUid = adminUid,
-                    schoolUrl = Url("http://localhost:8098/"),
                 )
 
                 val parentPerson = Person(
@@ -156,13 +152,13 @@ class TestPersonStorage {
                     roles = listOf(PersonRole(true, PersonRoleEnum.TEACHER)),
                 )
 
-                schoolDs.insertAdmin(adminUid)
+                openEelDirectory.insertAdmin(adminUid)
                 AddDefaultSchoolPermissionGrantsUseCase(
                     db, XXHashUidNumberMapper(XXStringHasherCommonJvm())
                 ).invoke()
-                schoolDs.personDataSource.store(listOf(parentPerson, childPerson, teacherPerson))
+                openEelDirectory.personDirectoryResource.store(listOf(parentPerson, childPerson, teacherPerson))
 
-                val listWithoutStudents = schoolDs.personDataSource.list(
+                val listWithoutStudents = openEelDirectory.personDirectoryResource.list(
                     loadParams = DataLoadParams(),
                     params = PersonDirectoryResource.GetListParams(
                         excludeByPersonRole = PersonRoleEnum.STUDENT
@@ -174,7 +170,7 @@ class TestPersonStorage {
                     listWithoutStudents?.map { it.guid }?.sorted()
                 )
 
-                val listOnlyTeachers = schoolDs.personDataSource.list(
+                val listOnlyTeachers = openEelDirectory.personDirectoryResource.list(
                     loadParams = DataLoadParams(),
                     params = PersonDirectoryResource.GetListParams(
                         filterByPersonRole = PersonRoleEnum.TEACHER

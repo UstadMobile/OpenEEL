@@ -13,7 +13,6 @@ import org.koin.core.scope.Scope
 import org.openeel.lib.dataloadstate.DataLoadParams
 import org.openeel.lib.dataloadstate.DataLoadState
 import org.openeel.lib.dataloadstate.DataLoadingState
-import org.openeel.datalayer.SchoolDataSource
 import org.openeel.lib.dataloadstate.ext.dataOrNull
 import org.openeel.lib.directory.resources.ext.findByGuidAsFlow
 import org.openeel.lib.directory.resources.EnrollmentDirectoryResource
@@ -23,6 +22,7 @@ import org.openeel.lib.directory.model.StatusEnum
 import org.openeel.datalayer.shared.paging.EmptyPagingSourceFactory
 import org.openeel.lib.directory.paging.IPagingSourceFactory
 import org.openeel.datalayer.shared.paging.PagingSourceFactoryHolder
+import org.openeel.lib.directory.OpenEelDirectory
 import org.openeel.shared.domain.account.AppAccountManager
 import org.openeel.shared.navigation.EnrollmentEdit
 import org.openeel.shared.navigation.EnrollmentList
@@ -42,17 +42,16 @@ class EnrollmentListViewModel(
 ) : OpenEelViewModel(savedStateHandle), KoinScopeComponent {
 
     override val scope: Scope = accountManager.requireActiveAccountScope()
+    private val openEelDirectory: OpenEelDirectory by inject()
 
     private val _uiState = MutableStateFlow(EnrollmentListUiState())
 
     val uiState = _uiState.asStateFlow()
 
-    private val schoolDataSource: SchoolDataSource by inject()
-
     private val route: EnrollmentList = savedStateHandle.toRoute()
 
     private val pagingSourceHolder = PagingSourceFactoryHolder {
-        schoolDataSource.enrollmentDirectoryResource.listAsPagingSource(
+        openEelDirectory.enrollmentDirectoryResource.listAsPagingSource(
             loadParams = DataLoadParams(),
             listParams = EnrollmentDirectoryResource.GetListParams(
                 classUid = route.filterByClassUid,
@@ -68,7 +67,7 @@ class EnrollmentListViewModel(
         }
 
         viewModelScope.launch {
-            schoolDataSource.classDirectoryResource.findByGuidAsFlow(
+            openEelDirectory.classDirectoryResource.findByGuidAsFlow(
                 guid = route.filterByClassUid
             ).collect { clazz ->
                 _appUiState.update {
@@ -78,7 +77,7 @@ class EnrollmentListViewModel(
         }
 
         viewModelScope.launch {
-            schoolDataSource.personDataSource.findByGuidAsFlow(
+            openEelDirectory.personDirectoryResource.findByGuidAsFlow(
                 guid = route.filterByPersonUid
             ).collect { person ->
                 _uiState.update { it.copy(forPerson = person) }
@@ -103,7 +102,7 @@ class EnrollmentListViewModel(
 
     fun onDeleteEnrollment(enrollment: Enrollment) {
         viewModelScope.launch {
-            schoolDataSource.enrollmentDirectoryResource.store(
+            openEelDirectory.enrollmentDirectoryResource.store(
                 listOf(
                     enrollment.copy(
                         status = StatusEnum.TO_BE_DELETED,

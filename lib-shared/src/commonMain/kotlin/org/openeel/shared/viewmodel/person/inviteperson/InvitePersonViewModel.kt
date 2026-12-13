@@ -22,9 +22,9 @@ import org.openeel.lib.dataloadstate.DataLoadParams
 import org.openeel.lib.dataloadstate.DataLoadState
 import org.openeel.lib.dataloadstate.DataLoadingState
 import org.openeel.lib.dataloadstate.NoDataLoadedState
-import org.openeel.datalayer.SchoolDataSource
 import org.openeel.lib.dataloadstate.ext.dataOrNull
 import org.openeel.datalayer.school.domain.GetWritableRolesListUseCase
+import org.openeel.lib.directory.OpenEelDirectory
 import org.openeel.lib.directory.ext.copyInvite
 import org.openeel.lib.directory.ext.isApprovalRequiredNow
 import org.openeel.lib.directory.ext.newUserInviteUid
@@ -91,10 +91,9 @@ class InvitePersonViewModel(
     private val route: InvitePerson = savedStateHandle.toRoute()
 
     override val scope: Scope = accountManager.requireActiveAccountScope()
+    private val openEelDirectory: OpenEelDirectory by inject()
 
     private val createInviteLinkUseCase: CreateInviteLinkUseCase by inject()
-
-    private val schoolDataSource: SchoolDataSource by inject()
 
     private val _uiState = MutableStateFlow(InvitePersonUiState())
 
@@ -155,7 +154,7 @@ class InvitePersonViewModel(
 
             _inviteUid.collectLatest { inviteUid ->
                 if(inviteUid != null) {
-                    schoolDataSource.inviteResource.findByUidAsFlow(
+                    requireNotNull(openEelDirectory.inviteResource).findByUidAsFlow(
                         uid = inviteUid,
                         loadParams = DataLoadParams()
                     ).collectLatest { invite ->
@@ -193,7 +192,7 @@ class InvitePersonViewModel(
     private fun launchUpdateInvite(invite: Invite2) {
         launchWithLoadingIndicator {
             Napier.d("InvitePersonViewModel: launchUpdateInvite")
-            schoolDataSource.inviteResource.store(listOf(invite))
+            requireNotNull(openEelDirectory.inviteResource).store(listOf(invite))
         }
     }
 

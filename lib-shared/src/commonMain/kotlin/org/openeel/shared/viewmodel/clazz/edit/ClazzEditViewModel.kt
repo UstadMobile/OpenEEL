@@ -14,9 +14,9 @@ import org.koin.core.scope.Scope
 import org.openeel.lib.dataloadstate.DataLoadState
 import org.openeel.lib.dataloadstate.DataLoadingState
 import org.openeel.lib.dataloadstate.DataReadyState
-import org.openeel.datalayer.SchoolDataSource
 import org.openeel.lib.dataloadstate.ext.dataOrNull
 import org.openeel.lib.dataloadstate.ext.isReadyAndSettled
+import org.openeel.lib.directory.OpenEelDirectory
 import org.openeel.lib.directory.model.Clazz
 import org.openeel.lib.directory.model.Clazz.Companion.DEFAULT_INVITE_CODE_LEN
 import org.openeel.lib.directory.model.Clazz.Companion.DEFAULT_INVITE_CODE_MAX
@@ -54,8 +54,8 @@ class ClazzEditViewModel(
 ) : OpenEelViewModel(savedStateHandle), KoinScopeComponent {
 
     override val scope: Scope = accountManager.requireActiveAccountScope()
+    private val openEelDirectory: OpenEelDirectory by inject()
 
-    private val schoolDataSource: SchoolDataSource by inject()
     private val route: ClazzEdit = savedStateHandle.toRoute()
 
     private val schoolPrimaryKeyGenerator: SchoolPrimaryKeyGenerator by inject()
@@ -96,7 +96,7 @@ class ClazzEditViewModel(
                     json = json,
                     serializer = Clazz.serializer(),
                     loadFn = { params ->
-                        schoolDataSource.classDirectoryResource.findByGuid(params, guid)
+                        openEelDirectory.classDirectoryResource.findByGuid(params, guid)
                     },
                     uiUpdateFn = { clazz ->
                         _uiState.update { prev -> prev.copy(clazz = clazz) }
@@ -155,7 +155,7 @@ class ClazzEditViewModel(
                         )
                     )
                 } else {
-                    schoolDataSource.classDirectoryResource.store(listOf(clazz))
+                    openEelDirectory.classDirectoryResource.store(listOf(clazz))
                     _navCommandFlow.tryEmit(NavCommand.PopUp())
                 }
             } catch (e: Throwable) {

@@ -5,7 +5,7 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import org.openeel.datalayer.AuthenticatedUserPrincipalId
 import org.openeel.lib.dataloadstate.DataLoadParams
-import org.openeel.datalayer.SchoolDataSourceLocal
+import org.openeel.lib.directory.OpenEelDirectoryLocal
 import org.openeel.datalayer.exceptions.ForbiddenException
 import org.openeel.lib.dataloadstate.ext.dataOrNull
 import org.openeel.lib.directory.resources.ext.findByGuid
@@ -24,7 +24,7 @@ import kotlin.time.Clock
 class AddChildAccountUseCaseDb(
     private val schoolPrimaryKeyGenerator: SchoolPrimaryKeyGenerator,
     private val authenticatedUser: AuthenticatedUserPrincipalId,
-    private val schoolDataSource: SchoolDataSourceLocal,
+    private val openEelDirectory: OpenEelDirectoryLocal,
 ) : AddChildAccountUseCase {
 
     override suspend operator fun invoke(
@@ -34,7 +34,7 @@ class AddChildAccountUseCaseDb(
             throw ForbiddenException("Cannot add child to other parents")
 
         Napier.d("AddChildAccountUseCase: adding child ${request.childPersonInfo.name} for parent $request.parentUid")
-        val parentPerson = schoolDataSource.personDataSource.findByGuid(
+        val parentPerson = openEelDirectory.personDirectoryResource.findByGuid(
             loadParams = DataLoadParams(),
             guid = request.parentUid,
         ).dataOrNull() ?: throw IllegalStateException("Parent person not found: $authenticatedUser")
@@ -66,11 +66,11 @@ class AddChildAccountUseCaseDb(
         }
 
         //Update permission is based on the invite and being the parent
-        schoolDataSource.personDataSource.updateLocal(
+        openEelDirectory.personDirectoryResource.updateLocal(
             listOf(parentWithRel, childPerson)
         )
 
-        val inviteInDb = schoolDataSource.inviteResource.findByGuid(
+        val inviteInDb = requireNotNull(openEelDirectory.inviteResource).findByGuid(
             request.inviteRedeemRequest.invite.uid
         ).dataOrNull()
 
@@ -88,7 +88,7 @@ class AddChildAccountUseCaseDb(
                 beginDate = timeNow.toLocalDateTime(TimeZone.currentSystemDefault()).date,
             )
 
-            schoolDataSource.enrollmentDirectoryResource.updateLocal(listOf(enrollment))
+            openEelDirectory.enrollmentDirectoryResource.updateLocal(listOf(enrollment))
         }
 
         return AddChildAccountUseCase.AddChildAccountResponse(

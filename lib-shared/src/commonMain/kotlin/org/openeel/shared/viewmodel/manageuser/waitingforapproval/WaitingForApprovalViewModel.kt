@@ -11,8 +11,8 @@ import org.koin.core.component.KoinScopeComponent
 import org.koin.core.component.inject
 import org.koin.core.scope.Scope
 import org.openeel.lib.dataloadstate.DataLoadParams
-import org.openeel.datalayer.SchoolDataSource
 import org.openeel.lib.dataloadstate.ext.dataOrNull
+import org.openeel.lib.directory.OpenEelDirectory
 import org.openeel.lib.directory.resources.PersonDirectoryResource
 import org.openeel.lib.directory.model.PersonStatusEnum
 import org.openeel.shared.domain.account.AppAccountManager
@@ -37,9 +37,9 @@ class WaitingForApprovalViewModel(
 
     override val scope: Scope = accountManager.requireActiveAccountScope()
 
-    private val _uiState = MutableStateFlow(WaitingForApprovalUiState())
+    private val openEelDirectory: OpenEelDirectory by inject()
 
-    private val schoolDataSource: SchoolDataSource by inject()
+    private val _uiState = MutableStateFlow(WaitingForApprovalUiState())
 
     val uiState = _uiState.asStateFlow()
 
@@ -57,7 +57,7 @@ class WaitingForApprovalViewModel(
             val activeUserUid = accountManager.activeAccount?.userGuid ?: return@launch
 
             while(true) {
-                val personsLoaded = schoolDataSource.personDataSource.list(
+                val personsLoaded = openEelDirectory.personDirectoryResource.list(
                     loadParams = DataLoadParams(),
                     params = PersonDirectoryResource.GetListParams(
                         filterByPersonGuid = activeUserUid,

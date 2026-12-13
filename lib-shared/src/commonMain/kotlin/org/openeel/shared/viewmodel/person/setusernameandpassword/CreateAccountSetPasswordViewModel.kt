@@ -10,8 +10,8 @@ import org.koin.core.component.KoinScopeComponent
 import org.koin.core.component.inject
 import org.koin.core.scope.Scope
 import org.openeel.lib.dataloadstate.DataLoadParams
-import org.openeel.datalayer.SchoolDataSource
 import org.openeel.lib.dataloadstate.ext.dataOrNull
+import org.openeel.lib.directory.OpenEelDirectory
 import org.openeel.lib.directory.resources.ext.findByGuid
 import org.openeel.shared.domain.account.AppAccountManager
 import org.openeel.shared.domain.account.setpassword.EncryptPersonPasswordUseCase
@@ -44,7 +44,7 @@ class CreateAccountSetPasswordViewModel(
 
     override val scope: Scope = accountManager.requireActiveAccountScope()
 
-    private val schoolDataSource: SchoolDataSource by inject()
+    private val openEelDirectory: OpenEelDirectory by inject()
 
     private val route: CreateAccountSetPassword = savedStateHandle.toRoute()
 
@@ -80,7 +80,7 @@ class CreateAccountSetPasswordViewModel(
 
         launchWithLoadingIndicator {
             try {
-                schoolDataSource.personPasswordResource.store(
+                requireNotNull(openEelDirectory.personPasswordResource).store(
                     listOf(
                         encryptPersonPasswordUseCase(
                             EncryptPersonPasswordUseCase.Request(
@@ -92,11 +92,11 @@ class CreateAccountSetPasswordViewModel(
                 )
 
                 route.username?.let { username ->
-                    val person = schoolDataSource.personDataSource.findByGuid(
+                    val person = openEelDirectory.personDirectoryResource.findByGuid(
                         DataLoadParams(), route.guid
                     ).dataOrNull() ?: throw IllegalStateException("Person not found")
 
-                    schoolDataSource.personDataSource.store(
+                    openEelDirectory.personDirectoryResource.store(
                         listOf(
                             person.copy(
                                 username = username,

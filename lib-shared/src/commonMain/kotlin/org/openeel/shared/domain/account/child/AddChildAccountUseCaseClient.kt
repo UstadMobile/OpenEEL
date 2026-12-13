@@ -9,7 +9,7 @@ import io.ktor.http.URLBuilder
 import io.ktor.http.Url
 import io.ktor.http.contentType
 import org.openeel.datalayer.AuthTokenProvider
-import org.openeel.datalayer.SchoolDataSourceLocal
+import org.openeel.lib.directory.OpenEelDirectoryLocal
 import org.openeel.datalayer.ext.useTokenProvider
 import org.openeel.datalayer.http.ext.respectEndpointUrl
 import org.openeel.datalayer.http.school.SchoolUrlBasedDataSource
@@ -20,7 +20,7 @@ class AddChildAccountUseCaseClient(
     override val schoolDirectoryEntryResource: SchoolDirectoryEntryResource,
     private val httpClient: HttpClient,
     private val authTokenProvider: AuthTokenProvider,
-    private val schoolDataSourceLocal: SchoolDataSourceLocal,
+    private val openEelDirectoryLocal: OpenEelDirectoryLocal,
 ) : AddChildAccountUseCase, SchoolUrlBasedDataSource {
 
     override suspend fun invoke(
@@ -35,7 +35,7 @@ class AddChildAccountUseCaseClient(
             contentType(ContentType.Application.Json)
             setBody(request)
         }.body<AddChildAccountUseCase.AddChildAccountResponse>().also { addChildResponse ->
-            schoolDataSourceLocal.personDataSource.updateLocal(
+            openEelDirectoryLocal.personDirectoryResource.updateLocal(
                 listOf(addChildResponse.parentPerson, addChildResponse.childPerson)
             )
         }

@@ -25,6 +25,7 @@ import org.openeel.lib.dataloadstate.NoDataLoadedState
 import org.openeel.lib.dataloadstate.ext.dataOrNull
 import org.openeel.lib.dataloadstate.ext.firstOrNotFound
 import org.openeel.lib.dataloadstate.ext.isSettledNotFound
+import org.openeel.lib.directory.OpenEelDirectory
 import org.openeel.lib.directory.model.Person
 import org.openeel.lib.directory.model.PersonRoleEnum
 import org.openeel.shared.domain.account.AppAccountManager
@@ -75,6 +76,9 @@ class SharedDevicesSettingsViewModel(
 ) : OpenEelViewModel(savedStateHandle), KoinScopeComponent {
 
     override val scope: Scope = accountManager.requireActiveAccountScope()
+
+    private val openEelDirectory: OpenEelDirectory by inject()
+
     private val schoolDataSource: SchoolDataSource by inject()
 
     private val settingsDocParams = XapiActivityProfileResource.SingleDocumentParams(
@@ -107,7 +111,7 @@ class SharedDevicesSettingsViewModel(
         }
 
         viewModelScope.launch {
-            schoolDataSource.personDataSource.listAsFlow(
+            openEelDirectory.personDirectoryResource.listAsFlow(
                 loadParams = DataLoadParams(),
                 params = PersonDirectoryResource.GetListParams(
                     filterByName = _appUiState.value.searchState.searchText.takeIf { it.isNotBlank() },
@@ -120,7 +124,7 @@ class SharedDevicesSettingsViewModel(
         }
 
         viewModelScope.launch {
-            schoolDataSource.personDataSource.listAsFlow(
+            openEelDirectory.personDirectoryResource.listAsFlow(
                 loadParams = DataLoadParams(),
                 params = PersonDirectoryResource.GetListParams(
                     filterByPersonStatus = PersonStatusEnum.PENDING_APPROVAL,
@@ -156,7 +160,7 @@ class SharedDevicesSettingsViewModel(
                  * There isn't an elegant way of adding this to query parameters especially for
                  * external user directory sources, so this is handled as a separate flow.
                  */
-                schoolDataSource.personDataSource.listAsFlow(
+                openEelDirectory.personDirectoryResource.listAsFlow(
                     loadParams = DataLoadParams(),
                     params = PersonDirectoryResource.GetListParams(
                         filterByPersonGuid = currentDeviceGuid,
@@ -221,7 +225,7 @@ class SharedDevicesSettingsViewModel(
 
     fun onClickEnableOnThisDevice() {
         viewModelScope.launch {
-            val inviteCode = schoolDataSource.inviteResource.findByGuid(
+            val inviteCode = requireNotNull(openEelDirectory.inviteResource).findByGuid(
                 guid = InvitePerson.NewUserInviteOptions(
                     presetRole = PersonRoleEnum.SHARED_SCHOOL_DEVICE
                 ).presetRole?.newUserInviteUid
@@ -297,7 +301,7 @@ class SharedDevicesSettingsViewModel(
         }
 
         viewModelScope.launch {
-            schoolDataSource.personDataSource.store(
+            openEelDirectory.personDirectoryResource.store(
                 listOf(
                     person.copy(
                         status = PersonStatusEnum.TO_BE_DELETED,
