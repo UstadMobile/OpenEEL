@@ -62,19 +62,6 @@ class DrainRemoteWriteQueueUseCase(
                         repository.inviteDataSource.sendToRemote(listOf(item))
                     }
 
-                    WriteQueueItem.Model.XAPI_STATEMENT -> {
-                        val statement = repository.local.xapiResource.statements.getByUuid(
-                            Uuid.parse(item.uid)
-                        )
-
-                        if(statement != null) {
-                            repository.remote.xapiResource.statements.post(listOf(statement))
-                        }else {
-                            Napier.w("WARN: no local data for statement: ${item.uid}")
-                        }
-
-                        remoteWriteQueue.markSent(ids = listOf(item.queueItemId))
-                    }
                 }
 
             }
