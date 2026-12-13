@@ -14,6 +14,7 @@ import org.openeel.lib.directory.model.PersonRole
 import org.openeel.lib.directory.model.PersonRoleEnum
 import org.openeel.lib.dataloadstate.DataLoadParams
 import org.openeel.lib.dataloadstate.ext.dataOrNull
+import org.openeel.lib.directory.resources.ext.findByGuid
 import org.openeel.lib.dataloadstate.throwable.withHttpStatus
 import org.openeel.server.ServerAccountScopeManager
 import org.openeel.shared.domain.account.AuthResponse

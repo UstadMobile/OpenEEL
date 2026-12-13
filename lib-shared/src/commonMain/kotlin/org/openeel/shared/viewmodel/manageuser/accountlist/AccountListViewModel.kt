@@ -15,6 +15,8 @@ import org.openeel.lib.directory.model.Person
 import org.openeel.lib.directory.model.PersonGenderEnum
 import org.openeel.lib.directory.model.PersonRoleEnum
 import org.openeel.lib.directory.model.PersonStatusEnum
+import org.openeel.lib.directory.resources.ext.findByGuid
+import org.openeel.lib.directory.resources.ext.findByGuidAsFlow
 import org.openeel.datalayer.school.opds.crawlpublications.CrawlPublicationQueue
 import org.openeel.datalayer.school.opds.crawlpublications.CrawlPublicationQueueItemStatusEnum
 import org.openeel.lib.dataloadstate.DataLoadParams

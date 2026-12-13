@@ -28,6 +28,7 @@ import org.openeel.lib.dataloadstate.ext.dataOrNull
 import org.openeel.datalayer.respect.model.SchoolDirectoryEntry
 import org.openeel.datalayer.respect.model.KeycloakUserDirectoryConfig
 import org.openeel.lib.directory.resources.PersonDirectoryResource
+import org.openeel.lib.directory.resources.ext.findByGuid
 import org.openeel.datalayer.school.SchoolPermissionGrantDataSource
 import org.openeel.lib.directory.model.Person
 import org.openeel.lib.directory.model.PersonRoleEnum

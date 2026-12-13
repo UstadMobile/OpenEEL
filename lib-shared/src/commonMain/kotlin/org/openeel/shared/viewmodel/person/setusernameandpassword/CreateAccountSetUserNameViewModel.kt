@@ -17,6 +17,8 @@ import org.openeel.datalayer.SchoolDataSource
 import org.openeel.datalayer.db.school.ext.fullName
 import org.openeel.datalayer.db.school.ext.isStudent
 import org.openeel.lib.dataloadstate.ext.dataOrNull
+import org.openeel.lib.directory.resources.ext.findByGuid
+import org.openeel.lib.directory.resources.ext.findByGuidAsFlow
 import org.openeel.shared.domain.account.AppAccountManager
 import org.openeel.shared.domain.account.setpassword.EncryptPersonPasswordUseCase
 import org.openeel.shared.domain.account.username.UsernameSuggestionUseCase

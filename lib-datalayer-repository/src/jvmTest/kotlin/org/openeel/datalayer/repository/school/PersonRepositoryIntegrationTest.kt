@@ -18,6 +18,7 @@ import org.openeel.datalayer.school.SchoolPermissionGrantDataSource
 import org.openeel.lib.directory.model.Person
 import org.openeel.lib.directory.model.PersonGenderEnum
 import org.openeel.lib.directory.resources.PersonDirectoryResource
+import org.openeel.lib.directory.resources.ext.findByGuidAsFlow
 import org.openeel.lib.directory.model.PersonRole
 import org.openeel.lib.directory.model.PersonRoleEnum
 import org.openeel.server.routes.school.respect.PersonRoute

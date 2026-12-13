@@ -12,6 +12,7 @@ import org.koin.core.scope.Scope
 import org.openeel.lib.dataloadstate.DataLoadParams
 import org.openeel.datalayer.SchoolDataSource
 import org.openeel.lib.dataloadstate.ext.dataOrNull
+import org.openeel.lib.directory.resources.ext.findByGuid
 import org.openeel.shared.domain.account.AppAccountManager
 import org.openeel.shared.domain.account.setpassword.EncryptPersonPasswordUseCase
 import org.openeel.shared.domain.account.validatepassword.ValidatePasswordUseCase

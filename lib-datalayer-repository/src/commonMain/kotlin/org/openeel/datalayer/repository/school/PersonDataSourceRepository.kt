@@ -6,7 +6,6 @@ import org.openeel.lib.dataloadstate.DataLoadParams
 import org.openeel.lib.dataloadstate.DataLoadState
 import org.openeel.lib.dataloadstate.DataReadyState
 import org.openeel.lib.dataloadstate.ext.combineWithRemote
-import org.openeel.datalayer.ext.updateFromRemoteIfNeeded
 import org.openeel.datalayer.ext.updateFromRemoteListIfNeeded
 import org.openeel.datalayer.networkvalidation.ExtendedDataSourceValidationHelper
 import org.openeel.datalayer.repository.shared.paging.RepositoryPagingSourceFactory
@@ -29,32 +28,6 @@ class PersonDataSourceRepository(
     private val remoteWriteQueue: RemoteWriteQueue,
 ) : BuiltinPersonDirectoryResource, RepositoryModelDataSource<Person> {
 
-    override suspend fun findByUsername(username: String): Person? {
-        return local.findByUsername(username)
-    }
-
-    override suspend fun findByGuid(
-        loadParams: DataLoadParams,
-        guid: String
-    ): DataLoadState<Person> {
-        if(!loadParams.onlyIfCached) {
-            val remote = remote.findByGuid(loadParams, guid)
-            local.updateFromRemoteIfNeeded(
-                remote, validationHelper
-            )
-        }
-
-        return local.findByGuid(loadParams, guid)
-    }
-
-    override fun findByGuidAsFlow(guid: String): Flow<DataLoadState<Person>> {
-        return local.findByGuidAsFlow(guid).combineWithRemote(
-            remoteFlow = remote.findByGuidAsFlow(guid).onEach {
-                local.updateFromRemoteIfNeeded(it, validationHelper)
-            }
-        )
-    }
-
     override fun listAsFlow(
         loadParams: DataLoadParams,
         params: PersonDirectoryResource.GetListParams,
@@ -72,6 +45,10 @@ class PersonDataSourceRepository(
         loadParams: DataLoadParams,
         params: PersonDirectoryResource.GetListParams,
     ): DataLoadState<List<Person>> {
+        if(loadParams.onlyIfCached) {
+            return local.list(loadParams, params)
+        }
+
         val remote = remote.list(loadParams, params)
         if(remote is DataReadyState) {
             local.updateLocal(remote.data)

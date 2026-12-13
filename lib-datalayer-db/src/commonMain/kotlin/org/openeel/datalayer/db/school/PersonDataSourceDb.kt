@@ -9,7 +9,6 @@ import org.openeel.lib.dataloadstate.DataLoadMetaInfo
 import org.openeel.lib.dataloadstate.DataLoadParams
 import org.openeel.lib.dataloadstate.DataLoadState
 import org.openeel.lib.dataloadstate.DataReadyState
-import org.openeel.lib.dataloadstate.NoDataLoadedState
 import org.openeel.datalayer.UidNumberMapper
 import org.openeel.datalayer.db.SchoolDatabase
 import org.openeel.datalayer.db.school.adapters.toEntities
@@ -95,32 +94,6 @@ class PersonDataSourceDb(
         }
     }
 
-    override suspend fun findByUsername(username: String): Person? {
-        return schoolDb.getPersonEntityDao().findByUsername(username)?.toPersonEntities()?.toModel()
-    }
-
-    override suspend fun findByGuid(
-        loadParams: DataLoadParams,
-        guid: String
-    ): DataLoadState<Person> {
-        return schoolDb.getPersonEntityDao().findByGuidNum(uidNumberMapper(guid))
-            ?.toPersonEntities()?.toModel()?.let { DataReadyState(it) } ?: NoDataLoadedState.notFound()
-    }
-
-    override fun findByGuidAsFlow(guid: String): Flow<DataLoadState<Person>> {
-        return schoolDb.getPersonEntityDao().findByGuidHashAsFlow(
-            uidNumberMapper(guid)
-        ).map { personEntity ->
-            if(personEntity != null) {
-                DataReadyState(
-                    data = personEntity.toPersonEntities().toModel()
-                )
-            } else {
-                NoDataLoadedState(NoDataLoadedState.Reason.NOT_FOUND)
-            }
-        }
-    }
-
     override suspend fun updateLocal(
         list: List<Person>,
         forceOverwrite: Boolean
@@ -156,6 +129,7 @@ class PersonDataSourceDb(
             inClazzRoleFlag = params.filterByEnrolmentRole?.flag ?: 0,
             inClassOnDayInUtcMs = params.inClassOnDay?.atStartOfDayInMillisUtc() ?: 0,
             filterByName = params.filterByName,
+            filterByUsername = params.filterByUsername,
             filterByPersonRole = params.filterByPersonRole?.flag ?: 0,
             excludeByPersonRole = params.excludeByPersonRole?.flag ?: 0,
             filterByPersonStatus = params.filterByPersonStatus?.flag ?: 0,
@@ -183,6 +157,7 @@ class PersonDataSourceDb(
                 inClazzRoleFlag = params.filterByEnrolmentRole?.flag ?: 0,
                 inClassOnDayInUtcMs = params.inClassOnDay?.atStartOfDayInMillisUtc() ?: 0,
                 filterByName = params.filterByName,
+                filterByUsername = params.filterByUsername,
                 filterByPersonRole = params.filterByPersonRole?.flag ?: 0,
                 excludeByPersonRole = params.excludeByPersonRole?.flag ?: 0,
                 filterByPersonStatus = params.filterByPersonStatus?.flag ?: 0,
@@ -207,6 +182,7 @@ class PersonDataSourceDb(
             inClazzRoleFlag = params.filterByEnrolmentRole?.flag ?: 0,
             inClassOnDayInUtcMs = params.inClassOnDay?.atStartOfDayInMillisUtc() ?: 0,
             filterByName = params.filterByName,
+            filterByUsername = params.filterByUsername,
             filterByPersonRole = params.filterByPersonRole?.flag ?: 0,
             excludeByPersonRole = params.excludeByPersonRole?.flag ?: 0,
             filterByPersonStatus = params.filterByPersonStatus?.flag ?: 0,
@@ -239,6 +215,7 @@ class PersonDataSourceDb(
                 inClazzRoleFlag = listParams.filterByEnrolmentRole?.flag ?: 0,
                 inClassOnDayInUtcMs = listParams.inClassOnDay?.atStartOfDayInMillisUtc() ?: 0,
                 filterByName = listParams.filterByName,
+                filterByUsername = listParams.filterByUsername,
                 filterByPersonRole = listParams.filterByPersonRole?.flag ?: 0,
                 excludeByPersonRole = listParams.excludeByPersonRole?.flag ?: 0,
                 filterByPersonStatus = listParams.filterByPersonStatus?.flag ?: 0,

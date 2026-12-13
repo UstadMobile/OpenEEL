@@ -9,12 +9,10 @@ import io.ktor.http.Url
 import io.ktor.http.contentType
 import io.ktor.util.reflect.typeInfo
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.map
 import org.openeel.datalayer.AuthTokenProvider
 import org.openeel.lib.dataloadstate.DataLayerParams
 import org.openeel.lib.dataloadstate.DataLoadParams
 import org.openeel.lib.dataloadstate.DataLoadState
-import org.openeel.lib.dataloadstate.ext.firstOrNotFound
 import org.openeel.datalayer.ext.getAsDataLoadState
 import org.openeel.datalayer.ext.getDataLoadResultAsFlow
 import org.openeel.datalayer.ext.useTokenProvider
@@ -54,46 +52,13 @@ class PersonDataSourceHttpClient(
                 parameters.appendIfNotNull(DataLayerParams.FILTER_BY_ENROLLMENT_ROLE, filterByEnrolmentRole?.value)
                 parameters.appendIfNotNull(DataLayerParams.FILTER_BY_PERSON_STATUS, filterByPersonStatus?.value)
                 parameters.appendIfNotNull(DataLayerParams.FILTER_BY_NAME, filterByName)
+                parameters.appendIfNotNull(PersonDirectoryResource.FILTER_BY_USERNAME, filterByUsername)
                 parameters.appendIfNotNull(PersonDirectoryResource.FILTER_BY_PERSON_ROLE, filterByPersonRole?.value)
                 parameters.appendIfNotNull(PersonDirectoryResource.EXCLUDE_BY_PERSON_ROLE, excludeByPersonRole?.value)
                 parameters.appendIfNotNull(DataLayerParams.INCLUDE_RELATED, includeRelated.toString())
                 parameters.appendIfNotNull(DataLayerParams.IN_CLASS_ON_DAY, inClassOnDay?.toString())
             }
             .build()
-    }
-
-    override suspend fun findByUsername(username: String): Person {
-        TODO("Not yet implemented")
-    }
-
-    override suspend fun findByGuid(
-        loadParams: DataLoadParams,
-        guid: String
-    ): DataLoadState<Person> {
-        return httpClient.getAsDataLoadState<List<Person>>(
-            PersonDirectoryResource.GetListParams(
-                filterByPersonGuid = guid
-            ).urlWithParams()
-        ) {
-            useTokenProvider(tokenProvider)
-            useValidationCacheControl(validationHelper)
-        }.firstOrNotFound()
-    }
-
-    override fun findByGuidAsFlow(guid: String): Flow<DataLoadState<Person>> {
-        return httpClient.getDataLoadResultAsFlow<List<Person>>(
-            urlFn = {
-                PersonDirectoryResource.GetListParams(
-                    filterByPersonGuid = guid
-                ).urlWithParams()
-            },
-            dataLoadParams = DataLoadParams()
-        ) {
-            useTokenProvider(tokenProvider)
-            useValidationCacheControl(validationHelper)
-        }.map {
-            it.firstOrNotFound()
-        }
     }
 
     override fun listAsFlow(

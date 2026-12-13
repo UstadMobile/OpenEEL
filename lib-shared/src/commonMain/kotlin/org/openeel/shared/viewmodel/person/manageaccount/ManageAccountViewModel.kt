@@ -22,6 +22,8 @@ import org.openeel.datalayer.db.school.ext.isStudent
 import org.openeel.lib.dataloadstate.ext.dataOrNull
 import org.openeel.datalayer.school.adapters.toPersonPasskey
 import org.openeel.datalayer.school.findByPersonGuidAsFlow
+import org.openeel.lib.directory.resources.ext.findByGuid
+import org.openeel.lib.directory.resources.ext.findByGuidAsFlow
 import org.openeel.datalayer.school.model.PersonPassword
 import org.openeel.datalayer.school.model.PersonQrBadge
 import org.openeel.datalayer.school.writequeue.EnqueueSavePersonQrBadgeUseCase

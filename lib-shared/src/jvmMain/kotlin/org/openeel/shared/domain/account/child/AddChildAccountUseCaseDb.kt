@@ -8,6 +8,7 @@ import org.openeel.lib.dataloadstate.DataLoadParams
 import org.openeel.datalayer.SchoolDataSourceLocal
 import org.openeel.datalayer.exceptions.ForbiddenException
 import org.openeel.lib.dataloadstate.ext.dataOrNull
+import org.openeel.lib.directory.resources.ext.findByGuid
 import org.openeel.datalayer.school.ext.copyWithInviteInfo
 import org.openeel.datalayer.school.model.ClassInvite
 import org.openeel.datalayer.school.model.Enrollment

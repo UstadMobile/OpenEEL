@@ -45,6 +45,10 @@ class KeycloakPersonDirectoryResource(
                 // See GET /admin/realms/{realm}/users
                 appendPathSegments(KEYCLOAK_USERS_PATH)
                 filterByName?.let { parameters.append(SEARCH_PARAM, it) }
+                filterByUsername?.let {
+                    parameters.append(USERNAME_PARAM, it)
+                    parameters.append(EXACT_PARAM, true.toString())
+                }
             }
             parameters.append(MAX_PARAM, USER_LIST_LIMIT.toString())
         }.build()
@@ -120,8 +124,13 @@ class KeycloakPersonDirectoryResource(
         params: PersonDirectoryResource.GetListParams,
         users: List<KeycloakUserRepresentation>,
     ): List<KeycloakUserRepresentation> {
-        val roleName = params.filterByPersonRole?.value ?: return users
-        return users.filter { roleName in it.realmRoles.orEmpty() }
+        val roleName = params.filterByPersonRole?.value
+        return users.filter { user ->
+            (params.filterByUsername?.let { username ->
+                user.username?.equals(username, ignoreCase = true) == true
+            } ?: true) &&
+                (roleName == null || roleName in user.realmRoles.orEmpty())
+        }
     }
 
     companion object {
@@ -130,6 +139,8 @@ class KeycloakPersonDirectoryResource(
         private const val ADMIN_REALM_PATH = "/admin/realms/"
         private const val MAX_PARAM = "max"
         private const val SEARCH_PARAM = "search"
+        private const val USERNAME_PARAM = "username"
+        private const val EXACT_PARAM = "exact"
         private const val USER_LIST_LIMIT = 100
     }
 }

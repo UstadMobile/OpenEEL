@@ -23,6 +23,7 @@ interface PersonDirectoryResource {
     data class GetListParams(
         val filterByClazzUid: String? = null,
         val filterByPersonGuid: String? = null,
+        val filterByUsername: String? = null,
         val filterByEnrolmentRole: EnrollmentRoleEnum? = null,
         val filterByName: String? = null,
         val filterByPersonRole: PersonRoleEnum? = null,
@@ -38,6 +39,7 @@ interface PersonDirectoryResource {
             fun fromParams(stringValues: StringValues): GetListParams = GetListParams(
                 filterByClazzUid = stringValues[DataLayerParams.FILTER_BY_CLASS_UID],
                 filterByPersonGuid = stringValues[DataLayerParams.GUID],
+                filterByUsername = stringValues[PersonDirectoryResource.FILTER_BY_USERNAME],
                 filterByEnrolmentRole = stringValues[DataLayerParams.FILTER_BY_ENROLLMENT_ROLE]?.let {
                     EnrollmentRoleEnum.fromValue(it)
                 },
@@ -80,5 +82,6 @@ interface PersonDirectoryResource {
     companion object {
         const val FILTER_BY_PERSON_ROLE = "filterByPersonRole"
         const val EXCLUDE_BY_PERSON_ROLE = "excludeByPersonRole"
+        const val FILTER_BY_USERNAME = "filterByUsername"
     }
 }

@@ -12,6 +12,8 @@ import org.openeel.lib.directory.model.PersonGenderEnum
 import org.openeel.lib.directory.model.PersonRole
 import org.openeel.lib.directory.model.PersonRoleEnum
 import org.openeel.lib.directory.resources.PersonDirectoryResource
+import org.openeel.lib.directory.resources.ext.findByGuid
+import org.openeel.lib.directory.resources.ext.findByUsername
 import org.openeel.datalayer.shared.XXHashUidNumberMapper
 import org.openeel.libxxhash.jvmimpl.XXStringHasherCommonJvm
 import kotlin.test.Test
@@ -73,6 +75,45 @@ class TestPersonStorage {
                 assertDetailsMatch(parentPerson, parentFromDb)
                 assertDetailsMatch(childPerson, childFromDb)
 
+            }
+        }
+    }
+
+    @Test
+    fun givenPersonStoredWithUsername_whenQueriedByUsername_thenShouldReturnMatchingPerson() {
+        val adminUid = "1"
+        val personGuid = "2"
+        val username = "jane.doe"
+
+        runBlocking {
+            testSchoolDb(temporaryFolder.newFolder()) { db ->
+                val schoolDs = db.toDataSource(
+                    authenticatedUserUid = adminUid,
+                    schoolUrl = Url("http://localhost:8098/"),
+                )
+                val person = Person(
+                    guid = personGuid,
+                    username = username,
+                    givenName = "Jane",
+                    familyName = "Doe",
+                    gender = PersonGenderEnum.FEMALE,
+                    roles = listOf(PersonRole(true, PersonRoleEnum.STUDENT)),
+                )
+
+                schoolDs.insertAdmin(adminUid)
+                AddDefaultSchoolPermissionGrantsUseCase(
+                    db, XXHashUidNumberMapper(XXStringHasherCommonJvm())
+                ).invoke()
+                schoolDs.personDataSource.store(listOf(person))
+
+                assertEquals(
+                    personGuid,
+                    schoolDs.personDataSource.findByUsername(DataLoadParams(), username).dataOrNull()?.guid,
+                )
+                assertEquals(
+                    null,
+                    schoolDs.personDataSource.findByUsername(DataLoadParams(), "unknown").dataOrNull(),
+                )
             }
         }
     }

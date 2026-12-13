@@ -118,6 +118,7 @@ interface PersonEntityDao {
         filterByName: String? = null,
         timeNow: Long = systemTimeInMillis(),
         filterByPersonRole: Int = 0,
+        filterByUsername: String? = null,
         excludeByPersonRole: Int = 0,
         filterByPersonStatus: Int = 0,
         includeRelated: Boolean = false,
@@ -146,6 +147,7 @@ interface PersonEntityDao {
         filterByName: String? = null,
         timeNow: Long = systemTimeInMillis(),
         filterByPersonRole: Int = 0,
+        filterByUsername: String? = null,
         excludeByPersonRole: Int = 0,
         filterByPersonStatus: Int = 0,
         includeRelated: Boolean = false,
@@ -190,6 +192,7 @@ interface PersonEntityDao {
         filterByName: String? = null,
         timeNow: Long = systemTimeInMillis(),
         filterByPersonRole: Int = 0,
+        filterByUsername: String? = null,
         excludeByPersonRole: Int = 0,
         filterByPersonStatus: Int = 0,
         includeRelated: Boolean = false,
@@ -229,6 +232,7 @@ interface PersonEntityDao {
         filterByName: String? = null,
         timeNow: Long = systemTimeInMillis(),
         filterByPersonRole: Int = 0,
+        filterByUsername: String? = null,
         excludeByPersonRole: Int = 0,
         filterByPersonStatus: Int = 0,
         includeRelated: Boolean = false,
@@ -437,6 +441,7 @@ interface PersonEntityDao {
                       AND ($AUTHENTICATED_USER_PERSON_READ_PERMISSION_WHERE_CLAUSE_SQL)
                       AND (:filterByName IS NULL 
                            OR (PersonEntity.pGivenName || ' ' || PersonEntity.pFamilyName) LIKE ('%' || :filterByName || '%'))
+                      AND (:filterByUsername IS NULL OR PersonEntity.pUsername = :filterByUsername)
                       AND (:filterByPersonRole = 0 OR :filterByPersonRole IN 
                            (SELECT PersonRoleEntity.prRoleEnum
                               FROM PersonRoleEntity
