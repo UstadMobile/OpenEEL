@@ -59,7 +59,7 @@ class LoginSelectStudentViewModel(
         }
 
         viewModelScope.launch {
-            schoolDataSource.classDataSource.findByGuidAsFlow(
+            schoolDataSource.classDirectoryResource.findByGuidAsFlow(
                 guid = route.guid
             ).collect {
                 _appUiState.update { prev ->

@@ -6,13 +6,13 @@ import org.openeel.datalayer.AuthenticatedUserPrincipalId
 import org.openeel.datalayer.SchoolDataSourceLocal
 import org.openeel.datalayer.UidNumberMapper
 import org.openeel.datalayer.db.school.ClassDatasourceDb
-import org.openeel.datalayer.db.school.EnrollmentDataSourceDb
+import org.openeel.datalayer.db.school.EnrollmentDirectoryResourceDb
 import org.openeel.datalayer.db.school.IndicatorDataSourceDb
-import org.openeel.datalayer.db.school.InviteDataSourceDb
+import org.openeel.datalayer.db.school.InviteResourceDb
 import org.openeel.datalayer.db.school.PersonDataSourceDb
-import org.openeel.datalayer.db.school.PersonPasskeyDataSourceDb
-import org.openeel.datalayer.db.school.PersonPasswordDataSourceDb
-import org.openeel.datalayer.db.school.PersonQrBadgeDataSourceDb
+import org.openeel.datalayer.db.school.PersonPasskeyResourceDb
+import org.openeel.datalayer.db.school.PersonPasswordResourceDb
+import org.openeel.datalayer.db.school.PersonQrBadgeResourceDb
 import org.openeel.datalayer.db.school.ReportDataSourceDb
 import org.openeel.datalayer.db.school.SchoolPermissionGrantDataSourceDb
 import org.openeel.datalayer.db.school.auth.GetAuthenticatedPersonUseCase
@@ -20,14 +20,14 @@ import org.openeel.datalayer.db.school.auth.GetAuthenticatedXapiAgentsUseCaseDbI
 import org.openeel.datalayer.db.school.opds.OpdsFeedDataSourceDb
 import org.openeel.datalayer.db.school.opds.OpdsPublicationDataSourceDb
 import org.openeel.datalayer.db.school.xapi.XapiResourceDb
-import org.openeel.lib.directory.resources.ClassDataSourceLocal
-import org.openeel.lib.directory.resources.EnrollmentDataSourceLocal
+import org.openeel.lib.directory.resources.ClassDirectoryResourceLocal
+import org.openeel.lib.directory.resources.EnrollmentDirectoryResourceLocal
 import org.openeel.datalayer.school.IndicatorDataSource
-import org.openeel.lib.directory.resources.InviteDataSourceLocal
+import org.openeel.lib.directory.resources.InviteResourceLocal
 import org.openeel.datalayer.school.PersonDataSourceLocal
-import org.openeel.lib.directory.resources.PersonPasskeyDataSourceLocal
-import org.openeel.lib.directory.resources.PersonPasswordDataSourceLocal
-import org.openeel.lib.directory.resources.PersonQrCodeBadgeDataSourceLocal
+import org.openeel.lib.directory.resources.PersonPasskeyResourceLocal
+import org.openeel.lib.directory.resources.PersonPasswordResourceLocal
+import org.openeel.lib.directory.resources.PersonQrCodeBadgeResourceLocal
 import org.openeel.datalayer.school.ReportDataSourceLocal
 import org.openeel.datalayer.school.SchoolPermissionGrantDataSourceLocal
 import org.openeel.datalayer.school.domain.CheckPersonPermissionUseCase
@@ -87,16 +87,16 @@ class SchoolDataSourceDb(
         )
     }
 
-    override val personPasskeyDataSource: PersonPasskeyDataSourceLocal by lazy {
-        PersonPasskeyDataSourceDb(
+    override val personPasskeyResource: PersonPasskeyResourceLocal by lazy {
+        PersonPasskeyResourceDb(
             schoolDb = schoolDb,
             uidNumberMapper = uidNumberMapper,
             authenticatedUser = requireNotNull(authenticatedUser),
         )
     }
 
-    override val personPasswordDataSource: PersonPasswordDataSourceLocal by lazy {
-        PersonPasswordDataSourceDb(
+    override val personPasswordResource: PersonPasswordResourceLocal by lazy {
+        PersonPasswordResourceDb(
             schoolDb = schoolDb,
             uidNumberMapper = uidNumberMapper,
             checkPersonPermissionUseCase = checkPersonPermissionUseCase,
@@ -105,8 +105,8 @@ class SchoolDataSourceDb(
     }
 
 
-    override val personQrBadgeDataSource: PersonQrCodeBadgeDataSourceLocal by lazy {
-        PersonQrBadgeDataSourceDb(
+    override val personQrBadgeResource: PersonQrCodeBadgeResourceLocal by lazy {
+        PersonQrBadgeResourceDb(
             schoolDb = schoolDb,
             uidNumberMapper = uidNumberMapper,
             authenticatedUser = requireNotNull(authenticatedUser),
@@ -122,7 +122,7 @@ class SchoolDataSourceDb(
         IndicatorDataSourceDb(schoolDb)
     }
 
-    override val classDataSource: ClassDataSourceLocal by lazy {
+    override val classDirectoryResource: ClassDirectoryResourceLocal by lazy {
         ClassDatasourceDb(
             schoolDb = schoolDb,
             uidNumberMapper = uidNumberMapper,
@@ -130,8 +130,8 @@ class SchoolDataSourceDb(
         )
     }
 
-    override val inviteDataSource: InviteDataSourceLocal by lazy {
-        InviteDataSourceDb(
+    override val inviteResource: InviteResourceLocal by lazy {
+        InviteResourceDb(
             schoolDb = schoolDb,
             uidNumberMapper = uidNumberMapper,
             checkPersonPermissionUseCase = checkPersonPermissionUseCase,
@@ -139,8 +139,8 @@ class SchoolDataSourceDb(
         )
     }
 
-    override val enrollmentDataSource: EnrollmentDataSourceLocal by lazy {
-        EnrollmentDataSourceDb(
+    override val enrollmentDirectoryResource: EnrollmentDirectoryResourceLocal by lazy {
+        EnrollmentDirectoryResourceDb(
             schoolDb = schoolDb,
             uidNumberMapper = uidNumberMapper,
             authenticatedUser = requireNotNull(authenticatedUser),

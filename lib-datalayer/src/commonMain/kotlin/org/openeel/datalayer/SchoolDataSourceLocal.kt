@@ -1,13 +1,13 @@
 package org.openeel.datalayer
 
 import org.openeel.datalayer.school.opds.OpdsPublicationDataSourceLocal
-import org.openeel.lib.directory.resources.ClassDataSourceLocal
-import org.openeel.lib.directory.resources.EnrollmentDataSourceLocal
-import org.openeel.lib.directory.resources.InviteDataSourceLocal
+import org.openeel.lib.directory.resources.ClassDirectoryResourceLocal
+import org.openeel.lib.directory.resources.EnrollmentDirectoryResourceLocal
+import org.openeel.lib.directory.resources.InviteResourceLocal
 import org.openeel.datalayer.school.PersonDataSourceLocal
-import org.openeel.lib.directory.resources.PersonPasskeyDataSourceLocal
-import org.openeel.lib.directory.resources.PersonPasswordDataSourceLocal
-import org.openeel.lib.directory.resources.PersonQrCodeBadgeDataSourceLocal
+import org.openeel.lib.directory.resources.PersonPasskeyResourceLocal
+import org.openeel.lib.directory.resources.PersonPasswordResourceLocal
+import org.openeel.lib.directory.resources.PersonQrCodeBadgeResourceLocal
 import org.openeel.datalayer.school.ReportDataSourceLocal
 import org.openeel.datalayer.school.SchoolPermissionGrantDataSourceLocal
 import org.openeel.datalayer.school.opds.OpdsFeedDataSourceLocal
@@ -24,19 +24,19 @@ interface SchoolDataSourceLocal: SchoolDataSource {
 
     override val personDataSource: PersonDataSourceLocal
 
-    override val personPasskeyDataSource: PersonPasskeyDataSourceLocal
+    override val personPasskeyResource: PersonPasskeyResourceLocal
 
-    override val personPasswordDataSource: PersonPasswordDataSourceLocal
+    override val personPasswordResource: PersonPasswordResourceLocal
 
     override val reportDataSource: ReportDataSourceLocal
 
-    override val classDataSource: ClassDataSourceLocal
+    override val classDirectoryResource: ClassDirectoryResourceLocal
 
-    override val personQrBadgeDataSource: PersonQrCodeBadgeDataSourceLocal
+    override val personQrBadgeResource: PersonQrCodeBadgeResourceLocal
 
-    override val enrollmentDataSource: EnrollmentDataSourceLocal
+    override val enrollmentDirectoryResource: EnrollmentDirectoryResourceLocal
 
-    override val inviteDataSource: InviteDataSourceLocal
+    override val inviteResource: InviteResourceLocal
 
     override val opdsPublicationDataSource: OpdsPublicationDataSourceLocal
 

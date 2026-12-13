@@ -14,8 +14,8 @@ import org.openeel.datalayer.db.SchoolDatabase
 import org.openeel.datalayer.db.school.adapters.toEntity
 import org.openeel.datalayer.db.school.adapters.toModel
 import org.openeel.datalayer.exceptions.ForbiddenException
-import org.openeel.lib.directory.resources.InviteDataSource
-import org.openeel.lib.directory.resources.InviteDataSourceLocal
+import org.openeel.lib.directory.resources.InviteResource
+import org.openeel.lib.directory.resources.InviteResourceLocal
 import org.openeel.datalayer.school.domain.CheckPersonPermissionUseCase
 import org.openeel.lib.directory.model.ClassInvite
 import org.openeel.lib.directory.model.EnrollmentRoleEnum
@@ -27,12 +27,12 @@ import org.openeel.lib.directory.paging.IPagingSourceFactory
 import org.openeel.datalayer.shared.paging.map
 import kotlin.time.Clock
 
-class InviteDataSourceDb(
+class InviteResourceDb(
     private val schoolDb: SchoolDatabase,
     private val uidNumberMapper: UidNumberMapper,
     private val checkPersonPermissionUseCase: CheckPersonPermissionUseCase,
     private val authenticatedUser: AuthenticatedUserPrincipalId,
-) : InviteDataSourceLocal {
+) : InviteResourceLocal {
 
 
     override suspend fun findByGuid(guid: String): DataLoadState<Invite2> {
@@ -58,7 +58,7 @@ class InviteDataSourceDb(
 
     override fun listAsPagingSource(
         loadParams: DataLoadParams,
-        params: InviteDataSource.GetListParams
+        params: InviteResource.GetListParams
     ): IPagingSourceFactory<Int, Invite2> {
         return IPagingSourceFactory {
             schoolDb.getInviteEntityDao().listAsPagingSource(

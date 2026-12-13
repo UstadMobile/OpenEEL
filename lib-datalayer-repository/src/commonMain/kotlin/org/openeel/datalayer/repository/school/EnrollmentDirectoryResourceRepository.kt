@@ -12,8 +12,8 @@ import org.openeel.datalayer.ext.updateFromRemoteListIfNeeded
 import org.openeel.datalayer.networkvalidation.ExtendedDataSourceValidationHelper
 import org.openeel.datalayer.repository.shared.paging.RepositoryPagingSourceFactory
 import org.openeel.datalayer.repository.shared.paging.loadAndUpdateLocal2
-import org.openeel.lib.directory.resources.EnrollmentDataSource
-import org.openeel.lib.directory.resources.EnrollmentDataSourceLocal
+import org.openeel.lib.directory.resources.EnrollmentDirectoryResource
+import org.openeel.lib.directory.resources.EnrollmentDirectoryResourceLocal
 import org.openeel.lib.directory.model.Enrollment
 import org.openeel.datalayer.school.writequeue.RemoteWriteQueue
 import org.openeel.datalayer.school.writequeue.WriteQueueItem
@@ -22,12 +22,12 @@ import org.openeel.datalayer.shared.RepositoryModelDataSource
 import org.openeel.lib.directory.paging.IPagingSourceFactory
 import org.openeel.libutil.util.time.systemTimeInMillis
 
-class EnrollmentDataSourceRepository(
-    override val local: EnrollmentDataSourceLocal,
-    override val remote: EnrollmentDataSource,
+class EnrollmentDirectoryResourceRepository(
+    override val local: EnrollmentDirectoryResourceLocal,
+    override val remote: EnrollmentDirectoryResource,
     private val validationHelper: ExtendedDataSourceValidationHelper,
     private val remoteWriteQueue: RemoteWriteQueue,
-) : EnrollmentDataSource, RepositoryModelDataSource<Enrollment> {
+) : EnrollmentDirectoryResource, RepositoryModelDataSource<Enrollment> {
 
     override suspend fun findByGuid(
         loadParams: DataLoadParams,
@@ -54,7 +54,7 @@ class EnrollmentDataSourceRepository(
 
     override fun listAsPagingSource(
         loadParams: DataLoadParams,
-        listParams: EnrollmentDataSource.GetListParams
+        listParams: EnrollmentDirectoryResource.GetListParams
     ): IPagingSourceFactory<Int, Enrollment> {
         val remote = remote.listAsPagingSource(
             loadParams = loadParams,
@@ -74,7 +74,7 @@ class EnrollmentDataSourceRepository(
 
     override suspend fun list(
         loadParams: DataLoadParams,
-        listParams: EnrollmentDataSource.GetListParams
+        listParams: EnrollmentDirectoryResource.GetListParams
     ): DataLoadState<List<Enrollment>> {
         val remote = try {
             remote.list(loadParams, listParams).also {

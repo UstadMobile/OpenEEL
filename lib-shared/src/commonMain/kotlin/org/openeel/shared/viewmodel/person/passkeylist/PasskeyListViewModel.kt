@@ -92,7 +92,7 @@ class PasskeyListViewModel(
         }
 
         viewModelScope.launch {
-            schoolDataSource.personPasskeyDataSource.listAllAsFlow().collect {
+            schoolDataSource.personPasskeyResource.listAllAsFlow().collect {
                 _uiState.update { prev ->
                     prev.copy(
                         passkeys = it
@@ -127,7 +127,7 @@ class PasskeyListViewModel(
 
                 when(passkeyResult) {
                     is CreatePasskeyUseCase.PasskeyCreatedResult -> {
-                        schoolDataSource.personPasskeyDataSource.store(
+                        schoolDataSource.personPasskeyResource.store(
                             listOf(
                                 passkeyResult.toPersonPasskey(
                                     json = json,
@@ -166,7 +166,7 @@ class PasskeyListViewModel(
 
         viewModelScope.launch {
             try {
-                schoolDataSource.personPasskeyDataSource.store(
+                schoolDataSource.personPasskeyResource.store(
                     listOf(
                         keyToRevoke.copy(
                             isRevoked = true,

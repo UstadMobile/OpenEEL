@@ -25,7 +25,7 @@ import org.openeel.app.components.OpenEelPersonAvatar
 import org.openeel.app.components.defaultItemPadding
 import org.openeel.app.components.openEelPagingItems
 import org.openeel.app.components.openEelRememberPager
-import org.openeel.lib.directory.resources.ClassDataSource
+import org.openeel.lib.directory.resources.ClassDirectoryResource
 import org.openeel.lib.directory.model.Clazz
 import org.openeel.shared.generated.resources.Res
 import org.openeel.shared.generated.resources.scan_qr_code
@@ -72,7 +72,7 @@ fun LoginSelectClassScreen(
                         openEelPagingItems(
                             items = lazyPagingItems,
                             key = { item, index -> item?.guid ?: index.toString() },
-                            contentType = { ClassDataSource.ENDPOINT_NAME },
+                            contentType = { ClassDirectoryResource.ENDPOINT_NAME },
                         ) { clazz ->
                             ListItem(
                                 modifier = Modifier

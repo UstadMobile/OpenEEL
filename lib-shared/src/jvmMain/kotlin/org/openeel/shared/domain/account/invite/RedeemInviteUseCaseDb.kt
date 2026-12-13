@@ -119,7 +119,7 @@ class RedeemInviteUseCaseDb(
         if(enrollmentRole != null && inviteFromDb is ClassInvite
                 && inviteFromDb.inviteMode != ClassInviteModeEnum.VIA_PARENT
         ) {
-            schoolDataSourceVal.enrollmentDataSource.updateLocal(
+            schoolDataSourceVal.enrollmentDirectoryResource.updateLocal(
                 listOf(
                     Enrollment(
                         uid = schoolPrimaryKeyGenerator.primaryKeyGenerator.nextId(
@@ -149,7 +149,7 @@ class RedeemInviteUseCaseDb(
 
         val authResponse = when (credential) {
             is OpenEelPasswordCredential -> {
-                schoolDataSourceVal.personPasswordDataSource.store(
+                schoolDataSourceVal.personPasswordResource.store(
                     listOf(
                         encryptPersonPasswordUseCase(
                             EncryptPersonPasswordUseCase.Request(
@@ -175,7 +175,7 @@ class RedeemInviteUseCaseDb(
                     )
                 )
 
-                schoolDataSourceVal.personPasskeyDataSource.store(
+                schoolDataSourceVal.personPasskeyResource.store(
                     listOf(
                         passkeyCreatedResult.toPersonPasskey(
                             json = json,
@@ -253,7 +253,7 @@ class RedeemInviteUseCaseDb(
                 lastModified = Clock.System.now()
             )
 
-            schoolDataSourceVal.inviteDataSource.store(listOf(deletedInvite))
+            schoolDataSourceVal.inviteResource.store(listOf(deletedInvite))
         }
     }
 }

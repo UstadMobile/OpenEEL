@@ -16,8 +16,8 @@ import org.openeel.datalayer.db.school.adapters.toClassEntities
 import org.openeel.datalayer.db.school.adapters.toEntities
 import org.openeel.datalayer.db.school.adapters.toModel
 import org.openeel.datalayer.exceptions.ForbiddenException
-import org.openeel.lib.directory.resources.ClassDataSource
-import org.openeel.lib.directory.resources.ClassDataSourceLocal
+import org.openeel.lib.directory.resources.ClassDirectoryResource
+import org.openeel.lib.directory.resources.ClassDirectoryResourceLocal
 import org.openeel.lib.directory.model.Clazz
 import org.openeel.lib.directory.model.PermissionFlags
 import org.openeel.lib.directory.paging.IPagingSourceFactory
@@ -30,7 +30,7 @@ class ClassDatasourceDb(
     private val uidNumberMapper: UidNumberMapper,
     @Suppress("unused")
     private val authenticatedUser: AuthenticatedUserPrincipalId,
-) : ClassDataSourceLocal {
+) : ClassDirectoryResourceLocal {
 
 
     private suspend fun doUpsertClass(
@@ -70,7 +70,7 @@ class ClassDatasourceDb(
 
     override fun listAsPagingSource(
         loadParams: DataLoadParams,
-        params: ClassDataSource.GetListParams
+        params: ClassDirectoryResource.GetListParams
     ): IPagingSourceFactory<Int, Clazz> {
         return IPagingSourceFactory {
             schoolDb.getClassEntityDao().listAsPagingSource(
@@ -86,7 +86,7 @@ class ClassDatasourceDb(
 
     override suspend fun list(
         loadParams: DataLoadParams,
-        params: ClassDataSource.GetListParams
+        params: ClassDirectoryResource.GetListParams
     ): DataLoadState<List<Clazz>> {
         return DataReadyState(
             data = schoolDb.getClassEntityDao().list(

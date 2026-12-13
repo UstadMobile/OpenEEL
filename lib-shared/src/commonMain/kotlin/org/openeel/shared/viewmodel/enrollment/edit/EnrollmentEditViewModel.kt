@@ -91,7 +91,7 @@ class EnrollmentEditViewModel(
                     json = json,
                     serializer = Enrollment.serializer(),
                     loadFn = { params ->
-                        schoolDataSource.enrollmentDataSource.findByGuid(
+                        schoolDataSource.enrollmentDirectoryResource.findByGuid(
                             loadParams = params,
                             guid = route.uid
                         )
@@ -167,7 +167,7 @@ class EnrollmentEditViewModel(
 
         launchWithLoadingIndicator {
             try {
-                schoolDataSource.enrollmentDataSource.store(listOf(enrollment))
+                schoolDataSource.enrollmentDirectoryResource.store(listOf(enrollment))
 
                 if (route.uid == null) {
                     _navCommandFlow.tryEmit(

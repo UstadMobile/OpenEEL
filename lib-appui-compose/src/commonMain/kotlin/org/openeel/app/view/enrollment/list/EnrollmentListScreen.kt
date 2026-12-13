@@ -25,7 +25,7 @@ import org.openeel.app.components.openEelPagingItems
 import org.openeel.app.components.openEelRememberPager
 import org.openeel.datalayer.db.school.ext.fullName
 import org.openeel.lib.dataloadstate.ext.dataOrNull
-import org.openeel.lib.directory.resources.EnrollmentDataSource
+import org.openeel.lib.directory.resources.EnrollmentDirectoryResource
 import org.openeel.lib.directory.model.Enrollment
 import org.openeel.shared.generated.resources.Res
 import org.openeel.shared.generated.resources.delete
@@ -75,7 +75,7 @@ fun EnrollmentListScreen(
         openEelPagingItems(
             items = lazyPagingItems,
             key = { item, index -> item?.uid ?: index.toString() },
-            contentType = { EnrollmentDataSource.ENDPOINT_NAME },
+            contentType = { EnrollmentDirectoryResource.ENDPOINT_NAME },
         ) { enrollment ->
             val beginDate = enrollment?.beginDate?.let { rememberFormattedDate(it) } ?: ""
             val endDate = enrollment?.endDate?.let { rememberFormattedDate(it) } ?: ""

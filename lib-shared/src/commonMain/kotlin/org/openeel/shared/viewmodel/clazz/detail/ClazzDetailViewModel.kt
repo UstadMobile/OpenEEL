@@ -18,7 +18,7 @@ import org.openeel.lib.dataloadstate.DataLoadState
 import org.openeel.lib.dataloadstate.DataLoadingState
 import org.openeel.datalayer.SchoolDataSource
 import org.openeel.lib.dataloadstate.ext.dataOrNull
-import org.openeel.lib.directory.resources.EnrollmentDataSource
+import org.openeel.lib.directory.resources.EnrollmentDirectoryResource
 import org.openeel.lib.directory.resources.PersonDirectoryResource
 import org.openeel.lib.directory.model.Clazz
 import org.openeel.lib.directory.model.Enrollment
@@ -195,7 +195,7 @@ class ClazzDetailViewModel(
         }
 
         viewModelScope.launch {
-            schoolDataSource.classDataSource.findByGuidAsFlow(route.guid).collect { clazz ->
+            schoolDataSource.classDirectoryResource.findByGuidAsFlow(route.guid).collect { clazz ->
                 _appUiState.update {
                     it.copy(title = clazz.dataOrNull()?.title?.asUiText())
                 }
@@ -233,7 +233,7 @@ class ClazzDetailViewModel(
                     val personToEnrol = navResult.result as? Person ?: return@collect
 
                     snackBarDispatcher.tryOrShowSnackbarOnError {
-                        schoolDataSource.enrollmentDataSource.store(
+                        schoolDataSource.enrollmentDirectoryResource.store(
                             listOf(
                                 Enrollment(
                                     uid = schoolPrimaryKeyGenerator.primaryKeyGenerator.nextId(
@@ -337,9 +337,9 @@ class ClazzDetailViewModel(
     fun onClickRemovePersonFromClass(person: Person, role: EnrollmentRoleEnum) {
         viewModelScope.launch {
             try {
-                val personEnrollments = schoolDataSource.enrollmentDataSource.list(
+                val personEnrollments = schoolDataSource.enrollmentDirectoryResource.list(
                     loadParams = DataLoadParams(),
-                    listParams = EnrollmentDataSource.GetListParams(
+                    listParams = EnrollmentDirectoryResource.GetListParams(
                         personUid = person.guid,
                         classUid = route.guid,
                     )
@@ -365,7 +365,7 @@ class ClazzDetailViewModel(
                     )
                 }
 
-                schoolDataSource.enrollmentDataSource.store(enrollmentsToStore)
+                schoolDataSource.enrollmentDirectoryResource.store(enrollmentsToStore)
 
             }catch(e: Throwable) {
                 //do something

@@ -8,7 +8,7 @@ import org.openeel.lib.directory.model.PersonPassword
 import org.openeel.lib.directory.WritableDataSource
 import org.openeel.lib.directory.params.GetListCommonParams
 
-interface PersonPasswordDataSource: WritableDataSource<PersonPassword> {
+interface PersonPasswordResource: WritableDataSource<PersonPassword> {
 
     data class GetListParams(
         val common: GetListCommonParams = GetListCommonParams(),

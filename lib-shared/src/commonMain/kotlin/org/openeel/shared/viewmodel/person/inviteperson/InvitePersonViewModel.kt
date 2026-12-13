@@ -155,7 +155,7 @@ class InvitePersonViewModel(
 
             _inviteUid.collectLatest { inviteUid ->
                 if(inviteUid != null) {
-                    schoolDataSource.inviteDataSource.findByUidAsFlow(
+                    schoolDataSource.inviteResource.findByUidAsFlow(
                         uid = inviteUid,
                         loadParams = DataLoadParams()
                     ).collectLatest { invite ->
@@ -193,7 +193,7 @@ class InvitePersonViewModel(
     private fun launchUpdateInvite(invite: Invite2) {
         launchWithLoadingIndicator {
             Napier.d("InvitePersonViewModel: launchUpdateInvite")
-            schoolDataSource.inviteDataSource.store(listOf(invite))
+            schoolDataSource.inviteResource.store(listOf(invite))
         }
     }
 

@@ -10,8 +10,8 @@ import org.openeel.lib.dataloadstate.ext.combineWithRemoteIfNotNull
 import org.openeel.datalayer.ext.updateFromRemoteIfNeeded
 import org.openeel.datalayer.ext.updateFromRemoteListIfNeeded
 import org.openeel.datalayer.networkvalidation.ExtendedDataSourceValidationHelper
-import org.openeel.lib.directory.resources.PersonQrCodeBadgeDataSourceLocal
-import org.openeel.lib.directory.resources.PersonQrBadgeDataSource
+import org.openeel.lib.directory.resources.PersonQrCodeBadgeResourceLocal
+import org.openeel.lib.directory.resources.PersonQrBadgeResource
 import org.openeel.lib.directory.model.PersonQrBadge
 import org.openeel.datalayer.school.writequeue.RemoteWriteQueue
 import org.openeel.datalayer.school.writequeue.WriteQueueItem
@@ -19,16 +19,16 @@ import org.openeel.datalayer.shared.DataLayerTags
 import org.openeel.datalayer.shared.RepositoryModelDataSource
 import org.openeel.libutil.util.time.systemTimeInMillis
 
-class PersonQrCodeBadgeDataSourceRepository(
-    override val local: PersonQrCodeBadgeDataSourceLocal,
-    override val remote: PersonQrBadgeDataSource,
+class PersonQrCodeBadgeResourceRepository(
+    override val local: PersonQrCodeBadgeResourceLocal,
+    override val remote: PersonQrBadgeResource,
     private val validationHelper: ExtendedDataSourceValidationHelper,
     private val remoteWriteQueue: RemoteWriteQueue,
-) : PersonQrBadgeDataSource, RepositoryModelDataSource<PersonQrBadge> {
+) : PersonQrBadgeResource, RepositoryModelDataSource<PersonQrBadge> {
 
     override suspend fun listAll(
         loadParams: DataLoadParams,
-        listParams: PersonQrBadgeDataSource.GetListParams
+        listParams: PersonQrBadgeResource.GetListParams
     ): DataLoadState<List<PersonQrBadge>> {
         val remote = try {
             remote.listAll(loadParams, listParams).also {
@@ -48,7 +48,7 @@ class PersonQrCodeBadgeDataSourceRepository(
 
     override fun listAllAsFlow(
         loadParams: DataLoadParams,
-        listParams: PersonQrBadgeDataSource.GetListParams
+        listParams: PersonQrBadgeResource.GetListParams
     ): Flow<DataLoadState<List<PersonQrBadge>>> {
         return local.listAllAsFlow(loadParams, listParams).combineWithRemote(
             remoteFlow = remote.listAllAsFlow(

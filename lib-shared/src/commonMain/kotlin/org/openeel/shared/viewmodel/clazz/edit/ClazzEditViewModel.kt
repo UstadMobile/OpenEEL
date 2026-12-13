@@ -96,7 +96,7 @@ class ClazzEditViewModel(
                     json = json,
                     serializer = Clazz.serializer(),
                     loadFn = { params ->
-                        schoolDataSource.classDataSource.findByGuid(params, guid)
+                        schoolDataSource.classDirectoryResource.findByGuid(params, guid)
                     },
                     uiUpdateFn = { clazz ->
                         _uiState.update { prev -> prev.copy(clazz = clazz) }
@@ -155,7 +155,7 @@ class ClazzEditViewModel(
                         )
                     )
                 } else {
-                    schoolDataSource.classDataSource.store(listOf(clazz))
+                    schoolDataSource.classDirectoryResource.store(listOf(clazz))
                     _navCommandFlow.tryEmit(NavCommand.PopUp())
                 }
             } catch (e: Throwable) {

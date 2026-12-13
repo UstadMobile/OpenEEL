@@ -6,17 +6,17 @@ import org.openeel.datalayer.SchoolDataSourceLocal
 import org.openeel.datalayer.networkvalidation.ExtendedDataSourceValidationHelper
 import org.openeel.datalayer.repository.opds.OpdsFeedDataSourceRepository
 import org.openeel.datalayer.repository.opds.OpdsPublicationDataSourceRepository
-import org.openeel.datalayer.repository.school.ClassDataSourceRepository
-import org.openeel.datalayer.repository.school.EnrollmentDataSourceRepository
-import org.openeel.datalayer.repository.school.InviteDataSourceRepository
+import org.openeel.datalayer.repository.school.ClassDirectoryResourceRepository
+import org.openeel.datalayer.repository.school.EnrollmentDirectoryResourceRepository
+import org.openeel.datalayer.repository.school.InviteResourceRepository
 import org.openeel.datalayer.repository.school.PersonDataSourceRepository
-import org.openeel.datalayer.repository.school.PersonPasskeyDataSourceRepository
-import org.openeel.datalayer.repository.school.PersonPasswordDataSourceRepository
-import org.openeel.datalayer.repository.school.PersonQrCodeBadgeDataSourceRepository
+import org.openeel.datalayer.repository.school.PersonPasskeyResourceRepository
+import org.openeel.datalayer.repository.school.PersonPasswordResourceRepository
+import org.openeel.datalayer.repository.school.PersonQrCodeBadgeResourceRepository
 import org.openeel.datalayer.repository.school.SchoolPermissionGrantDataSourceRepository
 import org.openeel.datalayer.repository.school.xapi.XapiResourceRepository
 import org.openeel.datalayer.school.IndicatorDataSource
-import org.openeel.lib.directory.resources.PersonPasskeyDataSource
+import org.openeel.lib.directory.resources.PersonPasskeyResource
 import org.openeel.datalayer.school.ReportDataSource
 import org.openeel.datalayer.school.opds.OpdsPublicationDataSource
 import org.openeel.datalayer.school.writequeue.RemoteWriteQueue
@@ -49,19 +49,19 @@ class SchoolDataSourceRepository(
         )
     }
 
-    override val classDataSource: ClassDataSourceRepository by lazy {
-        ClassDataSourceRepository(
-            local = local.classDataSource,
-            remote = remote.classDataSource,
+    override val classDirectoryResource: ClassDirectoryResourceRepository by lazy {
+        ClassDirectoryResourceRepository(
+            local = local.classDirectoryResource,
+            remote = remote.classDirectoryResource,
             validationHelper = validationHelper,
             remoteWriteQueue = remoteWriteQueue,
         )
     }
 
-    override val enrollmentDataSource: EnrollmentDataSourceRepository by lazy {
-        EnrollmentDataSourceRepository(
-            local = local.enrollmentDataSource,
-            remote = remote.enrollmentDataSource,
+    override val enrollmentDirectoryResource: EnrollmentDirectoryResourceRepository by lazy {
+        EnrollmentDirectoryResourceRepository(
+            local = local.enrollmentDirectoryResource,
+            remote = remote.enrollmentDirectoryResource,
             validationHelper = validationHelper,
             remoteWriteQueue = remoteWriteQueue,
         )
@@ -76,34 +76,34 @@ class SchoolDataSourceRepository(
         )
     }
 
-    override val personPasswordDataSource: PersonPasswordDataSourceRepository by lazy {
-        PersonPasswordDataSourceRepository(
-            local = local.personPasswordDataSource,
-            remote = remote.personPasswordDataSource,
+    override val personPasswordResource: PersonPasswordResourceRepository by lazy {
+        PersonPasswordResourceRepository(
+            local = local.personPasswordResource,
+            remote = remote.personPasswordResource,
             validationHelper = validationHelper,
             remoteWriteQueue = remoteWriteQueue,
         )
     }
-    override val personQrBadgeDataSource: PersonQrCodeBadgeDataSourceRepository by lazy {
-        PersonQrCodeBadgeDataSourceRepository(
-            local = local.personQrBadgeDataSource,
-            remote = remote.personQrBadgeDataSource,
+    override val personQrBadgeResource: PersonQrCodeBadgeResourceRepository by lazy {
+        PersonQrCodeBadgeResourceRepository(
+            local = local.personQrBadgeResource,
+            remote = remote.personQrBadgeResource,
             validationHelper = validationHelper,
             remoteWriteQueue = remoteWriteQueue,
         )
     }
-    override val personPasskeyDataSource: PersonPasskeyDataSource by lazy {
-        PersonPasskeyDataSourceRepository(
-            local = local.personPasskeyDataSource,
-            remote = remote.personPasskeyDataSource,
+    override val personPasskeyResource: PersonPasskeyResource by lazy {
+        PersonPasskeyResourceRepository(
+            local = local.personPasskeyResource,
+            remote = remote.personPasskeyResource,
             validationHelper = validationHelper
         )
     }
 
-    override val inviteDataSource: InviteDataSourceRepository by lazy {
-        InviteDataSourceRepository(
-            local = local.inviteDataSource,
-            remote = remote.inviteDataSource,
+    override val inviteResource: InviteResourceRepository by lazy {
+        InviteResourceRepository(
+            local = local.inviteResource,
+            remote = remote.inviteResource,
             remoteWriteQueue = remoteWriteQueue,
             validationHelper = validationHelper
         )

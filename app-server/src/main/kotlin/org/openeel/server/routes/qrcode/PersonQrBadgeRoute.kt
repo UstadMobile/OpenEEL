@@ -9,7 +9,7 @@ import io.ktor.server.routing.get
 import io.ktor.server.routing.post
 import org.openeel.lib.dataloadstate.DataLoadParams
 import org.openeel.datalayer.SchoolDataSource
-import org.openeel.lib.directory.resources.PersonQrBadgeDataSource
+import org.openeel.lib.directory.resources.PersonQrBadgeResource
 import org.openeel.server.util.ext.getUserAccountScope
 import org.openeel.lib.dataloadstate.ktorserver.respondDataLoadState
 
@@ -18,19 +18,19 @@ fun Route.PersonQrBadgeRoute(
         call.getUserAccountScope().get()
     },
 ) {
-    get(PersonQrBadgeDataSource.ENDPOINT_NAME) {
+    get(PersonQrBadgeResource.ENDPOINT_NAME) {
         call.respondDataLoadState(
-            schoolDataSource(call).personQrBadgeDataSource.listAll(
+            schoolDataSource(call).personQrBadgeResource.listAll(
                 loadParams = DataLoadParams(),
-                listParams = PersonQrBadgeDataSource.GetListParams.fromParams(
+                listParams = PersonQrBadgeResource.GetListParams.fromParams(
                     call.request.queryParameters
                 )
             )
         )
     }
 
-    post(PersonQrBadgeDataSource.ENDPOINT_NAME) {
-        schoolDataSource(call).personQrBadgeDataSource.store(call.receive())
+    post(PersonQrBadgeResource.ENDPOINT_NAME) {
+        schoolDataSource(call).personQrBadgeResource.store(call.receive())
         call.respond(HttpStatusCode.NoContent)
     }
 }

@@ -9,24 +9,24 @@ import org.openeel.datalayer.ext.updateFromRemoteIfNeeded
 import org.openeel.datalayer.networkvalidation.ExtendedDataSourceValidationHelper
 import org.openeel.datalayer.repository.shared.paging.RepositoryPagingSourceFactory
 import org.openeel.datalayer.repository.shared.paging.loadAndUpdateLocal2
-import org.openeel.lib.directory.resources.InviteDataSource
-import org.openeel.lib.directory.resources.InviteDataSourceLocal
+import org.openeel.lib.directory.resources.InviteResource
+import org.openeel.lib.directory.resources.InviteResourceLocal
 import org.openeel.lib.directory.model.Invite2
 import org.openeel.datalayer.school.writequeue.RemoteWriteQueue
 import org.openeel.datalayer.school.writequeue.WriteQueueItem
 import org.openeel.datalayer.shared.RepositoryModelDataSource
 import org.openeel.lib.directory.paging.IPagingSourceFactory
 
-class InviteDataSourceRepository(
-    override val local: InviteDataSourceLocal,
-    override val remote: InviteDataSource,
+class InviteResourceRepository(
+    override val local: InviteResourceLocal,
+    override val remote: InviteResource,
     private val remoteWriteQueue: RemoteWriteQueue,
     private val validationHelper: ExtendedDataSourceValidationHelper
-) : InviteDataSource, RepositoryModelDataSource<Invite2> {
+) : InviteResource, RepositoryModelDataSource<Invite2> {
 
     override fun listAsPagingSource(
         loadParams: DataLoadParams,
-        params: InviteDataSource.GetListParams
+        params: InviteResource.GetListParams
     ): IPagingSourceFactory<Int, Invite2> {
         val remoteSource = remote.listAsPagingSource(loadParams, params).invoke()
         return RepositoryPagingSourceFactory(

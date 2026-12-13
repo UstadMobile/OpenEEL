@@ -5,7 +5,7 @@ import org.openeel.lib.dataloadstate.DataLoadState
 import org.openeel.lib.directory.model.PersonPasskey
 import org.openeel.lib.directory.WritableDataSource
 
-interface PersonPasskeyDataSource: WritableDataSource<PersonPasskey> {
+interface PersonPasskeyResource: WritableDataSource<PersonPasskey> {
 
     data class GetListParams(
         val includeRevoked: Boolean = false,

@@ -1,5 +1,6 @@
 package org.openeel.datalayer.http.school
 
+import io.github.aakira.napier.Napier
 import io.ktor.client.HttpClient
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
@@ -11,6 +12,7 @@ import io.ktor.util.reflect.typeInfo
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import org.openeel.datalayer.AuthTokenProvider
+import org.openeel.lib.dataloadstate.DataLayerParams
 import org.openeel.lib.dataloadstate.DataLoadParams
 import org.openeel.lib.dataloadstate.DataLoadState
 import org.openeel.lib.dataloadstate.ext.firstOrNotFound
@@ -23,32 +25,42 @@ import org.openeel.datalayer.http.ext.appendIfNotNull
 import org.openeel.datalayer.http.ext.respectEndpointUrl
 import org.openeel.datalayer.http.shared.paging.OffsetLimitHttpPagingSource
 import org.openeel.datalayer.networkvalidation.ExtendedDataSourceValidationHelper
-import org.openeel.lib.directory.resources.InviteDataSource
-import org.openeel.lib.directory.model.Invite2
+import org.openeel.lib.directory.resources.EnrollmentDirectoryResource
+import org.openeel.lib.directory.model.Enrollment
 import org.openeel.datalayer.schooldirectory.SchoolDirectoryEntryResource
+import org.openeel.datalayer.shared.DataLayerTags.TAG_DATALAYER
 import org.openeel.lib.directory.paging.IPagingSourceFactory
 import org.openeel.lib.directory.params.GetListCommonParams
 
-class InviteDataSourceHttpClient(
+class EnrollmentDirectoryResourceHttpClient(
     override val schoolUrl: Url,
     override val schoolDirectoryEntryResource: SchoolDirectoryEntryResource,
     private val httpClient: HttpClient,
     private val tokenProvider: AuthTokenProvider,
     private val validationHelper: ExtendedDataSourceValidationHelper?,
-) : InviteDataSource, SchoolUrlBasedDataSource {
+): EnrollmentDirectoryResource, SchoolUrlBasedDataSource {
 
-    private suspend fun InviteDataSource.GetListParams.urlWithParams(): Url {
-        return URLBuilder(respectEndpointUrl(InviteDataSource.ENDPOINT_NAME))
+    private suspend fun EnrollmentDirectoryResource.GetListParams.urlWithParams(): Url {
+        return URLBuilder(respectEndpointUrl(EnrollmentDirectoryResource.ENDPOINT_NAME))
             .apply {
                 parameters.appendCommonListParams(common)
-                parameters.appendIfNotNull(InviteDataSource.PARAM_NAME_INVITE_CODE, inviteCode)
-            }
-            .build()
+                parameters.appendIfNotNull(DataLayerParams.FILTER_BY_CLASS_UID, classUid)
+                parameters.appendIfNotNull(DataLayerParams.FILTER_BY_ENROLLMENT_ROLE,
+                    role?.value)
+                parameters.appendIfNotNull(EnrollmentDirectoryResource.FILTER_BY_PERSON_UID,
+                    personUid)
+                parameters.appendIfNotNull(DataLayerParams.ACTIVE_ON_DAY,
+                    activeOnDay?.toString())
+                parameters.append(DataLayerParams.ORDER_BY, orderBy.orderOption.name)
+            }.build()
     }
 
-    override suspend fun findByGuid(guid: String): DataLoadState<Invite2>{
-        return httpClient.getAsDataLoadState<List<Invite2>>(
-            InviteDataSource.GetListParams(
+    override suspend fun findByGuid(
+        loadParams: DataLoadParams,
+        guid: String
+    ): DataLoadState<Enrollment> {
+        return httpClient.getAsDataLoadState<List<Enrollment>>(
+            EnrollmentDirectoryResource.GetListParams(
                 GetListCommonParams(guid = guid)
             ).urlWithParams()
         ) {
@@ -57,17 +69,17 @@ class InviteDataSourceHttpClient(
         }.firstOrNotFound()
     }
 
-    override fun findByUidAsFlow(
-        uid: String,
-        loadParams: DataLoadParams
-    ): Flow<DataLoadState<Invite2>> {
-        return httpClient.getDataLoadResultAsFlow<List<Invite2>>(
+    override fun findByGuidAsFlow(
+        loadParams: DataLoadParams,
+        guid: String
+    ): Flow<DataLoadState<Enrollment>> {
+        return httpClient.getDataLoadResultAsFlow<List<Enrollment>>(
             urlFn = {
-                InviteDataSource.GetListParams(
-                    GetListCommonParams(guid = uid)
+                EnrollmentDirectoryResource.GetListParams(
+                    GetListCommonParams(guid = guid)
                 ).urlWithParams()
             },
-            dataLoadParams = loadParams
+            dataLoadParams = loadParams,
         ) {
             useTokenProvider(tokenProvider)
             useValidationCacheControl(validationHelper)
@@ -78,40 +90,46 @@ class InviteDataSourceHttpClient(
 
     override fun listAsPagingSource(
         loadParams: DataLoadParams,
-        params: InviteDataSource.GetListParams
-    ): IPagingSourceFactory<Int, Invite2> {
+        listParams: EnrollmentDirectoryResource.GetListParams
+    ): IPagingSourceFactory<Int, Enrollment> {
         return IPagingSourceFactory {
             OffsetLimitHttpPagingSource(
-                baseUrlProvider = { params.urlWithParams() },
+                baseUrlProvider = { listParams.urlWithParams() },
                 httpClient = httpClient,
                 validationHelper = validationHelper,
-                typeInfo = typeInfo<List<Invite2>>(),
+                typeInfo = typeInfo<List<Enrollment>>(),
                 requestBuilder = {
                     useTokenProvider(tokenProvider)
                     useValidationCacheControl(validationHelper)
-                }
+                },
+                logPrefixExtra = { "EnrollmentDataSource params=$listParams"}
             )
         }
     }
 
-    override suspend fun findByCode(code: String): DataLoadState<Invite2> {
-        return httpClient.getAsDataLoadState<List<Invite2>>(
-            InviteDataSource.GetListParams(
-                inviteCode = code
-            ).urlWithParams()
+    override suspend fun list(
+        loadParams: DataLoadParams,
+        listParams: EnrollmentDirectoryResource.GetListParams
+    ): DataLoadState<List<Enrollment>> {
+        return httpClient.getAsDataLoadState<List<Enrollment>>(
+            url = listParams.urlWithParams(),
+            validationHelper = validationHelper
         ) {
             useTokenProvider(tokenProvider)
             useValidationCacheControl(validationHelper)
-        }.firstOrNotFound()
+        }
     }
 
-    override suspend fun store(list: List<Invite2>) {
-        httpClient.post(
-            url = respectEndpointUrl(InviteDataSource.ENDPOINT_NAME)
-        ) {
+    override suspend fun store(list: List<Enrollment>) {
+        val url = respectEndpointUrl(EnrollmentDirectoryResource.ENDPOINT_NAME)
+        val response = httpClient.post(url) {
             useTokenProvider(tokenProvider)
             contentType(ContentType.Application.Json)
             setBody(list)
+        }
+
+        Napier.d(tag = TAG_DATALAYER) {
+            "EnrollmentDataSourceHttp: posted ${list.size} items(${list.joinToString { it.uid }}) to $url (status=${response.status.value}"
         }
     }
 }

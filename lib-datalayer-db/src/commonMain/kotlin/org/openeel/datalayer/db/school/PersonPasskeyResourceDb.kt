@@ -11,17 +11,17 @@ import org.openeel.datalayer.UidNumberMapper
 import org.openeel.datalayer.db.SchoolDatabase
 import org.openeel.datalayer.db.school.adapters.asEntity
 import org.openeel.datalayer.db.school.adapters.asModel
-import org.openeel.lib.directory.resources.PersonPasskeyDataSource.GetListParams
-import org.openeel.lib.directory.resources.PersonPasskeyDataSourceLocal
+import org.openeel.lib.directory.resources.PersonPasskeyResource.GetListParams
+import org.openeel.lib.directory.resources.PersonPasskeyResourceLocal
 import org.openeel.lib.directory.model.PersonPasskey
 import org.openeel.lib.dataloadstate.throwable.ForbiddenException
 import kotlin.time.Clock
 
-class PersonPasskeyDataSourceDb(
+class PersonPasskeyResourceDb(
     private val schoolDb: SchoolDatabase,
     private val uidNumberMapper: UidNumberMapper,
     private val authenticatedUser: AuthenticatedUserPrincipalId,
-) : PersonPasskeyDataSourceLocal {
+) : PersonPasskeyResourceLocal {
 
     override suspend fun listAll(
         listParams: GetListParams

@@ -11,7 +11,7 @@ import io.ktor.server.routing.get
 import io.ktor.server.routing.post
 import org.openeel.lib.dataloadstate.DataLoadParams
 import org.openeel.datalayer.SchoolDataSource
-import org.openeel.lib.directory.resources.ClassDataSource
+import org.openeel.lib.directory.resources.ClassDirectoryResource
 import org.openeel.server.util.ext.offsetLimitPagingLoadParams
 import org.openeel.server.util.ext.getUserAccountScope
 import org.openeel.server.util.ext.respondOffsetLimitPaging
@@ -22,21 +22,21 @@ fun Route.ClassRoute(
         call.getUserAccountScope().get()
     },
 ) {
-    get(ClassDataSource.ENDPOINT_NAME) {
+    get(ClassDirectoryResource.ENDPOINT_NAME) {
         call.response.header(HttpHeaders.Vary, HttpHeaders.Authorization)
         call.respondOffsetLimitPaging(
             params = call.request.queryParameters.offsetLimitPagingLoadParams(),
-            pagingSource = schoolDataSource(call).classDataSource.listAsPagingSource(
+            pagingSource = schoolDataSource(call).classDirectoryResource.listAsPagingSource(
                 loadParams = DataLoadParams(),
-                params = ClassDataSource.GetListParams.fromParams(
+                params = ClassDirectoryResource.GetListParams.fromParams(
                     call.request.queryParameters
                 )
             ).invoke()
         )
     }
 
-    post(ClassDataSource.ENDPOINT_NAME) {
-        schoolDataSource(call).classDataSource.store(
+    post(ClassDirectoryResource.ENDPOINT_NAME) {
+        schoolDataSource(call).classDirectoryResource.store(
             list = call.receive()
         )
         call.respond(HttpStatusCode.NoContent)

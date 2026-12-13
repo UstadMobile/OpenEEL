@@ -7,11 +7,11 @@ import org.openeel.lib.dataloadstate.ext.firstOrNotFound
 import org.openeel.lib.directory.model.PersonPassword
 import org.openeel.lib.directory.params.GetListCommonParams
 
-fun PersonPasswordDataSource.findByPersonGuidAsFlow(
+fun PersonPasswordResource.findByPersonGuidAsFlow(
     guid: String
 ): Flow<DataLoadState<PersonPassword>> {
     return listAllAsFlow(
-        listParams = PersonPasswordDataSource.GetListParams(
+        listParams = PersonPasswordResource.GetListParams(
             common = GetListCommonParams(guid = guid)
         )
     ).map {

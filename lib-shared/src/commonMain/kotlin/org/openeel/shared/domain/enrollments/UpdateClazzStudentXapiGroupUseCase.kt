@@ -33,7 +33,7 @@ class UpdateClazzStudentXapiGroupUseCase(
             )
         ).dataOrNull()
 
-        val clazz = schoolDataSource.classDataSource.findByGuid(
+        val clazz = schoolDataSource.classDirectoryResource.findByGuid(
             params = DataLoadParams(),
             guid = clazzUid,
         ).dataOrNull()

@@ -102,7 +102,7 @@ class AddSchoolUseCase(
                 //Use updateLocal to bypass permission check for adding first user
                 schoolDataSource.personDataSource.updateLocal(listOf(adminPerson))
 
-                schoolDataSource.personPasswordDataSource.store(
+                schoolDataSource.personPasswordResource.store(
                     listOf(
                         encryptPasswordUseCase(
                             EncryptPersonPasswordUseCase.Request(

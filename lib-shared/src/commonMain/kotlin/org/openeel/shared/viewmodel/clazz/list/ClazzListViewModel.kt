@@ -11,7 +11,7 @@ import org.koin.core.component.inject
 import org.koin.core.scope.Scope
 import org.openeel.lib.dataloadstate.DataLoadParams
 import org.openeel.datalayer.SchoolDataSource
-import org.openeel.lib.directory.resources.ClassDataSource
+import org.openeel.lib.directory.resources.ClassDirectoryResource
 import org.openeel.lib.directory.model.Clazz
 import org.openeel.datalayer.shared.paging.EmptyPagingSourceFactory
 import org.openeel.lib.directory.paging.IPagingSourceFactory
@@ -60,9 +60,9 @@ class ClazzListViewModel(
     private val enqueuePullSyncUseCase: EnqueueRunPullSyncUseCase by inject()
 
     private val pagingSourceHolder = PagingSourceFactoryHolder {
-        schoolDataSource.classDataSource.listAsPagingSource(
+        schoolDataSource.classDirectoryResource.listAsPagingSource(
             loadParams = DataLoadParams(),
-            params = ClassDataSource.GetListParams()
+            params = ClassDirectoryResource.GetListParams()
         )
     }
 

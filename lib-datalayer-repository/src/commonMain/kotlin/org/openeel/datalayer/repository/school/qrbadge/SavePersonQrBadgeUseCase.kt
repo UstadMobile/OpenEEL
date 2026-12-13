@@ -1,7 +1,7 @@
 package org.openeel.datalayer.repository.school.qrbadge
 
 import io.ktor.http.Url
-import org.openeel.lib.directory.resources.PersonQrBadgeDataSource
+import org.openeel.lib.directory.resources.PersonQrBadgeResource
 import org.openeel.lib.directory.model.PersonQrBadge
 import org.openeel.lib.directory.model.StatusEnum
 import org.openeel.lib.dataloadstate.DataLoadParams
@@ -9,7 +9,7 @@ import org.openeel.lib.dataloadstate.ext.dataOrNull
 import kotlin.time.Clock
 
 class SavePersonQrBadgeUseCase(
-    private val personQrBadgeDataSource: PersonQrBadgeDataSource,
+    private val personQrBadgeResource: PersonQrBadgeResource,
 ) {
 
     enum class Outcome {
@@ -23,9 +23,9 @@ class SavePersonQrBadgeUseCase(
     )
 
     suspend operator fun invoke(request: Request): Outcome {
-        val matchingBadges = personQrBadgeDataSource.listAll(
+        val matchingBadges = personQrBadgeResource.listAll(
             loadParams = DataLoadParams(),
-            listParams = PersonQrBadgeDataSource.GetListParams(
+            listParams = PersonQrBadgeResource.GetListParams(
                 qrCodeUrl = request.qrCodeUrl,
             ),
         ).dataOrNull() ?: error("Unable to check whether the QR badge is already assigned")
@@ -34,7 +34,7 @@ class SavePersonQrBadgeUseCase(
             return Outcome.ALREADY_ASSIGNED
         }
 
-        personQrBadgeDataSource.store(
+        personQrBadgeResource.store(
             listOf(
                 PersonQrBadge(
                     personGuid = request.personGuid,

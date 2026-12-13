@@ -8,7 +8,7 @@ import io.ktor.server.routing.Route
 import io.ktor.server.routing.get
 import io.ktor.server.routing.post
 import org.openeel.datalayer.SchoolDataSource
-import org.openeel.lib.directory.resources.PersonPasswordDataSource
+import org.openeel.lib.directory.resources.PersonPasswordResource
 import org.openeel.server.util.ext.getUserAccountScope
 import org.openeel.lib.dataloadstate.ktorserver.respondDataLoadState
 
@@ -18,18 +18,18 @@ fun Route.PersonPasswordRoute(
     },
 ) {
 
-    get(PersonPasswordDataSource.ENDPOINT_NAME) {
+    get(PersonPasswordResource.ENDPOINT_NAME) {
         call.respondDataLoadState(
-            schoolDataSource(call).personPasswordDataSource.listAll(
-                PersonPasswordDataSource.GetListParams.fromParams(
+            schoolDataSource(call).personPasswordResource.listAll(
+                PersonPasswordResource.GetListParams.fromParams(
                     call.request.queryParameters
                 )
             )
         )
     }
 
-    post(PersonPasswordDataSource.ENDPOINT_NAME) {
-        schoolDataSource(call).personPasswordDataSource.store(call.receive())
+    post(PersonPasswordResource.ENDPOINT_NAME) {
+        schoolDataSource(call).personPasswordResource.store(call.receive())
         call.respond(HttpStatusCode.NoContent)
     }
 

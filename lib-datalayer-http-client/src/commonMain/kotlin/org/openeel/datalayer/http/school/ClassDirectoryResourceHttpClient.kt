@@ -23,23 +23,23 @@ import org.openeel.datalayer.http.ext.appendIfNotNull
 import org.openeel.datalayer.http.ext.respectEndpointUrl
 import org.openeel.datalayer.http.shared.paging.OffsetLimitHttpPagingSource
 import org.openeel.datalayer.networkvalidation.ExtendedDataSourceValidationHelper
-import org.openeel.lib.directory.resources.ClassDataSource
-import org.openeel.lib.directory.resources.ClassDataSource.Companion.PARAM_NAME_INVITE_CODE
+import org.openeel.lib.directory.resources.ClassDirectoryResource
+import org.openeel.lib.directory.resources.ClassDirectoryResource.Companion.PARAM_NAME_INVITE_CODE
 import org.openeel.lib.directory.model.Clazz
 import org.openeel.datalayer.schooldirectory.SchoolDirectoryEntryResource
 import org.openeel.lib.directory.paging.IPagingSourceFactory
 import org.openeel.lib.directory.params.GetListCommonParams
 
-class ClassDataSourceHttpClient(
+class ClassDirectoryResourceHttpClient(
     override val schoolUrl: Url,
     override val schoolDirectoryEntryResource: SchoolDirectoryEntryResource,
     private val httpClient: HttpClient,
     private val tokenProvider: AuthTokenProvider,
     private val validationHelper: ExtendedDataSourceValidationHelper?,
-) : ClassDataSource, SchoolUrlBasedDataSource {
+) : ClassDirectoryResource, SchoolUrlBasedDataSource {
 
-    private suspend fun ClassDataSource.GetListParams.urlWithParams(): Url {
-        return URLBuilder(respectEndpointUrl(ClassDataSource.ENDPOINT_NAME))
+    private suspend fun ClassDirectoryResource.GetListParams.urlWithParams(): Url {
+        return URLBuilder(respectEndpointUrl(ClassDirectoryResource.ENDPOINT_NAME))
             .apply {
                 parameters.appendCommonListParams(common)
                 parameters.appendIfNotNull(PARAM_NAME_INVITE_CODE, inviteGuid)
@@ -50,7 +50,7 @@ class ClassDataSourceHttpClient(
     override fun findByGuidAsFlow(guid: String): Flow<DataLoadState<Clazz>> {
         return httpClient.getDataLoadResultAsFlow<List<Clazz>>(
             urlFn = {
-                ClassDataSource.GetListParams(
+                ClassDirectoryResource.GetListParams(
                     GetListCommonParams(guid = guid)
                 ).urlWithParams()
             },
@@ -68,7 +68,7 @@ class ClassDataSourceHttpClient(
         guid: String
     ): DataLoadState<Clazz> {
         return httpClient.getAsDataLoadState<List<Clazz>>(
-            ClassDataSource.GetListParams(
+            ClassDirectoryResource.GetListParams(
                 GetListCommonParams(guid = guid)
             ).urlWithParams()
         ) {
@@ -79,7 +79,7 @@ class ClassDataSourceHttpClient(
 
     override fun listAsPagingSource(
         loadParams: DataLoadParams,
-        params: ClassDataSource.GetListParams
+        params: ClassDirectoryResource.GetListParams
     ): IPagingSourceFactory<Int, Clazz> {
         return IPagingSourceFactory {
             OffsetLimitHttpPagingSource(
@@ -97,7 +97,7 @@ class ClassDataSourceHttpClient(
 
     override suspend fun list(
         loadParams: DataLoadParams,
-        params: ClassDataSource.GetListParams
+        params: ClassDirectoryResource.GetListParams
     ): DataLoadState<List<Clazz>> {
         return httpClient.getAsDataLoadState(
             url = params.urlWithParams()
@@ -109,7 +109,7 @@ class ClassDataSourceHttpClient(
 
     override suspend fun store(list: List<Clazz>) {
         httpClient.post(
-            respectEndpointUrl(ClassDataSource.ENDPOINT_NAME)
+            respectEndpointUrl(ClassDirectoryResource.ENDPOINT_NAME)
         ) {
             useTokenProvider(tokenProvider)
             contentType(ContentType.Application.Json)

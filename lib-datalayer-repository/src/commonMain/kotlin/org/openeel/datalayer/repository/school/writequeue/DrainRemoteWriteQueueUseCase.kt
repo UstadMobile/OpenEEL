@@ -1,15 +1,10 @@
 package org.openeel.datalayer.repository.school.writequeue
 
-import io.github.aakira.napier.Napier
-import io.ktor.http.Url
-import org.openeel.lib.dataloadstate.DataLoadParams
-import org.openeel.lib.dataloadstate.DataReadyState
 import org.openeel.datalayer.SchoolDataSource
 import org.openeel.datalayer.repository.SchoolDataSourceRepository
 import org.openeel.datalayer.school.writequeue.RemoteWriteQueue
 import org.openeel.datalayer.school.writequeue.WriteQueueItem
 import org.openeel.datalayer.shared.RepositoryModelDataSource
-import kotlin.uuid.Uuid
 
 
 class DrainRemoteWriteQueueUseCase(
@@ -39,19 +34,19 @@ class DrainRemoteWriteQueueUseCase(
                     }
 
                     WriteQueueItem.Model.CLASS -> {
-                        repository.classDataSource.sendToRemote(listOf(item))
+                        repository.classDirectoryResource.sendToRemote(listOf(item))
                     }
 
                     WriteQueueItem.Model.ENROLLMENT -> {
-                        repository.enrollmentDataSource.sendToRemote(listOf(item))
+                        repository.enrollmentDirectoryResource.sendToRemote(listOf(item))
                     }
 
                     WriteQueueItem.Model.PERSON_PASSWORD -> {
-                        repository.personPasswordDataSource.sendToRemote(listOf(item))
+                        repository.personPasswordResource.sendToRemote(listOf(item))
                     }
 
                     WriteQueueItem.Model.PERSON_QRBADGE -> {
-                        repository.personQrBadgeDataSource.sendToRemote(listOf(item))
+                        repository.personQrBadgeResource.sendToRemote(listOf(item))
                     }
 
                     WriteQueueItem.Model.SCHOOL_PERMISSION_GRANT -> {
@@ -59,7 +54,7 @@ class DrainRemoteWriteQueueUseCase(
                     }
 
                     WriteQueueItem.Model.INVITE -> {
-                        repository.inviteDataSource.sendToRemote(listOf(item))
+                        repository.inviteResource.sendToRemote(listOf(item))
                     }
 
                 }

@@ -4,7 +4,7 @@ import org.openeel.lib.dataloadstate.DataLoadParams
 import org.openeel.datalayer.SchoolDataSource
 import org.openeel.datalayer.db.school.ext.isStudent
 import org.openeel.datalayer.db.school.ext.isTeacher
-import org.openeel.lib.directory.resources.EnrollmentDataSource
+import org.openeel.lib.directory.resources.EnrollmentDirectoryResource
 import org.openeel.lib.directory.ext.copyAsApproved
 import org.openeel.datalayer.school.ext.inviteCodeOrNull
 import org.openeel.lib.directory.ext.relatedPersonRoleEnum
@@ -48,7 +48,7 @@ class ApproveOrDeclineInviteRequestUseCase(
         val inviteCode = persons.first().inviteCodeOrNull()
 
         val invite = if(inviteCode != null) {
-            schoolDataSource.inviteDataSource.findByCode(code = inviteCode).dataOrNull()
+            schoolDataSource.inviteResource.findByCode(code = inviteCode).dataOrNull()
         }else {
             null
         }
@@ -61,14 +61,14 @@ class ApproveOrDeclineInviteRequestUseCase(
                 if(studentOrTeacherPerson == null)
                     throw IllegalStateException("No student or teacher found for class invitation acceptance")
 
-                val enrollmentsToUpdate = schoolDataSource.enrollmentDataSource.list(
+                val enrollmentsToUpdate = schoolDataSource.enrollmentDirectoryResource.list(
                     loadParams = DataLoadParams(),
-                    listParams = EnrollmentDataSource.GetListParams(
+                    listParams = EnrollmentDirectoryResource.GetListParams(
                         personUid = studentOrTeacherPerson.guid
                     )
                 ).dataOrNull() ?: emptyList()
 
-                schoolDataSource.enrollmentDataSource.store(
+                schoolDataSource.enrollmentDirectoryResource.store(
                     enrollmentsToUpdate.map { enrollment ->
                         if(approved) {
                             enrollment.copyAsApproved().copy(lastModified = timeNow)

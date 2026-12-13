@@ -13,18 +13,18 @@ import org.openeel.datalayer.db.SchoolDatabase
 import org.openeel.datalayer.db.school.adapters.asEntity
 import org.openeel.datalayer.db.school.adapters.asModel
 import org.openeel.datalayer.exceptions.ForbiddenException
-import org.openeel.lib.directory.resources.PersonPasswordDataSource
-import org.openeel.lib.directory.resources.PersonPasswordDataSourceLocal
+import org.openeel.lib.directory.resources.PersonPasswordResource
+import org.openeel.lib.directory.resources.PersonPasswordResourceLocal
 import org.openeel.datalayer.school.domain.CheckPersonPermissionUseCase
 import org.openeel.lib.directory.model.PersonPassword
 import kotlin.time.Clock
 
-class PersonPasswordDataSourceDb(
+class PersonPasswordResourceDb(
     private val schoolDb: SchoolDatabase,
     private val uidNumberMapper: UidNumberMapper,
     private val checkPersonPermissionUseCase: CheckPersonPermissionUseCase,
     private val authenticatedUser: AuthenticatedUserPrincipalId,
-) : PersonPasswordDataSourceLocal{
+) : PersonPasswordResourceLocal{
 
     override suspend fun store(list: List<PersonPassword>) {
         schoolDb.useWriterConnection { con ->
@@ -70,7 +70,7 @@ class PersonPasswordDataSourceDb(
     }
 
     override suspend fun listAll(
-        listParams: PersonPasswordDataSource.GetListParams
+        listParams: PersonPasswordResource.GetListParams
     ): DataLoadState<List<PersonPassword>> {
         return DataReadyState(
             data = schoolDb.getPersonPasswordEntityDao().findAll(
@@ -84,7 +84,7 @@ class PersonPasswordDataSourceDb(
 
     override fun listAllAsFlow(
         loadParams: DataLoadParams,
-        listParams: PersonPasswordDataSource.GetListParams
+        listParams: PersonPasswordResource.GetListParams
     ): Flow<DataLoadState<List<PersonPassword>>> {
         return schoolDb.getPersonPasswordEntityDao().findAllAsFlow(
             authenticatedPersonUidNum = uidNumberMapper(authenticatedUser.guid),

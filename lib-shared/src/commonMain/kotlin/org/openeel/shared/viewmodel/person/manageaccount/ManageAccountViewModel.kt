@@ -167,7 +167,7 @@ class ManageAccountViewModel(
         }
 
         viewModelScope.launch {
-            schoolDataSource.personPasswordDataSource.findByPersonGuidAsFlow(
+            schoolDataSource.personPasswordResource.findByPersonGuidAsFlow(
                 route.guid
             ).collect { password ->
                 _uiState.update { it.copy(personPassword = password) }
@@ -175,7 +175,7 @@ class ManageAccountViewModel(
         }
 
         viewModelScope.launch {
-            schoolDataSource.personQrBadgeDataSource.findByGuidAsFlow(
+            schoolDataSource.personQrBadgeResource.findByGuidAsFlow(
                 loadParams = DataLoadParams(),
                 guid = route.guid
             ).collect { qrBadgeState ->
@@ -197,7 +197,7 @@ class ManageAccountViewModel(
 
         viewModelScope.launch {
             launch {
-                schoolDataSource.personPasskeyDataSource.listAllAsFlow().collect {
+                schoolDataSource.personPasskeyResource.listAllAsFlow().collect {
                     _uiState.update { prev ->
                         prev.copy(
                             passkeyCount = it.dataOrNull()?.size ?: 0,
@@ -286,7 +286,7 @@ class ManageAccountViewModel(
             try {
                 val currentQrBadge = uiState.value.qrBadge.dataOrNull()
                 if (currentQrBadge != null) {
-                    schoolDataSource.personQrBadgeDataSource.store(
+                    schoolDataSource.personQrBadgeResource.store(
                         listOf(
                             currentQrBadge.copy(
                                 qrCodeUrl = null,
@@ -367,7 +367,7 @@ class ManageAccountViewModel(
             if (passkeyCreated != null) {
                 when (passkeyCreated) {
                     is CreatePasskeyUseCase.PasskeyCreatedResult -> {
-                        schoolDataSource.personPasskeyDataSource.store(
+                        schoolDataSource.personPasskeyResource.store(
                             listOf(
                                 passkeyCreated.toPersonPasskey(
                                     json = json,

@@ -221,7 +221,7 @@ class SharedDevicesSettingsViewModel(
 
     fun onClickEnableOnThisDevice() {
         viewModelScope.launch {
-            val inviteCode = schoolDataSource.inviteDataSource.findByGuid(
+            val inviteCode = schoolDataSource.inviteResource.findByGuid(
                 guid = InvitePerson.NewUserInviteOptions(
                     presetRole = PersonRoleEnum.SHARED_SCHOOL_DEVICE
                 ).presetRole?.newUserInviteUid

@@ -6,18 +6,18 @@ import org.openeel.lib.dataloadstate.DataLoadState
 import org.openeel.lib.dataloadstate.ext.combineWithRemote
 import org.openeel.datalayer.ext.updateFromRemoteListIfNeeded
 import org.openeel.datalayer.networkvalidation.ExtendedDataSourceValidationHelper
-import org.openeel.lib.directory.resources.PersonPasskeyDataSource
-import org.openeel.lib.directory.resources.PersonPasskeyDataSourceLocal
+import org.openeel.lib.directory.resources.PersonPasskeyResource
+import org.openeel.lib.directory.resources.PersonPasskeyResourceLocal
 import org.openeel.lib.directory.model.PersonPasskey
 
-class PersonPasskeyDataSourceRepository(
-    val local: PersonPasskeyDataSourceLocal,
-    val remote: PersonPasskeyDataSource,
+class PersonPasskeyResourceRepository(
+    val local: PersonPasskeyResourceLocal,
+    val remote: PersonPasskeyResource,
     private val validationHelper: ExtendedDataSourceValidationHelper,
-): PersonPasskeyDataSource {
+): PersonPasskeyResource {
 
     override suspend fun listAll(
-        listParams: PersonPasskeyDataSource.GetListParams
+        listParams: PersonPasskeyResource.GetListParams
     ): DataLoadState<List<PersonPasskey>> {
         val remoteResult = remote.listAll(listParams.copy(includeRevoked = true))
         local.updateFromRemoteListIfNeeded(remoteResult, validationHelper)
@@ -26,7 +26,7 @@ class PersonPasskeyDataSourceRepository(
     }
 
     override fun listAllAsFlow(
-        listParams: PersonPasskeyDataSource.GetListParams
+        listParams: PersonPasskeyResource.GetListParams
     ): Flow<DataLoadState<List<PersonPasskey>>> {
         return local.listAllAsFlow(listParams = listParams).combineWithRemote(
             remoteFlow = remote.listAllAsFlow(

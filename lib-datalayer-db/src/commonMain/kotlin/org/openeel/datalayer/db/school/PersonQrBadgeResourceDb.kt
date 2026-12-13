@@ -14,19 +14,19 @@ import org.openeel.datalayer.db.SchoolDatabase
 import org.openeel.datalayer.db.school.adapters.asEntity
 import org.openeel.datalayer.db.school.adapters.asModel
 import org.openeel.datalayer.exceptions.ForbiddenException
-import org.openeel.lib.directory.resources.PersonQrCodeBadgeDataSourceLocal
-import org.openeel.lib.directory.resources.PersonQrBadgeDataSource
+import org.openeel.lib.directory.resources.PersonQrCodeBadgeResourceLocal
+import org.openeel.lib.directory.resources.PersonQrBadgeResource
 import org.openeel.datalayer.school.domain.CheckPersonPermissionUseCase
 import org.openeel.lib.directory.model.PersonQrBadge
 import kotlin.time.Clock
 
-class PersonQrBadgeDataSourceDb(
+class PersonQrBadgeResourceDb(
     private val schoolDb: SchoolDatabase,
     private val uidNumberMapper: UidNumberMapper,
     @Suppress("unused")
     private val authenticatedUser: AuthenticatedUserPrincipalId,
     private val checkPersonPermissionUseCase: CheckPersonPermissionUseCase,
-) : PersonQrCodeBadgeDataSourceLocal {
+) : PersonQrCodeBadgeResourceLocal {
 
 
     override suspend fun store(list: List<PersonQrBadge>) {
@@ -54,7 +54,7 @@ class PersonQrBadgeDataSourceDb(
 
     override suspend fun listAll(
         loadParams: DataLoadParams,
-        listParams: PersonQrBadgeDataSource.GetListParams
+        listParams: PersonQrBadgeResource.GetListParams
     ): DataLoadState<List<PersonQrBadge>> {
         return DataReadyState(
             data = schoolDb.getPersonQrBadgeEntityDao().findAll(
@@ -70,7 +70,7 @@ class PersonQrBadgeDataSourceDb(
 
     override fun listAllAsFlow(
         loadParams: DataLoadParams,
-        listParams: PersonQrBadgeDataSource.GetListParams
+        listParams: PersonQrBadgeResource.GetListParams
     ): Flow<DataLoadState<List<PersonQrBadge>>> {
         return schoolDb.getPersonQrBadgeEntityDao().findAllAsFlow(
             authenticatedPersonUidNum = uidNumberMapper(authenticatedUser.guid),

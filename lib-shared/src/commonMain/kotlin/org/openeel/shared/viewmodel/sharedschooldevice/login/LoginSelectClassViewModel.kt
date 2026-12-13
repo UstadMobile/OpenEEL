@@ -13,7 +13,7 @@ import org.koin.core.component.inject
 import org.koin.core.scope.Scope
 import org.openeel.datalayer.SchoolDataSource
 import org.openeel.datalayer.db.school.ext.fullName
-import org.openeel.lib.directory.resources.ClassDataSource
+import org.openeel.lib.directory.resources.ClassDirectoryResource
 import org.openeel.lib.directory.model.Clazz
 import org.openeel.datalayer.school.model.SHARED_DEVICE_SETTINGS_ACTIVITY_ID
 import org.openeel.datalayer.school.model.SHARED_DEVICE_SETTINGS_PROFILE_ID
@@ -65,9 +65,9 @@ class LoginSelectClassViewModel(
     val schoolUrl = accountManager.activeAccount?.school?.self
         ?: throw IllegalStateException("No active school")
     private val pagingSourceHolder = PagingSourceFactoryHolder {
-        schoolDataSource.classDataSource.listAsPagingSource(
+        schoolDataSource.classDirectoryResource.listAsPagingSource(
             loadParams = DataLoadParams(),
-            params = ClassDataSource.GetListParams()
+            params = ClassDirectoryResource.GetListParams()
         )
     }
 

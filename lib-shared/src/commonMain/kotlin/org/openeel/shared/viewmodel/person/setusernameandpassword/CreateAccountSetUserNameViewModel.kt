@@ -132,7 +132,7 @@ class CreateAccountSetUserNameViewModel(
         }
 
         viewModelScope.launch {
-            schoolDataSource.personQrBadgeDataSource.findByGuidAsFlow(
+            schoolDataSource.personQrBadgeResource.findByGuidAsFlow(
                 DataLoadParams(), route.guid
             ).collect {
                 _uiState.update { prev ->
@@ -203,7 +203,7 @@ class CreateAccountSetUserNameViewModel(
                     )
                 )
 
-                schoolDataSource.personPasswordDataSource.store(
+                schoolDataSource.personPasswordResource.store(
                     listOf(
                         encryptPersonPasswordUseCase(
                             EncryptPersonPasswordUseCase.Request(

@@ -1235,7 +1235,7 @@ val appKoinModule = module {
 
         scoped<SavePersonQrBadgeUseCase> {
             SavePersonQrBadgeUseCase(
-                personQrBadgeDataSource = get<SchoolDataSource>().personQrBadgeDataSource,
+                personQrBadgeResource = get<SchoolDataSource>().personQrBadgeResource,
             )
         }
 

@@ -80,7 +80,7 @@ class CreateAccountSetPasswordViewModel(
 
         launchWithLoadingIndicator {
             try {
-                schoolDataSource.personPasswordDataSource.store(
+                schoolDataSource.personPasswordResource.store(
                     listOf(
                         encryptPersonPasswordUseCase(
                             EncryptPersonPasswordUseCase.Request(

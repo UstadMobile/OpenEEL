@@ -16,7 +16,7 @@ import org.openeel.lib.dataloadstate.DataLoadingState
 import org.openeel.datalayer.SchoolDataSource
 import org.openeel.lib.dataloadstate.ext.dataOrNull
 import org.openeel.lib.directory.resources.ext.findByGuidAsFlow
-import org.openeel.lib.directory.resources.EnrollmentDataSource
+import org.openeel.lib.directory.resources.EnrollmentDirectoryResource
 import org.openeel.lib.directory.model.Enrollment
 import org.openeel.lib.directory.model.Person
 import org.openeel.lib.directory.model.StatusEnum
@@ -52,9 +52,9 @@ class EnrollmentListViewModel(
     private val route: EnrollmentList = savedStateHandle.toRoute()
 
     private val pagingSourceHolder = PagingSourceFactoryHolder {
-        schoolDataSource.enrollmentDataSource.listAsPagingSource(
+        schoolDataSource.enrollmentDirectoryResource.listAsPagingSource(
             loadParams = DataLoadParams(),
-            listParams = EnrollmentDataSource.GetListParams(
+            listParams = EnrollmentDirectoryResource.GetListParams(
                 classUid = route.filterByClassUid,
                 personUid = route.filterByPersonUid,
                 role = route.role,
@@ -68,7 +68,7 @@ class EnrollmentListViewModel(
         }
 
         viewModelScope.launch {
-            schoolDataSource.classDataSource.findByGuidAsFlow(
+            schoolDataSource.classDirectoryResource.findByGuidAsFlow(
                 guid = route.filterByClassUid
             ).collect { clazz ->
                 _appUiState.update {
@@ -103,7 +103,7 @@ class EnrollmentListViewModel(
 
     fun onDeleteEnrollment(enrollment: Enrollment) {
         viewModelScope.launch {
-            schoolDataSource.enrollmentDataSource.store(
+            schoolDataSource.enrollmentDirectoryResource.store(
                 listOf(
                     enrollment.copy(
                         status = StatusEnum.TO_BE_DELETED,

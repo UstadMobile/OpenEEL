@@ -18,7 +18,7 @@ import org.koin.core.component.KoinScopeComponent
 import org.koin.core.component.inject
 import org.koin.core.scope.Scope
 import org.openeel.datalayer.SchoolDataSource
-import org.openeel.lib.directory.resources.ClassDataSource
+import org.openeel.lib.directory.resources.ClassDirectoryResource
 import org.openeel.lib.directory.model.Clazz
 import org.openeel.lib.dataloadstate.DataLoadParams
 import org.openeel.lib.dataloadstate.DataLoadState
@@ -135,9 +135,9 @@ class AssignmentEditViewModel(
         launchWithLoadingIndicator(
             onShowError = { snackBarDispatcher.showSnackBar(Snack(it)) }
         ) {
-            val classes = schoolDataSource.classDataSource.list(
+            val classes = schoolDataSource.classDirectoryResource.list(
                 DataLoadParams(),
-                ClassDataSource.GetListParams()
+                ClassDirectoryResource.GetListParams()
             ).dataOrNull() ?: emptyList()
 
             _uiState.update {

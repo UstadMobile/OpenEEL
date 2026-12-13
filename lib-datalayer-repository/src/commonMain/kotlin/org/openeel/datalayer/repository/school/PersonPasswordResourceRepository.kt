@@ -7,23 +7,23 @@ import org.openeel.lib.dataloadstate.DataLoadState
 import org.openeel.lib.dataloadstate.ext.combineWithRemote
 import org.openeel.datalayer.ext.updateFromRemoteListIfNeeded
 import org.openeel.datalayer.networkvalidation.ExtendedDataSourceValidationHelper
-import org.openeel.lib.directory.resources.PersonPasswordDataSource
-import org.openeel.lib.directory.resources.PersonPasswordDataSourceLocal
+import org.openeel.lib.directory.resources.PersonPasswordResource
+import org.openeel.lib.directory.resources.PersonPasswordResourceLocal
 import org.openeel.lib.directory.model.PersonPassword
 import org.openeel.datalayer.school.writequeue.RemoteWriteQueue
 import org.openeel.datalayer.school.writequeue.WriteQueueItem
 import org.openeel.datalayer.shared.RepositoryModelDataSource
 import org.openeel.libutil.util.time.systemTimeInMillis
 
-class PersonPasswordDataSourceRepository(
-    override val local: PersonPasswordDataSourceLocal,
-    override val remote: PersonPasswordDataSource,
+class PersonPasswordResourceRepository(
+    override val local: PersonPasswordResourceLocal,
+    override val remote: PersonPasswordResource,
     private val validationHelper: ExtendedDataSourceValidationHelper,
     private val remoteWriteQueue: RemoteWriteQueue,
-): PersonPasswordDataSource, RepositoryModelDataSource<PersonPassword> {
+): PersonPasswordResource, RepositoryModelDataSource<PersonPassword> {
 
     override suspend fun listAll(
-        listParams: PersonPasswordDataSource.GetListParams
+        listParams: PersonPasswordResource.GetListParams
     ): DataLoadState<List<PersonPassword>> {
         val remote = remote.listAll(listParams)
         local.updateFromRemoteListIfNeeded(
@@ -35,7 +35,7 @@ class PersonPasswordDataSourceRepository(
 
     override fun listAllAsFlow(
         loadParams: DataLoadParams,
-        listParams: PersonPasswordDataSource.GetListParams
+        listParams: PersonPasswordResource.GetListParams
     ): Flow<DataLoadState<List<PersonPassword>>> {
         return local.listAllAsFlow(loadParams, listParams).combineWithRemote(
             remoteFlow = remote.listAllAsFlow(loadParams, listParams).onEach {

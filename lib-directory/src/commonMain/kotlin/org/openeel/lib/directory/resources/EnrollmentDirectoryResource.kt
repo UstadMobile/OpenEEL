@@ -15,7 +15,7 @@ import org.openeel.lib.directory.paging.IPagingSourceFactory
 import org.openeel.lib.directory.params.GetListCommonParams
 import org.openeel.lib.directory.params.OrderOption
 
-interface EnrollmentDataSource: WritableDataSource<Enrollment> {
+interface EnrollmentDirectoryResource: WritableDataSource<Enrollment> {
 
     enum class OrderBy(val orderOption: OrderOption) {
         UID_ASC(OrderOption.UID_ASC),

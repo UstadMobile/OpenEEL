@@ -1,14 +1,14 @@
 package org.openeel.datalayer
 
 import org.openeel.datalayer.school.opds.OpdsPublicationDataSource
-import org.openeel.lib.directory.resources.ClassDataSource
-import org.openeel.lib.directory.resources.EnrollmentDataSource
+import org.openeel.lib.directory.resources.ClassDirectoryResource
+import org.openeel.lib.directory.resources.EnrollmentDirectoryResource
 import org.openeel.datalayer.school.ReportDataSource
 import org.openeel.datalayer.school.IndicatorDataSource
-import org.openeel.lib.directory.resources.InviteDataSource
-import org.openeel.lib.directory.resources.PersonPasskeyDataSource
-import org.openeel.lib.directory.resources.PersonPasswordDataSource
-import org.openeel.lib.directory.resources.PersonQrBadgeDataSource
+import org.openeel.lib.directory.resources.InviteResource
+import org.openeel.lib.directory.resources.PersonPasskeyResource
+import org.openeel.lib.directory.resources.PersonPasswordResource
+import org.openeel.lib.directory.resources.PersonQrBadgeResource
 import org.openeel.datalayer.school.SchoolPermissionGrantDataSource
 import org.openeel.datalayer.school.opds.OpdsFeedDataSource
 import org.openeel.lib.xapi.resources.XapiResource
@@ -26,21 +26,21 @@ interface SchoolDataSource {
 
     val personDataSource: PersonDirectoryResource
 
-    val personPasskeyDataSource: PersonPasskeyDataSource
+    val personPasskeyResource: PersonPasskeyResource
 
-    val personPasswordDataSource: PersonPasswordDataSource
+    val personPasswordResource: PersonPasswordResource
 
-    val personQrBadgeDataSource: PersonQrBadgeDataSource
+    val personQrBadgeResource: PersonQrBadgeResource
 
     val reportDataSource: ReportDataSource
 
     val indicatorDataSource: IndicatorDataSource
 
-    val classDataSource: ClassDataSource
+    val classDirectoryResource: ClassDirectoryResource
 
-    val enrollmentDataSource: EnrollmentDataSource
+    val enrollmentDirectoryResource: EnrollmentDirectoryResource
 
-    val inviteDataSource: InviteDataSource
+    val inviteResource: InviteResource
 
     val opdsPublicationDataSource: OpdsPublicationDataSource
 

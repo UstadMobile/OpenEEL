@@ -14,8 +14,8 @@ import org.openeel.datalayer.UidNumberMapper
 import org.openeel.datalayer.db.SchoolDatabase
 import org.openeel.datalayer.db.school.adapters.toEntities
 import org.openeel.datalayer.db.school.adapters.toModel
-import org.openeel.lib.directory.resources.EnrollmentDataSource
-import org.openeel.lib.directory.resources.EnrollmentDataSourceLocal
+import org.openeel.lib.directory.resources.EnrollmentDirectoryResource
+import org.openeel.lib.directory.resources.EnrollmentDirectoryResourceLocal
 import org.openeel.lib.directory.model.Enrollment
 import org.openeel.lib.directory.model.EnrollmentRoleEnum
 import org.openeel.lib.directory.model.PermissionFlags
@@ -29,12 +29,12 @@ import kotlin.collections.map
 import kotlin.time.Clock
 import kotlin.time.Instant
 
-class EnrollmentDataSourceDb(
+class EnrollmentDirectoryResourceDb(
     private val schoolDb: SchoolDatabase,
     private val uidNumberMapper: UidNumberMapper,
     @Suppress("unused")
     private val authenticatedUser: AuthenticatedUserPrincipalId,
-) : EnrollmentDataSourceLocal {
+) : EnrollmentDirectoryResourceLocal {
 
     private val logPrefix: String by lazy {
         "EnrollmentDataSourceDb(${authenticatedUser.guid})"
@@ -66,7 +66,7 @@ class EnrollmentDataSourceDb(
 
     override suspend fun list(
         loadParams: DataLoadParams,
-        listParams: EnrollmentDataSource.GetListParams
+        listParams: EnrollmentDirectoryResource.GetListParams
     ): DataLoadState<List<Enrollment>> {
         val queryTime = Clock.System.now()
         val permissionsLastModified = Instant.fromEpochMilliseconds(
@@ -103,7 +103,7 @@ class EnrollmentDataSourceDb(
 
     override fun listAsPagingSource(
         loadParams: DataLoadParams,
-        listParams: EnrollmentDataSource.GetListParams
+        listParams: EnrollmentDirectoryResource.GetListParams
     ): IPagingSourceFactory<Int, Enrollment> {
         return IPagingSourceFactory {
             schoolDb.getEnrollmentEntityDao().listAsPagingSource(

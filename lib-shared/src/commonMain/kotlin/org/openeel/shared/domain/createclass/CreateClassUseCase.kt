@@ -22,9 +22,9 @@ class CreateClassUseCase(
     suspend operator fun invoke(
         clazz: Clazz
     ) {
-        dataSource.classDataSource.store(listOf(clazz))
+        dataSource.classDirectoryResource.store(listOf(clazz))
 
-        dataSource.inviteDataSource.store(
+        dataSource.inviteResource.store(
             listOf(
                 Pair(EnrollmentRoleEnum.TEACHER, ClassInviteModeEnum.DIRECT),
                 Pair(EnrollmentRoleEnum.STUDENT, ClassInviteModeEnum.DIRECT),

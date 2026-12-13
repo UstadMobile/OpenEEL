@@ -11,7 +11,7 @@ import io.ktor.server.routing.get
 import io.ktor.server.routing.post
 import org.openeel.lib.dataloadstate.DataLoadParams
 import org.openeel.datalayer.SchoolDataSource
-import org.openeel.lib.directory.resources.InviteDataSource
+import org.openeel.lib.directory.resources.InviteResource
 import org.openeel.lib.directory.model.Invite2
 import org.openeel.server.util.ext.offsetLimitPagingLoadParams
 import org.openeel.server.util.ext.getUserAccountScope
@@ -23,23 +23,23 @@ fun Route.InviteRoute(
         call.getUserAccountScope().get()
     },
 ) {
-    get(InviteDataSource.ENDPOINT_NAME) {
+    get(InviteResource.ENDPOINT_NAME) {
         call.response.header(HttpHeaders.Vary, HttpHeaders.Authorization)
         call.respondOffsetLimitPaging(
             params = call.request.queryParameters.offsetLimitPagingLoadParams(),
-            pagingSource = schoolDataSource(call).inviteDataSource.listAsPagingSource(
+            pagingSource = schoolDataSource(call).inviteResource.listAsPagingSource(
                 loadParams = DataLoadParams(),
-                params = InviteDataSource.GetListParams.fromParams(
+                params = InviteResource.GetListParams.fromParams(
                     call.request.queryParameters
                 )
             ).invoke()
         )
     }
 
-    post(InviteDataSource.ENDPOINT_NAME) {
+    post(InviteResource.ENDPOINT_NAME) {
         val schoolDataSource = schoolDataSource(call)
         val invites: List<Invite2> = call.receive()
-        schoolDataSource.inviteDataSource.store(invites)
+        schoolDataSource.inviteResource.store(invites)
         call.respond(HttpStatusCode.NoContent)
     }
 }

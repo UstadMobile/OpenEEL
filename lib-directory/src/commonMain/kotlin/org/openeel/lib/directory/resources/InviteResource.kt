@@ -9,7 +9,7 @@ import org.openeel.lib.directory.WritableDataSource
 import org.openeel.lib.directory.paging.IPagingSourceFactory
 import org.openeel.lib.directory.params.GetListCommonParams
 
-interface InviteDataSource : WritableDataSource<Invite2> {
+interface InviteResource : WritableDataSource<Invite2> {
 
     data class GetListParams(
         val common: GetListCommonParams = GetListCommonParams(),

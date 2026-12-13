@@ -70,7 +70,7 @@ class AddChildAccountUseCaseDb(
             listOf(parentWithRel, childPerson)
         )
 
-        val inviteInDb = schoolDataSource.inviteDataSource.findByGuid(
+        val inviteInDb = schoolDataSource.inviteResource.findByGuid(
             request.inviteRedeemRequest.invite.uid
         ).dataOrNull()
 
@@ -88,7 +88,7 @@ class AddChildAccountUseCaseDb(
                 beginDate = timeNow.toLocalDateTime(TimeZone.currentSystemDefault()).date,
             )
 
-            schoolDataSource.enrollmentDataSource.updateLocal(listOf(enrollment))
+            schoolDataSource.enrollmentDirectoryResource.updateLocal(listOf(enrollment))
         }
 
         return AddChildAccountUseCase.AddChildAccountResponse(

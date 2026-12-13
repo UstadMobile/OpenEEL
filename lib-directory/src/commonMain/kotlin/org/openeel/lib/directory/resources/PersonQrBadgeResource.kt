@@ -9,7 +9,7 @@ import org.openeel.lib.directory.model.PersonQrBadge
 import org.openeel.lib.directory.WritableDataSource
 import org.openeel.lib.directory.params.GetListCommonParams
 
-interface PersonQrBadgeDataSource : WritableDataSource<PersonQrBadge> {
+interface PersonQrBadgeResource : WritableDataSource<PersonQrBadge> {
 
     data class GetListParams(
         val common: GetListCommonParams = GetListCommonParams(),

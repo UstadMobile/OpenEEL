@@ -6,7 +6,7 @@ import org.openeel.lib.dataloadstate.DataLoadParams
 import org.openeel.datalayer.SchoolDataSource
 import org.openeel.lib.dataloadstate.ext.dataOrNull
 import org.openeel.lib.dataloadstate.ext.isLoadedOrNotModified
-import org.openeel.lib.directory.resources.EnrollmentDataSource
+import org.openeel.lib.directory.resources.EnrollmentDirectoryResource
 import org.openeel.lib.directory.model.Enrollment
 import org.openeel.datalayer.school.model.PullSyncStatus
 import org.openeel.datalayer.shared.pullsync.PullSyncTracker
@@ -48,9 +48,9 @@ class RunPullSyncUseCase(
 
         do {
             Napier.d("PullSync: Loading since $since")
-            val loadResult = schoolDataSource.enrollmentDataSource.list(
+            val loadResult = schoolDataSource.enrollmentDirectoryResource.list(
                 loadParams = DataLoadParams(),
-                listParams = EnrollmentDataSource.GetListParams(
+                listParams = EnrollmentDirectoryResource.GetListParams(
                     common = GetListCommonParams(
                         since = since,
                         sinceIfPermissionsNotChangedSince = permissionsLastModified,

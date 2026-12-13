@@ -17,24 +17,24 @@ import org.openeel.datalayer.ext.useTokenProvider
 import org.openeel.datalayer.ext.useValidationCacheControl
 import org.openeel.datalayer.http.ext.respectEndpointUrl
 import org.openeel.datalayer.networkvalidation.ExtendedDataSourceValidationHelper
-import org.openeel.lib.directory.resources.PersonPasskeyDataSource
+import org.openeel.lib.directory.resources.PersonPasskeyResource
 import org.openeel.lib.directory.model.PersonPasskey
 import org.openeel.datalayer.schooldirectory.SchoolDirectoryEntryResource
 
-class PersonPasskeyDataSourceHttpClient(
+class PersonPasskeyResourceHttpClient(
     override val schoolUrl: Url,
     override val schoolDirectoryEntryResource: SchoolDirectoryEntryResource,
     private val httpClient: HttpClient,
     private val tokenProvider: AuthTokenProvider,
     private val validationHelper: ExtendedDataSourceValidationHelper?,
-) : PersonPasskeyDataSource, SchoolUrlBasedDataSource {
+) : PersonPasskeyResource, SchoolUrlBasedDataSource {
 
-    private suspend fun PersonPasskeyDataSource.GetListParams.urlWithParams(): Url {
+    private suspend fun PersonPasskeyResource.GetListParams.urlWithParams(): Url {
         return URLBuilder(
-            respectEndpointUrl(PersonPasskeyDataSource.ENDPOINT_NAME)
+            respectEndpointUrl(PersonPasskeyResource.ENDPOINT_NAME)
         ).apply {
             parameters.append(
-                PersonPasskeyDataSource.PARAM_INCLUDE_REVOKED,
+                PersonPasskeyResource.PARAM_INCLUDE_REVOKED,
                 includeRevoked.toString()
             )
         }.build()
@@ -42,7 +42,7 @@ class PersonPasskeyDataSourceHttpClient(
 
 
     override suspend fun listAll(
-        listParams: PersonPasskeyDataSource.GetListParams
+        listParams: PersonPasskeyResource.GetListParams
     ): DataLoadState<List<PersonPasskey>> {
         return httpClient.getAsDataLoadState<List<PersonPasskey>>(
             url = listParams.urlWithParams(),
@@ -53,7 +53,7 @@ class PersonPasskeyDataSourceHttpClient(
     }
 
     override fun listAllAsFlow(
-        listParams: PersonPasskeyDataSource.GetListParams
+        listParams: PersonPasskeyResource.GetListParams
     ): Flow<DataLoadState<List<PersonPasskey>>> {
         return httpClient.getDataLoadResultAsFlow<List<PersonPasskey>>(
             urlFn = { listParams.urlWithParams() },
@@ -66,7 +66,7 @@ class PersonPasskeyDataSourceHttpClient(
     }
 
     override suspend fun store(list: List<PersonPasskey>) {
-        httpClient.post(respectEndpointUrl(PersonPasskeyDataSource.ENDPOINT_NAME)) {
+        httpClient.post(respectEndpointUrl(PersonPasskeyResource.ENDPOINT_NAME)) {
             useTokenProvider(tokenProvider)
             contentType(ContentType.Application.Json)
             setBody(list)

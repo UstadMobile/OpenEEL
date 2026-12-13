@@ -147,7 +147,7 @@ class ChangePasswordViewModel(
                     return@launchWithLoadingIndicator
                 }
 
-                schoolDataSource.personPasswordDataSource.store(
+                schoolDataSource.personPasswordResource.store(
                     listOf(
                         encryptPersonPasswordUseCase(
                             EncryptPersonPasswordUseCase.Request(
