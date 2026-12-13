@@ -4,7 +4,7 @@ import org.openeel.datalayer.school.opds.OpdsPublicationDataSourceLocal
 import org.openeel.lib.directory.resources.ClassDirectoryResourceLocal
 import org.openeel.lib.directory.resources.EnrollmentDirectoryResourceLocal
 import org.openeel.lib.directory.resources.InviteResourceLocal
-import org.openeel.datalayer.school.PersonDataSourceLocal
+import org.openeel.lib.directory.resources.PersonDirectoryResourceLocal
 import org.openeel.lib.directory.resources.PersonPasskeyResourceLocal
 import org.openeel.lib.directory.resources.PersonPasswordResourceLocal
 import org.openeel.lib.directory.resources.PersonQrCodeBadgeResourceLocal
@@ -22,7 +22,7 @@ interface SchoolDataSourceLocal: SchoolDataSource {
 
     override val schoolPermissionGrantResource: SchoolPermissionGrantResourceLocal
 
-    override val personDataSource: PersonDataSourceLocal
+    override val personDataSource: PersonDirectoryResourceLocal
 
     override val personPasskeyResource: PersonPasskeyResourceLocal
 

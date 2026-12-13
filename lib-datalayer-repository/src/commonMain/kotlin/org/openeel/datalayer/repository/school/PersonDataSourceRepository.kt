@@ -8,7 +8,7 @@ import org.openeel.lib.dataloadstate.DataReadyState
 import org.openeel.lib.dataloadstate.ext.combineWithRemote
 import org.openeel.datalayer.ext.updateFromRemoteListIfNeeded
 import org.openeel.datalayer.networkvalidation.ExtendedDataSourceValidationHelper
-import org.openeel.datalayer.school.PersonDataSourceLocal
+import org.openeel.lib.directory.resources.PersonDirectoryResourceLocal
 import org.openeel.lib.directory.model.Person
 import org.openeel.datalayer.school.writequeue.RemoteWriteQueue
 import org.openeel.datalayer.school.writequeue.WriteQueueItem
@@ -17,7 +17,7 @@ import org.openeel.datalayer.shared.RepositoryModelDataSource
 import org.openeel.libutil.util.time.systemTimeInMillis
 
 class PersonDataSourceRepository(
-    override val local: PersonDataSourceLocal,
+    override val local: PersonDirectoryResourceLocal,
     override val remote: PersonDirectoryResource,
     private val validationHelper: ExtendedDataSourceValidationHelper,
     private val remoteWriteQueue: RemoteWriteQueue,

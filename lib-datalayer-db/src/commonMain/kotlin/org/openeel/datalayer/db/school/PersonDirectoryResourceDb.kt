@@ -15,7 +15,7 @@ import org.openeel.datalayer.db.school.adapters.toEntities
 import org.openeel.datalayer.db.school.adapters.toModel
 import org.openeel.datalayer.db.school.adapters.toPersonEntities
 import org.openeel.datalayer.exceptions.ForbiddenException
-import org.openeel.datalayer.school.PersonDataSourceLocal
+import org.openeel.lib.directory.resources.PersonDirectoryResourceLocal
 import org.openeel.datalayer.school.domain.CheckPersonPermissionUseCase
 import org.openeel.datalayer.school.ext.primaryRole
 import org.openeel.lib.directory.model.Person
@@ -25,12 +25,12 @@ import org.openeel.datalayer.shared.maxLastStoredOrNull
 import org.openeel.libutil.util.time.atStartOfDayInMillisUtc
 import kotlin.time.Clock
 
-class PersonDataSourceDb(
+class PersonDirectoryResourceDb(
     private val schoolDb: SchoolDatabase,
     private val uidNumberMapper: UidNumberMapper,
     private val authenticatedUser: AuthenticatedUserPrincipalId,
     private val checkPersonPermissionUseCase: CheckPersonPermissionUseCase,
-): PersonDataSourceLocal {
+): PersonDirectoryResourceLocal {
 
 
     private suspend fun doUpsertPerson(

@@ -9,7 +9,7 @@ import org.openeel.datalayer.db.school.ClassDatasourceDb
 import org.openeel.datalayer.db.school.EnrollmentDirectoryResourceDb
 import org.openeel.datalayer.db.school.IndicatorDataSourceDb
 import org.openeel.datalayer.db.school.InviteResourceDb
-import org.openeel.datalayer.db.school.PersonDataSourceDb
+import org.openeel.datalayer.db.school.PersonDirectoryResourceDb
 import org.openeel.datalayer.db.school.PersonPasskeyResourceDb
 import org.openeel.datalayer.db.school.PersonPasswordResourceDb
 import org.openeel.datalayer.db.school.PersonQrBadgeResourceDb
@@ -24,7 +24,7 @@ import org.openeel.lib.directory.resources.ClassDirectoryResourceLocal
 import org.openeel.lib.directory.resources.EnrollmentDirectoryResourceLocal
 import org.openeel.datalayer.school.IndicatorDataSource
 import org.openeel.lib.directory.resources.InviteResourceLocal
-import org.openeel.datalayer.school.PersonDataSourceLocal
+import org.openeel.lib.directory.resources.PersonDirectoryResourceLocal
 import org.openeel.lib.directory.resources.PersonPasskeyResourceLocal
 import org.openeel.lib.directory.resources.PersonPasswordResourceLocal
 import org.openeel.lib.directory.resources.PersonQrCodeBadgeResourceLocal
@@ -78,8 +78,8 @@ class SchoolDataSourceDb(
         )
     }
 
-    override val personDataSource: PersonDataSourceLocal by lazy {
-        PersonDataSourceDb(
+    override val personDataSource: PersonDirectoryResourceLocal by lazy {
+        PersonDirectoryResourceDb(
             schoolDb = schoolDb,
             uidNumberMapper = uidNumberMapper,
             authenticatedUser = requireNotNull(authenticatedUser),
