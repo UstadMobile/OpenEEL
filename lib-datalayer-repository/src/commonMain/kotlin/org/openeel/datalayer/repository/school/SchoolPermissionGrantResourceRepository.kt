@@ -10,21 +10,21 @@ import org.openeel.datalayer.ext.updateFromRemoteListIfNeeded
 import org.openeel.datalayer.networkvalidation.ExtendedDataSourceValidationHelper
 import org.openeel.datalayer.repository.shared.paging.RepositoryPagingSourceFactory
 import org.openeel.datalayer.repository.shared.paging.loadAndUpdateLocal2
-import org.openeel.datalayer.school.SchoolPermissionGrantDataSource
-import org.openeel.datalayer.school.SchoolPermissionGrantDataSourceLocal
-import org.openeel.datalayer.school.model.SchoolPermissionGrant
+import org.openeel.lib.directory.resources.SchoolPermissionGrantResource
+import org.openeel.lib.directory.resources.SchoolPermissionGrantResourceLocal
+import org.openeel.lib.directory.model.SchoolPermissionGrant
 import org.openeel.datalayer.school.writequeue.RemoteWriteQueue
 import org.openeel.datalayer.school.writequeue.WriteQueueItem
 import org.openeel.datalayer.shared.RepositoryModelDataSource
 import org.openeel.lib.directory.paging.IPagingSourceFactory
 import org.openeel.libutil.util.time.systemTimeInMillis
 
-class SchoolPermissionGrantDataSourceRepository(
-    override val local: SchoolPermissionGrantDataSourceLocal,
-    override val remote: SchoolPermissionGrantDataSource,
+class SchoolPermissionGrantResourceRepository(
+    override val local: SchoolPermissionGrantResourceLocal,
+    override val remote: SchoolPermissionGrantResource,
     private val validationHelper: ExtendedDataSourceValidationHelper,
     private val remoteWriteQueue: RemoteWriteQueue,
-) : SchoolPermissionGrantDataSource, RepositoryModelDataSource<SchoolPermissionGrant> {
+) : SchoolPermissionGrantResource, RepositoryModelDataSource<SchoolPermissionGrant> {
 
     override fun findByGuidAsFlow(guid: String): Flow<DataLoadState<SchoolPermissionGrant>> {
         return local.findByGuidAsFlow(guid).combineWithRemote(
@@ -46,7 +46,7 @@ class SchoolPermissionGrantDataSourceRepository(
 
     override fun listAsPagingSource(
         loadParams: DataLoadParams,
-        params: SchoolPermissionGrantDataSource.GetListParams
+        params: SchoolPermissionGrantResource.GetListParams
     ): IPagingSourceFactory<Int, SchoolPermissionGrant> {
         val remoteSource = remote.listAsPagingSource(loadParams, params).invoke()
         return RepositoryPagingSourceFactory(
@@ -62,7 +62,7 @@ class SchoolPermissionGrantDataSourceRepository(
 
     override suspend fun list(
         loadParams: DataLoadParams,
-        params: SchoolPermissionGrantDataSource.GetListParams
+        params: SchoolPermissionGrantResource.GetListParams
     ): DataLoadState<List<SchoolPermissionGrant>> {
         local.takeIf { !loadParams.onlyIfCached }?.updateFromRemoteListIfNeeded(
             remote.list(loadParams, params), validationHelper

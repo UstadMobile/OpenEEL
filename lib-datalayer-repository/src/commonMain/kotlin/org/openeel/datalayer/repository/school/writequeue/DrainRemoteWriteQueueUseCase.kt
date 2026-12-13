@@ -50,7 +50,7 @@ class DrainRemoteWriteQueueUseCase(
                     }
 
                     WriteQueueItem.Model.SCHOOL_PERMISSION_GRANT -> {
-                        repository.schoolPermissionGrantDataSource.sendToRemote(listOf(item))
+                        repository.schoolPermissionGrantResource.sendToRemote(listOf(item))
                     }
 
                     WriteQueueItem.Model.INVITE -> {

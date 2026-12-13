@@ -13,7 +13,7 @@ import org.openeel.datalayer.repository.school.PersonDataSourceRepository
 import org.openeel.datalayer.repository.school.PersonPasskeyResourceRepository
 import org.openeel.datalayer.repository.school.PersonPasswordResourceRepository
 import org.openeel.datalayer.repository.school.PersonQrCodeBadgeResourceRepository
-import org.openeel.datalayer.repository.school.SchoolPermissionGrantDataSourceRepository
+import org.openeel.datalayer.repository.school.SchoolPermissionGrantResourceRepository
 import org.openeel.datalayer.repository.school.xapi.XapiResourceRepository
 import org.openeel.datalayer.school.IndicatorDataSource
 import org.openeel.lib.directory.resources.PersonPasskeyResource
@@ -40,10 +40,10 @@ class SchoolDataSourceRepository(
         local.indicatorDataSource
     }
 
-    override val schoolPermissionGrantDataSource: SchoolPermissionGrantDataSourceRepository by lazy {
-        SchoolPermissionGrantDataSourceRepository(
-            local = local.schoolPermissionGrantDataSource,
-            remote = remote.schoolPermissionGrantDataSource,
+    override val schoolPermissionGrantResource: SchoolPermissionGrantResourceRepository by lazy {
+        SchoolPermissionGrantResourceRepository(
+            local = local.schoolPermissionGrantResource,
+            remote = remote.schoolPermissionGrantResource,
             validationHelper = validationHelper,
             remoteWriteQueue = remoteWriteQueue,
         )

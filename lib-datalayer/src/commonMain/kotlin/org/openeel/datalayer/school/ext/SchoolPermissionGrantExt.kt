@@ -1,6 +1,6 @@
 package org.openeel.datalayer.school.ext
 
-import org.openeel.datalayer.school.model.SchoolPermissionGrant
+import org.openeel.lib.directory.model.SchoolPermissionGrant
 
 /**
  * Given a list of SchoolPermissionGrants and a list of permission flags, filter the list of

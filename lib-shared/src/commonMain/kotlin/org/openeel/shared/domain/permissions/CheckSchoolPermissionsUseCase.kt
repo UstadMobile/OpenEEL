@@ -3,7 +3,7 @@ package org.openeel.shared.domain.permissions
 import org.openeel.lib.dataloadstate.DataLoadParams
 import org.openeel.datalayer.SchoolDataSource
 import org.openeel.lib.dataloadstate.ext.dataOrNull
-import org.openeel.datalayer.school.SchoolPermissionGrantDataSource
+import org.openeel.lib.directory.resources.SchoolPermissionGrantResource
 import org.openeel.datalayer.school.domain.CheckPersonPermissionUseCase.PermissionsRequiredByRole
 import org.openeel.datalayer.school.ext.filterPermissions
 
@@ -23,9 +23,9 @@ class CheckSchoolPermissionsUseCase(
     suspend operator fun invoke(
         permissionFlags: List<Long>
     ): List<Long> {
-        return schoolDataSource.schoolPermissionGrantDataSource.list(
+        return schoolDataSource.schoolPermissionGrantResource.list(
             loadParams = DataLoadParams(onlyIfCached = true),
-            params = SchoolPermissionGrantDataSource.GetListParams()
+            params = SchoolPermissionGrantResource.GetListParams()
         ).dataOrNull()?.filterPermissions(
             permissionFlags = PermissionsRequiredByRole.WRITE_PERMISSIONS.flagList
         ) ?: emptyList()

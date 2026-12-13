@@ -14,7 +14,7 @@ import org.openeel.datalayer.db.school.PersonPasskeyResourceDb
 import org.openeel.datalayer.db.school.PersonPasswordResourceDb
 import org.openeel.datalayer.db.school.PersonQrBadgeResourceDb
 import org.openeel.datalayer.db.school.ReportDataSourceDb
-import org.openeel.datalayer.db.school.SchoolPermissionGrantDataSourceDb
+import org.openeel.datalayer.db.school.SchoolPermissionGrantResourceDb
 import org.openeel.datalayer.db.school.auth.GetAuthenticatedPersonUseCase
 import org.openeel.datalayer.db.school.auth.GetAuthenticatedXapiAgentsUseCaseDbImpl
 import org.openeel.datalayer.db.school.opds.OpdsFeedDataSourceDb
@@ -29,7 +29,7 @@ import org.openeel.lib.directory.resources.PersonPasskeyResourceLocal
 import org.openeel.lib.directory.resources.PersonPasswordResourceLocal
 import org.openeel.lib.directory.resources.PersonQrCodeBadgeResourceLocal
 import org.openeel.datalayer.school.ReportDataSourceLocal
-import org.openeel.datalayer.school.SchoolPermissionGrantDataSourceLocal
+import org.openeel.lib.directory.resources.SchoolPermissionGrantResourceLocal
 import org.openeel.datalayer.school.domain.CheckPersonPermissionUseCase
 import org.openeel.datalayer.school.opds.OpdsFeedDataSourceLocal
 import org.openeel.datalayer.school.opds.OpdsPublicationDataSourceLocal
@@ -69,8 +69,8 @@ class SchoolDataSourceDb(
     private val getAuthenticatedXapiAgentsUseCase = authenticatedXapiAgentsUseCase ?:
         GetAuthenticatedXapiAgentsUseCaseDbImpl(getAuthenticatedPersonUseCase, schoolUrl)
 
-    override val schoolPermissionGrantDataSource: SchoolPermissionGrantDataSourceLocal by lazy {
-        SchoolPermissionGrantDataSourceDb(
+    override val schoolPermissionGrantResource: SchoolPermissionGrantResourceLocal by lazy {
+        SchoolPermissionGrantResourceDb(
             schoolPermissionGrantDao = schoolDb.getSchoolPermissionGrantDao(),
             uidNumberMapper = uidNumberMapper,
             authenticatedUser = requireNotNull(authenticatedUser),

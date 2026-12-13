@@ -1,9 +1,7 @@
-package org.openeel.datalayer.school.model
+package org.openeel.lib.directory.model
 
 import kotlinx.serialization.Serializable
 import org.openeel.lib.directory.ModelWithTimes
-import org.openeel.lib.directory.model.PersonRoleEnum
-import org.openeel.lib.directory.model.StatusEnum
 import org.openeel.lib.serializers.InstantAsISO8601
 import kotlin.time.Clock
 

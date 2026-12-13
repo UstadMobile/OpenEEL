@@ -9,7 +9,7 @@ import org.openeel.lib.directory.resources.InviteResource
 import org.openeel.lib.directory.resources.PersonPasskeyResource
 import org.openeel.lib.directory.resources.PersonPasswordResource
 import org.openeel.lib.directory.resources.PersonQrBadgeResource
-import org.openeel.datalayer.school.SchoolPermissionGrantDataSource
+import org.openeel.lib.directory.resources.SchoolPermissionGrantResource
 import org.openeel.datalayer.school.opds.OpdsFeedDataSource
 import org.openeel.lib.xapi.resources.XapiResource
 import org.openeel.lib.directory.resources.PersonDirectoryResource
@@ -22,7 +22,7 @@ import org.openeel.lib.directory.resources.PersonDirectoryResource
  */
 interface SchoolDataSource {
 
-    val schoolPermissionGrantDataSource: SchoolPermissionGrantDataSource
+    val schoolPermissionGrantResource: SchoolPermissionGrantResource
 
     val personDataSource: PersonDirectoryResource
 

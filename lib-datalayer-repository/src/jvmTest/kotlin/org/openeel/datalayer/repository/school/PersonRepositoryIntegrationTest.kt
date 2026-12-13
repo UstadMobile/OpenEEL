@@ -12,7 +12,7 @@ import org.openeel.lib.dataloadstate.DataLoadParams
 import org.openeel.lib.dataloadstate.DataReadyState
 import org.openeel.lib.dataloadstate.ext.dataOrNull
 import org.openeel.lib.test.clientservertest.clientServerDatasourceTest
-import org.openeel.datalayer.school.SchoolPermissionGrantDataSource
+import org.openeel.lib.directory.resources.SchoolPermissionGrantResource
 import org.openeel.lib.directory.model.Person
 import org.openeel.lib.directory.model.PersonGenderEnum
 import org.openeel.lib.directory.resources.PersonDirectoryResource
@@ -61,9 +61,9 @@ class PersonRepositoryIntegrationTest {
 
                 server.start()
 
-                clients.first().schoolDataSource.schoolPermissionGrantDataSource.list(
+                clients.first().schoolDataSource.schoolPermissionGrantResource.list(
                     loadParams = DataLoadParams(),
-                    params = SchoolPermissionGrantDataSource.GetListParams()
+                    params = SchoolPermissionGrantResource.GetListParams()
                 )
 
                 serverSchoolDataSource.personDataSource.store(
@@ -101,9 +101,9 @@ class PersonRepositoryIntegrationTest {
 
                 server.start()
 
-                clients.first().schoolDataSource.schoolPermissionGrantDataSource.list(
+                clients.first().schoolDataSource.schoolPermissionGrantResource.list(
                     loadParams = DataLoadParams(),
-                    params = SchoolPermissionGrantDataSource.GetListParams()
+                    params = SchoolPermissionGrantResource.GetListParams()
                 )
 
                 serverSchoolDataSource.personDataSource.store(
@@ -251,9 +251,9 @@ class PersonRepositoryIntegrationTest {
                 }
 
                 server.start()
-                clients.first().schoolDataSource.schoolPermissionGrantDataSource.list(
+                clients.first().schoolDataSource.schoolPermissionGrantResource.list(
                     loadParams = DataLoadParams(),
-                    params = SchoolPermissionGrantDataSource.GetListParams()
+                    params = SchoolPermissionGrantResource.GetListParams()
                 )
 
                 serverSchoolDataSource.personDataSource.store(

@@ -7,7 +7,7 @@ import io.ktor.server.routing.Route
 import io.ktor.server.routing.get
 import org.openeel.lib.dataloadstate.DataLoadParams
 import org.openeel.datalayer.SchoolDataSource
-import org.openeel.datalayer.school.SchoolPermissionGrantDataSource
+import org.openeel.lib.directory.resources.SchoolPermissionGrantResource
 import org.openeel.server.util.ext.getUserAccountScope
 import org.openeel.lib.dataloadstate.ktorserver.respondDataLoadState
 
@@ -16,12 +16,12 @@ fun Route.SchoolPermissionGrantRoute(
         call.getUserAccountScope().get()
     },
 ) {
-    get(SchoolPermissionGrantDataSource.ENDPOINT_NAME){
+    get(SchoolPermissionGrantResource.ENDPOINT_NAME){
         call.response.header(HttpHeaders.Vary, HttpHeaders.Authorization)
         call.respondDataLoadState(
-            schoolDataSource(call).schoolPermissionGrantDataSource.list(
+            schoolDataSource(call).schoolPermissionGrantResource.list(
                 loadParams = DataLoadParams(),
-                params = SchoolPermissionGrantDataSource.GetListParams.fromParams(
+                params = SchoolPermissionGrantResource.GetListParams.fromParams(
                     call.request.queryParameters
                 )
             )

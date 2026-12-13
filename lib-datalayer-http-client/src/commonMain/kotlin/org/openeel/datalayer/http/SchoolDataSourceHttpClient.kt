@@ -13,7 +13,7 @@ import org.openeel.datalayer.http.school.PersonDataSourceHttpClient
 import org.openeel.datalayer.http.school.PersonPasskeyResourceHttpClient
 import org.openeel.datalayer.http.school.PersonPasswordResourceHttpClient
 import org.openeel.datalayer.http.school.PersonQrBadgeResourceHttpClient
-import org.openeel.datalayer.http.school.SchoolPermissionGrantDataSourceHttpClient
+import org.openeel.datalayer.http.school.SchoolPermissionGrantResourceHttpClient
 import org.openeel.datalayer.http.school.opds.OpdsFeedDataSourceHttpClient
 import org.openeel.datalayer.http.school.opds.OpdsPublicationDataSourceHttpClient
 import org.openeel.datalayer.http.school.xapi.XapiResourceHttpClient
@@ -27,7 +27,7 @@ import org.openeel.lib.directory.resources.PersonPasskeyResource
 import org.openeel.lib.directory.resources.PersonPasswordResource
 import org.openeel.lib.directory.resources.PersonQrBadgeResource
 import org.openeel.datalayer.school.ReportDataSource
-import org.openeel.datalayer.school.SchoolPermissionGrantDataSource
+import org.openeel.lib.directory.resources.SchoolPermissionGrantResource
 import org.openeel.datalayer.school.opds.OpdsFeedDataSource
 import org.openeel.datalayer.school.opds.OpdsPublicationDataSource
 import org.openeel.datalayer.schooldirectory.SchoolDirectoryEntryResource
@@ -46,8 +46,8 @@ class SchoolDataSourceHttpClient(
     private val opdsPublicationValidationHelper: BaseDataSourceValidationHelper? = null,
 ) : SchoolDataSource {
 
-    override val schoolPermissionGrantDataSource: SchoolPermissionGrantDataSource by lazy {
-        SchoolPermissionGrantDataSourceHttpClient(
+    override val schoolPermissionGrantResource: SchoolPermissionGrantResource by lazy {
+        SchoolPermissionGrantResourceHttpClient(
             schoolUrl = schoolUrl,
             schoolDirectoryEntryResource = schoolDirectoryEntryResource,
             httpClient = httpClient,

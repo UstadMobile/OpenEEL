@@ -11,20 +11,20 @@ import org.openeel.datalayer.db.school.adapters.toEntity
 import org.openeel.datalayer.db.school.adapters.toModel
 import org.openeel.datalayer.db.school.auth.GetAuthenticatedPersonUseCase
 import org.openeel.datalayer.db.school.daos.SchoolPermissionGrantDao
-import org.openeel.datalayer.school.SchoolPermissionGrantDataSource
-import org.openeel.datalayer.school.SchoolPermissionGrantDataSourceLocal
+import org.openeel.lib.directory.resources.SchoolPermissionGrantResource
+import org.openeel.lib.directory.resources.SchoolPermissionGrantResourceLocal
 import org.openeel.datalayer.school.ext.assertPersonHasRole
 import org.openeel.lib.directory.model.PersonRoleEnum
-import org.openeel.datalayer.school.model.SchoolPermissionGrant
+import org.openeel.lib.directory.model.SchoolPermissionGrant
 import org.openeel.lib.directory.paging.IPagingSourceFactory
 import org.openeel.datalayer.shared.paging.map
 
-class SchoolPermissionGrantDataSourceDb(
+class SchoolPermissionGrantResourceDb(
     private val schoolPermissionGrantDao: SchoolPermissionGrantDao,
     private val uidNumberMapper: UidNumberMapper,
     private val authenticatedUser: AuthenticatedUserPrincipalId,
     private val getAuthenticatedPersonUseCase: GetAuthenticatedPersonUseCase,
-) : SchoolPermissionGrantDataSourceLocal {
+) : SchoolPermissionGrantResourceLocal {
 
     override suspend fun store(list: List<SchoolPermissionGrant>) {
         getAuthenticatedPersonUseCase().assertPersonHasRole(PersonRoleEnum.SYSTEM_ADMINISTRATOR)
@@ -50,7 +50,7 @@ class SchoolPermissionGrantDataSourceDb(
 
     override fun listAsPagingSource(
         loadParams: DataLoadParams,
-        params: SchoolPermissionGrantDataSource.GetListParams,
+        params: SchoolPermissionGrantResource.GetListParams,
     ): IPagingSourceFactory<Int, SchoolPermissionGrant> = IPagingSourceFactory {
         schoolPermissionGrantDao.listAsPagingSource(
             uidNum = params.common.guid?.let { uidNumberMapper(it) } ?: 0
@@ -61,7 +61,7 @@ class SchoolPermissionGrantDataSourceDb(
 
     override suspend fun list(
         loadParams: DataLoadParams,
-        params: SchoolPermissionGrantDataSource.GetListParams
+        params: SchoolPermissionGrantResource.GetListParams
     ): DataLoadState<List<SchoolPermissionGrant>> {
         return DataReadyState(
             data = schoolPermissionGrantDao.list(

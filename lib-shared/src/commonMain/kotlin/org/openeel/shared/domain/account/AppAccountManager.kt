@@ -29,7 +29,7 @@ import org.openeel.datalayer.respect.model.SchoolDirectoryEntry
 import org.openeel.datalayer.respect.model.KeycloakUserDirectoryConfig
 import org.openeel.lib.directory.resources.PersonDirectoryResource
 import org.openeel.lib.directory.resources.ext.findByGuid
-import org.openeel.datalayer.school.SchoolPermissionGrantDataSource
+import org.openeel.lib.directory.resources.SchoolPermissionGrantResource
 import org.openeel.lib.directory.model.Person
 import org.openeel.lib.directory.model.PersonRoleEnum
 import org.openeel.libutil.util.putDebugCrashCustomData
@@ -274,8 +274,8 @@ class AppAccountManager(
             )
 
             //Load school permission grants (rules)
-            schoolDataSource.schoolPermissionGrantDataSource.list(
-                DataLoadParams(), SchoolPermissionGrantDataSource.GetListParams()
+            schoolDataSource.schoolPermissionGrantResource.list(
+                DataLoadParams(), SchoolPermissionGrantResource.GetListParams()
             ).dataOrNull() ?: throw IllegalStateException("Could not load permission grants")
         }
 

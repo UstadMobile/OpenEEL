@@ -1,15 +1,15 @@
-package org.openeel.datalayer.school
+package org.openeel.lib.directory.resources
 
 import io.ktor.util.StringValues
 import kotlinx.coroutines.flow.Flow
 import org.openeel.lib.dataloadstate.DataLoadParams
 import org.openeel.lib.dataloadstate.DataLoadState
-import org.openeel.datalayer.school.model.SchoolPermissionGrant
+import org.openeel.lib.directory.model.SchoolPermissionGrant
 import org.openeel.lib.directory.WritableDataSource
 import org.openeel.lib.directory.paging.IPagingSourceFactory
 import org.openeel.lib.directory.params.GetListCommonParams
 
-interface SchoolPermissionGrantDataSource: WritableDataSource<SchoolPermissionGrant> {
+interface SchoolPermissionGrantResource: WritableDataSource<SchoolPermissionGrant> {
 
     data class GetListParams(
         val common: GetListCommonParams = GetListCommonParams(),

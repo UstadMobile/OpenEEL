@@ -2,7 +2,7 @@ package org.openeel.datalayer.db.school.adapters
 
 import org.openeel.datalayer.UidNumberMapper
 import org.openeel.datalayer.db.school.entities.SchoolPermissionGrantEntity
-import org.openeel.datalayer.school.model.SchoolPermissionGrant
+import org.openeel.lib.directory.model.SchoolPermissionGrant
 
 fun SchoolPermissionGrantEntity.toModel(): SchoolPermissionGrant {
     return SchoolPermissionGrant(

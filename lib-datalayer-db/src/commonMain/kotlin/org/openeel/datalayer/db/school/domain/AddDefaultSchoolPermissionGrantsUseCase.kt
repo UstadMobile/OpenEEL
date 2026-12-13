@@ -5,7 +5,7 @@ import org.openeel.datalayer.db.SchoolDatabase
 import org.openeel.datalayer.db.school.adapters.toEntity
 import org.openeel.lib.directory.model.PermissionFlags
 import org.openeel.lib.directory.model.PersonRoleEnum
-import org.openeel.datalayer.school.model.SchoolPermissionGrant
+import org.openeel.lib.directory.model.SchoolPermissionGrant
 
 /**
  * Add Default School Permission Grants for each person role.

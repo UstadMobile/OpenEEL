@@ -9,7 +9,7 @@ import org.openeel.lib.directory.resources.PersonPasskeyResourceLocal
 import org.openeel.lib.directory.resources.PersonPasswordResourceLocal
 import org.openeel.lib.directory.resources.PersonQrCodeBadgeResourceLocal
 import org.openeel.datalayer.school.ReportDataSourceLocal
-import org.openeel.datalayer.school.SchoolPermissionGrantDataSourceLocal
+import org.openeel.lib.directory.resources.SchoolPermissionGrantResourceLocal
 import org.openeel.datalayer.school.opds.OpdsFeedDataSourceLocal
 import org.openeel.lib.xapi.resources.local.XapiResourceLocal
 
@@ -20,7 +20,7 @@ import org.openeel.lib.xapi.resources.local.XapiResourceLocal
  */
 interface SchoolDataSourceLocal: SchoolDataSource {
 
-    override val schoolPermissionGrantDataSource: SchoolPermissionGrantDataSourceLocal
+    override val schoolPermissionGrantResource: SchoolPermissionGrantResourceLocal
 
     override val personDataSource: PersonDataSourceLocal
 
