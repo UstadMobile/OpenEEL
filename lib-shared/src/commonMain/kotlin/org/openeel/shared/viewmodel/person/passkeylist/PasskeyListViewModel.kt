@@ -13,6 +13,7 @@ import org.koin.core.component.inject
 import org.koin.core.scope.Scope
 import org.openeel.credentials.passkey.CheckPasskeySupportUseCase
 import org.openeel.credentials.passkey.CreatePasskeyUseCase
+import org.openeel.datalayer.ext.rpIdOrNull
 import org.openeel.lib.dataloadstate.DataLoadState
 import org.openeel.lib.dataloadstate.DataLoadingState
 import org.openeel.datalayer.school.adapters.toPersonPasskey
@@ -116,7 +117,8 @@ class PasskeyListViewModel(
             try {
                 val accountAndPerson = accountManager.selectedAccountAndPersonFlow.first()
                 val username = accountAndPerson?.person?.username ?: return@launch
-                val rpId = accountAndPerson.session.account.school.rpId ?: return@launch
+                val rpId =  accountAndPerson.session.account.directoryConfig
+                    .rpIdOrNull() ?: return@launch
                 val passkeyResult = createPasskeyUseCase?.invoke(
                     request = CreatePasskeyUseCase.Request(
                         personUid = accountAndPerson.person.guid,

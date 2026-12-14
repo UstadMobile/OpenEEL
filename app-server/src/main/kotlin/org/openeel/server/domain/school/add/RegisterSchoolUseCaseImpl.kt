@@ -92,6 +92,7 @@ class RegisterSchoolUseCaseImpl(
                         inDirectoryUrl = request.inDirectoryUrl,
                         directory = OpenEELDirectoryConfig(
                             apiUrl = Url("${request.schoolUrl}/api/school/respect"),
+                            rpId = parsedUrl.host,
                         )
                     ),
                     dbUrl = parsedUrl.sanitizedForFilename(),

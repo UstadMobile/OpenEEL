@@ -65,7 +65,7 @@ class LoginSelectClassViewModel(
 
     private val schoolDataSource: SchoolDataSource by inject()
 
-    val schoolUrl = accountManager.activeAccount?.school?.self
+    val schoolUrl = accountManager.activeAccount?.schoolUrl
         ?: throw IllegalStateException("No active school")
 
     private val pagingSourceHolder = PagingSourceFactoryHolder {

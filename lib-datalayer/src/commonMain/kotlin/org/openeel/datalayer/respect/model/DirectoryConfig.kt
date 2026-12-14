@@ -5,6 +5,11 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 
+/**
+ * Configuration for the [org.openeel.lib.directory.OpenEelDirectory] to use. The configuration
+ * should contain sufficient information for the implementation to instantiate an instance of
+ * [org.openeel.lib.directory.OpenEelDirectory].
+ */
 @Serializable
 sealed interface DirectoryConfig {
 
@@ -27,6 +32,7 @@ enum class DirectoryConfigTypeEnum {
 data class OpenEELDirectoryConfig(
     override val directoryType: DirectoryConfigTypeEnum = DirectoryConfigTypeEnum.OPENEEL,
     val apiUrl: Url,
+    val rpId: String?,
 ): DirectoryConfig
 
 /**

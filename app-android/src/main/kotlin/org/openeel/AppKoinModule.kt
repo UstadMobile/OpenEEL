@@ -336,6 +336,7 @@ import org.openeel.shared.viewmodel.scanqrcode.ScanQRCodeViewModel
 import org.openeel.shared.domain.navigation.deferreddeeplink.GetDeferredDeepLinkUseCaseAndroid
 import org.openeel.shared.domain.navigation.onappstart.NavigateOnAppStartUseCase
 import org.openeel.shared.domain.opds.getxapiactivityid.GetXapiActivityForPublicationUseCase
+import org.openeel.shared.domain.school.GetSchoolNameUseCase
 import org.openeel.shared.viewmodel.statement.detail.RawStatementViewModel
 import org.openeel.shared.viewmodel.statement.detail.StatementDetailViewModel
 import org.openeel.shared.viewmodel.statement.list.StatementListViewModel
@@ -966,6 +967,13 @@ val appKoinModule = module {
      * can be shared
      */
     scope<SchoolDirectoryEntry> {
+        scoped<GetSchoolNameUseCase> {
+            GetSchoolNameUseCase(
+                schoolUrl = SchoolDirectoryEntryScopeId.parse(id).schoolUrl,
+                schoolDirectoryDataSource = get(),
+            )
+        }
+
         scoped<LaunchOpenIdAuthorizationUseCase> {
             LaunchOpenIdAuthorizationUseCaseAndroid(
                 schoolUrl = SchoolDirectoryEntryScopeId.parse(id).schoolUrl,
@@ -1140,7 +1148,7 @@ val appKoinModule = module {
 
         scoped<KeycloakPersonDirectoryResource> {
             val account = get<AppAccountManager>().accounts.value.firstOrNull()
-            val config = account?.school?.directory as? KeycloakDirectoryConfig
+            val config = account?.directoryConfig as? KeycloakDirectoryConfig
                 ?: error(" directory is not configured ")
             KeycloakPersonDirectoryResource(
                 config = config,
@@ -1151,7 +1159,7 @@ val appKoinModule = module {
 
         scoped<PersonDirectoryResource> {
             val account = get<AppAccountManager>().accounts.value.firstOrNull()
-            if (account?.school?.directory is KeycloakDirectoryConfig) {
+            if (account?.directoryConfig is KeycloakDirectoryConfig) {
                 get<KeycloakPersonDirectoryResource>()
             } else {
                 get<OpenEelDirectory>().personDirectoryResource

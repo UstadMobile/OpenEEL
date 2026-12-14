@@ -164,6 +164,7 @@ class ClientServerDataSourceTestBuilder internal constructor(
         stored = Clock.System.now(),
         directory = OpenEELDirectoryConfig(
             apiUrl = schoolUrl.appendEndpointSegments("api/school/respect"),
+            rpId = schoolUrl.host,
         )
     )
 

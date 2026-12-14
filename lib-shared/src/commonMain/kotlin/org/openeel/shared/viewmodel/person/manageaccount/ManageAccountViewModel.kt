@@ -18,6 +18,7 @@ import org.openeel.lib.dataloadstate.DataLoadParams
 import org.openeel.lib.dataloadstate.DataLoadState
 import org.openeel.lib.dataloadstate.DataLoadingState
 import org.openeel.datalayer.db.school.ext.isStudent
+import org.openeel.datalayer.ext.rpIdOrNull
 import org.openeel.lib.dataloadstate.ext.dataOrNull
 import org.openeel.datalayer.school.adapters.toPersonPasskey
 import org.openeel.lib.directory.resources.findByPersonGuidAsFlow
@@ -359,8 +360,8 @@ class ManageAccountViewModel(
                 CreatePasskeyUseCase.Request(
                     personUid = uiState.value.selectedAccount?.person?.guid ?: return@launch,
                     username = uiState.value.selectedAccount?.person?.username ?: return@launch,
-                    rpId = uiState.value.selectedAccount?.session?.account?.school?.rpId
-                        ?: return@launch
+                    rpId = uiState.value.selectedAccount?.session?.account?.directoryConfig
+                        ?.rpIdOrNull() ?: return@launch
                 )
             )
 

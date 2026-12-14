@@ -93,8 +93,9 @@ class SharedDevicesSettingsViewModel(
 
     private val currentDeviceGuid = settings.getStringOrNull(CURRENT_DEVICE_GUID)
 
-    val schoolUrl = accountManager.activeAccount?.school?.self
+    val schoolUrl = accountManager.activeAccount?.schoolUrl
         ?: throw IllegalStateException("No active school")
+
     init {
         _appUiState.update {
             it.copy(

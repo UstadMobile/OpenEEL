@@ -87,7 +87,7 @@ class TeacherPinConfirmationViewModel(
         val settingsWithPin = uiStateVal.settings.dataOrNull() ?: return
         viewModelScope.launch {
             if (settingsWithPin.pin == uiStateVal.pin) {
-                val schoolUrl = accountManager.activeAccount?.school?.self
+                val schoolUrl = accountManager.activeAccount?.schoolUrl
                 schoolUrl?.let { url ->
                     _navCommandFlow.tryEmit(
                         NavCommand.Navigate(LoginScreen.create(url, true))

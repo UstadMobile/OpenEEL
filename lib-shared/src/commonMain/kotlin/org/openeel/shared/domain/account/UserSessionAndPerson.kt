@@ -39,7 +39,7 @@ data class UserSessionAndPerson(
         get() = session.account.userGuid != person.guid
 
     val xapiAgent: XapiAgent
-        get() = person.asXapiAgent(session.account.school.self)
+        get() = person.asXapiAgent(session.account.schoolUrl)
 
     /**
      * When this session is a Shared Device Account and no student account has been selected yet.

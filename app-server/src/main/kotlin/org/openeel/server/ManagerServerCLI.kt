@@ -116,7 +116,8 @@ fun managerServerMain(ns: Namespace) {
                                         ?.let { endpoint ->
                                             KeycloakDirectoryConfig(endpoint = Url(endpoint))
                                         } ?: OpenEELDirectoryConfig(
-                                            apiUrl = schoolBaseUrl.appendEndpointSegments("api/school/respect")
+                                            apiUrl = schoolBaseUrl.appendEndpointSegments("api/school/respect"),
+                                            rpId = rpId,
                                         ),
                                     lastModified = Clock.System.now(),
                                     stored = Clock.System.now(),

@@ -25,7 +25,7 @@ import org.openeel.lib.dataloadstate.DataLoadParams
 import org.openeel.datalayer.SchoolDirectoryDataSource
 import org.openeel.lib.dataloadstate.ext.dataOrNull
 import org.openeel.datalayer.respect.model.SchoolDirectoryEntry
-import org.openeel.datalayer.respect.model.KeycloakDirectoryConfig
+import org.openeel.datalayer.respect.model.OpenEELDirectoryConfig
 import org.openeel.lib.directory.resources.PersonDirectoryResource
 import org.openeel.lib.directory.resources.ext.findByGuid
 import org.openeel.lib.directory.resources.SchoolPermissionGrantResource
@@ -96,16 +96,6 @@ class AppAccountManager(
     val selectedAccountAndPersonFlow: Flow<UserSessionAndPerson?> = channelFlow {
         _activeSession.collectLatest { session ->
             if(session != null) {
-                val externalPerson = session.account.externalPerson
-                if (externalPerson != null) {
-                    send(
-                        element = UserSessionAndPerson(
-                            session = session,
-                            person = externalPerson
-                        )
-                    )
-                    return@collectLatest
-                }
                 val accountScope = getOrCreateAccountScope(session.account)
                 val openEelDirectory: OpenEelDirectory = accountScope.get()
 
@@ -175,7 +165,7 @@ class AppAccountManager(
 
         val userAccount = UserAccount(
             userGuid = authResponse.person.guid,
-            school = schoolDirectoryEntry,
+            schoolUrl = schoolUrl,
             directoryConfig = schoolDirectoryEntry.directory,
             xapiConfig = XapiConfig(apiUrl = schoolDirectoryEntry.xapi),
         )
@@ -198,12 +188,9 @@ class AppAccountManager(
             session = UserSession(
                 account = UserAccount(
                     userGuid = authResponse.person.guid,
-                    school = schoolDirectoryEntry,
+                    schoolUrl = schoolUrl,
                     directoryConfig = schoolDirectoryEntry.directory,
                     xapiConfig = XapiConfig(apiUrl = schoolDirectoryEntry.xapi),
-                    externalPerson = authResponse.person.takeIf {
-                        schoolDirectoryEntry.directory is KeycloakDirectoryConfig
-                    },
                 ),
                 profilePersonUid = null,
             ),
@@ -244,8 +231,7 @@ class AppAccountManager(
             session = UserSession(
                 account = UserAccount(
                     userGuid = authResponse.person.guid,
-                    school = schoolDirectoryEntry,
-                    authorityUrl = schoolUrl,
+                    schoolUrl = schoolUrl,
                     directoryConfig = schoolDirectoryEntry.directory,
                     xapiConfig = XapiConfig(apiUrl = schoolDirectoryEntry.xapi),
                 ),
@@ -262,14 +248,15 @@ class AppAccountManager(
     ) {
         val schoolScope: Scope = getKoin().getOrCreateScope<SchoolDirectoryEntry>(
             SchoolDirectoryEntryScopeId(
-                schoolUrl = session.account.school.self, accountPrincipalId = null,
+                schoolUrl = session.account.schoolUrl,
+                accountPrincipalId = null,
             ).scopeId
         )
         tokenManager.storeToken(session.account.scopeId, authResponse.token)
 
         val accountScope = getOrCreateAccountScope(session.account)
 
-        if (session.account.externalPerson == null) {
+        if (session.account.directoryConfig is OpenEELDirectoryConfig) {
             val openEelDirectory: OpenEelDirectory = accountScope.get()
 
             //Ensure the active user is loaded into the database
@@ -335,13 +322,13 @@ class AppAccountManager(
         settings[SETTINGS_KEY_STORED_ACCOUNTS] = json.encodeToString(storedAccountsToCommit)
 
         val accountsOnRealmScope = accounts.value.count {
-            it.school.self == account.school.self
+            it.schoolUrl == account.schoolUrl
         }
 
         if(accountsOnRealmScope == 0) {
             //close it
             val schoolScopeId = SchoolDirectoryEntryScopeId(
-                schoolUrl = account.school.self, accountPrincipalId = null
+                schoolUrl = account.schoolUrl, accountPrincipalId = null
             )
             val schoolScope = getKoin().getScopeOrNull(schoolScopeId.scopeId)
             schoolScope?.close()
@@ -398,7 +385,7 @@ class AppAccountManager(
     }
 
     fun requireActiveSchoolUrl(): Url {
-        return activeAccount?.school?.self
+        return activeAccount?.schoolUrl
             ?: throw IllegalStateException("require school url for active account: no account selected")
     }
 

@@ -4,29 +4,33 @@ import io.ktor.http.Url
 import kotlinx.serialization.Serializable
 import org.openeel.datalayer.AuthenticatedUserPrincipalId
 import org.openeel.datalayer.respect.model.DirectoryConfig
-import org.openeel.datalayer.respect.model.SchoolDirectoryEntry
-import org.openeel.lib.directory.model.Person
 import org.openeel.shared.util.di.UserAccountScopeId
 
 /**
- * Represents a single Respect account
+ * Represents a single OpenEEL account.
  *
  * The Account Manager can provide a Koin Scope for a given account.
  *
- * @property userGuid the guid for this user as per Person.guid .
+ * @property userGuid the string guid for this user as per Person.guid .
+ * @property schoolUrl will be
+ *            OpenEel built-in directory: openeel server base url (e.g. before respect/ext etc)
+ *            External xAPI server using oAUTH/OpenID: the xAPI Url
+ *            Google drive: Google Drive share base folder/params
+ *
+ *            A URL that is consistent that points to the given list of students/teachers/classes etc
+ *
+ *            It may or may not be possible to auto detect DirectoryConfig and XapiConfig based on
+ *            the URL.
+ * @property directoryConfig configuration for the [org.openeel.lib.directory.OpenEelDirectory] for
+ *           this account.
+ * @property xapiConfig configuration for the [org.openeel.lib.xapi.resources.XapiResource].
  */
 @Serializable
 data class UserAccount(
     val userGuid: String,
-    val authorityUrl: Url = Url("http://authority.example.org/"),
+    val schoolUrl: Url,
     val directoryConfig: DirectoryConfig,
     val xapiConfig: XapiConfig,
-
-    @Deprecated("Should be based on directory config")
-    val school: SchoolDirectoryEntry,
-
-    @Deprecated("Should never have existed")
-    val externalPerson: Person? = null,
 ) {
 
     /**
@@ -34,8 +38,8 @@ data class UserAccount(
      */
     val scopeId: String
         get() = UserAccountScopeId(
-            school.self,
-            AuthenticatedUserPrincipalId(userGuid),
+            schoolUrl = schoolUrl,
+            accountPrincipalId = AuthenticatedUserPrincipalId(userGuid),
         ).scopeId
 
 }

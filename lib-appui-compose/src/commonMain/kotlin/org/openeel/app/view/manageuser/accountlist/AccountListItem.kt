@@ -45,7 +45,7 @@ fun AccountListItem(
         supportingContent = {
             Column(modifier = Modifier.fillMaxWidth()) {
                 val countryFlag = rememberCountryFlagEmoji(
-                    account.session.account.school.self
+                    account.session.account.schoolUrl
                 )
 
                 FlowRow(
@@ -73,7 +73,7 @@ fun AccountListItem(
                         )
 
                         Text(
-                            text = account.session.account.school.self.toString(),
+                            text = account.session.account.schoolUrl.toString(),
                             maxLines = 1,
                             modifier = Modifier.padding(start = 8.dp)
                         )

@@ -19,6 +19,7 @@ import org.openeel.lib.dataloadstate.ext.dataOrNull
 import org.openeel.lib.dataloadstate.ext.map
 import org.openeel.lib.directory.OpenEelDirectory
 import org.openeel.shared.domain.account.AppAccountManager
+import org.openeel.shared.domain.school.GetSchoolNameUseCase
 import org.openeel.shared.generated.resources.Res
 import org.openeel.shared.generated.resources.school
 import org.openeel.shared.navigation.NavCommand
@@ -41,6 +42,8 @@ class SchoolSettingsViewModel(
 
     private val openEelDirectory: OpenEelDirectory by inject()
 
+    private val getSchoolNameUseCase: GetSchoolNameUseCase by inject()
+
     private val _uiState = MutableStateFlow(SchoolSettingsUiState())
 
     val uiState = _uiState.asStateFlow()
@@ -55,7 +58,7 @@ class SchoolSettingsViewModel(
 
 
         viewModelScope.launch {
-            val schoolName = accountManager.activeAccount?.school?.name?.asUiText()
+            val schoolName = getSchoolNameUseCase()?.asUiText()
             _uiState.update { prev ->
                 prev.copy(
                     schoolName = schoolName

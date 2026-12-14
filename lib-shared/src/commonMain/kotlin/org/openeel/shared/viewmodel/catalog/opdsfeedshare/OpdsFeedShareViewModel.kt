@@ -77,7 +77,7 @@ class OpdsFeedShareViewModel(
             )
 
         val createPlaylistShareLinkUseCase = CreatePlaylistShareLinkUseCase(
-            schoolUrl = activeAccount.school.self
+            schoolUrl = activeAccount.schoolUrl
         )
 
         val shareUrl = createPlaylistShareLinkUseCase(route.playlistUrl).toString()

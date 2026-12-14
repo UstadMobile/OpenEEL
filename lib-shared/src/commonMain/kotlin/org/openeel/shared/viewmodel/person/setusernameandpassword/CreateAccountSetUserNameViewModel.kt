@@ -234,7 +234,7 @@ class CreateAccountSetUserNameViewModel(
                     usernameErr = usernameValidation.errorMessage?.asUiText()
                 )
             }
-            val schoolUrl = accountManager.activeAccount?.school?.self
+            val schoolUrl = accountManager.activeAccount?.schoolUrl
 
             if (usernameValidation.errorMessage == null) {
                 _navCommandFlow.tryEmit(

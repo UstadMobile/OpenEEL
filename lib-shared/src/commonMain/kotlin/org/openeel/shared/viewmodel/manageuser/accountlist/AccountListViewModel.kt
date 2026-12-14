@@ -166,7 +166,7 @@ class AccountListViewModel(
                         accounts = storedAccountList.map {
                             UserSessionAndPerson(
                                 session = UserSession(it, null),
-                                person = it.externalPerson ?: Person(
+                                person = Person(
                                     guid = it.userGuid,
                                     givenName = "",
                                     familyName = "",
@@ -178,7 +178,7 @@ class AccountListViewModel(
                     )
                 }
 
-                storedAccountList.filter { it.externalPerson == null }.forEach { account ->
+                storedAccountList.forEach { account ->
                     this@launch.launch {
                         val accountScope = appAccountManager.getOrCreateAccountScope(account)
                         val openEelDirectory: OpenEelDirectory = accountScope.get()
@@ -214,10 +214,6 @@ class AccountListViewModel(
         appAccountManager.switchAccount(account)
 
         viewModelScope.launch {
-            if (account.externalPerson != null) {
-                _navCommandFlow.tryEmit(NavCommand.Navigate(Home, clearBackStack = true))
-                return@launch
-            }
             val accountScope = appAccountManager.getOrCreateAccountScope(account)
             val person = accountScope.get<OpenEelDirectory>().personDirectoryResource.findByGuid(
                 loadParams = DataLoadParams(onlyIfCached = true),

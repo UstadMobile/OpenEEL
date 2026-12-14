@@ -40,6 +40,7 @@ import org.openeel.libutil.util.time.systemTimeInMillis
 import org.openeel.shared.domain.account.AppAccountManager
 import org.openeel.shared.domain.clipboard.SetClipboardStringUseCase
 import org.openeel.shared.domain.createlink.CreateInviteLinkUseCase
+import org.openeel.shared.domain.school.GetSchoolNameUseCase
 import org.openeel.shared.generated.resources.Res
 import org.openeel.shared.generated.resources.invitation
 import org.openeel.shared.generated.resources.add_shared_school_device
@@ -109,6 +110,8 @@ class InvitePersonViewModel(
 
     private val getWritableRolesListUseCase: GetWritableRolesListUseCase by inject()
 
+    private val getSchoolNameUseCase: GetSchoolNameUseCase by inject()
+
     init {
         val isSharedDeviceMode = when (val options = route.invitePersonOptions) {
             is InvitePerson.NewUserInviteOptions -> {
@@ -145,7 +148,7 @@ class InvitePersonViewModel(
                 it.copy(
                     roleOptions =  writableRoles,
                     selectedRole = selectedRole,
-                    schoolName = accountManager.activeAccount?.school?.name?.asUiText()
+                    schoolName = getSchoolNameUseCase()?.asUiText()
                 )
             }
 
