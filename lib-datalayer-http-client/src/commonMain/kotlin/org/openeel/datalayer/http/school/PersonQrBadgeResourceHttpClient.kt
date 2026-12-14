@@ -18,21 +18,19 @@ import org.openeel.datalayer.ext.getDataLoadResultAsFlow
 import org.openeel.datalayer.ext.useTokenProvider
 import org.openeel.datalayer.http.ext.appendCommonListParams
 import org.openeel.datalayer.http.ext.appendIfNotNull
-import org.openeel.datalayer.http.ext.respectEndpointUrl
 import org.openeel.lib.directory.resources.PersonQrBadgeResource
 import org.openeel.lib.directory.model.PersonQrBadge
-import org.openeel.datalayer.schooldirectory.SchoolDirectoryEntryResource
 import org.openeel.lib.directory.params.GetListCommonParams
+import org.openeel.libutil.ext.appendEndpointSegments
 
 class PersonQrBadgeResourceHttpClient(
-    override val schoolUrl: Url,
-    override val schoolDirectoryEntryResource: SchoolDirectoryEntryResource,
+    private val apiUrl: Url,
     private val httpClient: HttpClient,
     private val tokenProvider: AuthTokenProvider,
-) : PersonQrBadgeResource, SchoolUrlBasedDataSource {
+) : PersonQrBadgeResource {
 
-    private suspend fun PersonQrBadgeResource.GetListParams.urlWithParams(): Url {
-        return URLBuilder(respectEndpointUrl(PersonQrBadgeResource.ENDPOINT_NAME)).apply {
+    private fun PersonQrBadgeResource.GetListParams.urlWithParams(): Url {
+        return URLBuilder(apiUrl.appendEndpointSegments(PersonQrBadgeResource.ENDPOINT_NAME)).apply {
             parameters.appendCommonListParams(common)
             parameters.appendIfNotNull(PersonQrBadgeResource.PARAM_QRCODE_URL, qrCodeUrl?.toString())
         }.build()
@@ -81,7 +79,7 @@ class PersonQrBadgeResourceHttpClient(
 
     override suspend fun store(list: List<PersonQrBadge>) {
         httpClient.post(
-            respectEndpointUrl(PersonQrBadgeResource.ENDPOINT_NAME)
+            apiUrl.appendEndpointSegments(PersonQrBadgeResource.ENDPOINT_NAME)
         ) {
             useTokenProvider(tokenProvider)
             contentType(ContentType.Application.Json)

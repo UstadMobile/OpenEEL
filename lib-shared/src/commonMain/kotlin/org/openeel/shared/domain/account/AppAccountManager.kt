@@ -37,6 +37,7 @@ import org.openeel.shared.domain.account.gettokenanduser.GetTokenAndUserProfileW
 import org.openeel.shared.domain.account.invite.RedeemInviteUseCase
 import org.openeel.shared.domain.school.MakeSchoolPathDirUseCase
 import org.openeel.shared.util.di.SchoolDirectoryEntryScopeId
+import org.openeel.shared.util.di.UserAccountScopeId
 import org.openeel.shared.util.ext.isSameAccount
 
 /**
@@ -388,6 +389,16 @@ class AppAccountManager(
         return activeAccount?.schoolUrl
             ?: throw IllegalStateException("require school url for active account: no account selected")
     }
+
+    fun getAccountByScope(
+        userAccountScopeId: UserAccountScopeId
+    ): UserAccount {
+        return accounts.value.firstOrNull {
+            it.schoolUrl == userAccountScopeId.schoolUrl &&
+                    it.userGuid == userAccountScopeId.accountPrincipalId?.guid
+        } ?: throw IllegalArgumentException("Account not found $userAccountScopeId")
+    }
+
 
     /**
      * Sometimes the active person is NOT the account holder; e.g.:

@@ -19,24 +19,22 @@ import org.openeel.datalayer.ext.getDataLoadResultAsFlow
 import org.openeel.datalayer.ext.useTokenProvider
 import org.openeel.datalayer.http.ext.appendCommonListParams
 import org.openeel.datalayer.http.ext.appendIfNotNull
-import org.openeel.datalayer.http.ext.respectEndpointUrl
 import org.openeel.datalayer.http.shared.paging.OffsetLimitHttpPagingSource
 import org.openeel.lib.directory.resources.ClassDirectoryResource
 import org.openeel.lib.directory.resources.ClassDirectoryResource.Companion.PARAM_NAME_INVITE_CODE
 import org.openeel.lib.directory.model.Clazz
-import org.openeel.datalayer.schooldirectory.SchoolDirectoryEntryResource
 import org.openeel.lib.directory.paging.IPagingSourceFactory
 import org.openeel.lib.directory.params.GetListCommonParams
+import org.openeel.libutil.ext.appendEndpointSegments
 
 class ClassDirectoryResourceHttpClient(
-    override val schoolUrl: Url,
-    override val schoolDirectoryEntryResource: SchoolDirectoryEntryResource,
+    private val apiUrl: Url,
     private val httpClient: HttpClient,
     private val tokenProvider: AuthTokenProvider,
-) : ClassDirectoryResource, SchoolUrlBasedDataSource {
+) : ClassDirectoryResource {
 
-    private suspend fun ClassDirectoryResource.GetListParams.urlWithParams(): Url {
-        return URLBuilder(respectEndpointUrl(ClassDirectoryResource.ENDPOINT_NAME))
+    private fun ClassDirectoryResource.GetListParams.urlWithParams(): Url {
+        return URLBuilder(apiUrl.appendEndpointSegments(ClassDirectoryResource.ENDPOINT_NAME))
             .apply {
                 parameters.appendCommonListParams(common)
                 parameters.appendIfNotNull(PARAM_NAME_INVITE_CODE, inviteGuid)
@@ -101,7 +99,7 @@ class ClassDirectoryResourceHttpClient(
 
     override suspend fun store(list: List<Clazz>) {
         httpClient.post(
-            respectEndpointUrl(ClassDirectoryResource.ENDPOINT_NAME)
+            apiUrl.appendEndpointSegments(ClassDirectoryResource.ENDPOINT_NAME)
         ) {
             useTokenProvider(tokenProvider)
             contentType(ContentType.Application.Json)

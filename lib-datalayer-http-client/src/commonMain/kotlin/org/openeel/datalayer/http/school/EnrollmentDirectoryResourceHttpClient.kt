@@ -21,24 +21,22 @@ import org.openeel.datalayer.ext.getDataLoadResultAsFlow
 import org.openeel.datalayer.ext.useTokenProvider
 import org.openeel.datalayer.http.ext.appendCommonListParams
 import org.openeel.datalayer.http.ext.appendIfNotNull
-import org.openeel.datalayer.http.ext.respectEndpointUrl
 import org.openeel.datalayer.http.shared.paging.OffsetLimitHttpPagingSource
 import org.openeel.lib.directory.resources.EnrollmentDirectoryResource
 import org.openeel.lib.directory.model.Enrollment
-import org.openeel.datalayer.schooldirectory.SchoolDirectoryEntryResource
 import org.openeel.datalayer.shared.DataLayerTags.TAG_DATALAYER
 import org.openeel.lib.directory.paging.IPagingSourceFactory
 import org.openeel.lib.directory.params.GetListCommonParams
+import org.openeel.libutil.ext.appendEndpointSegments
 
 class EnrollmentDirectoryResourceHttpClient(
-    override val schoolUrl: Url,
-    override val schoolDirectoryEntryResource: SchoolDirectoryEntryResource,
+    private val apiUrl: Url,
     private val httpClient: HttpClient,
     private val tokenProvider: AuthTokenProvider,
-): EnrollmentDirectoryResource, SchoolUrlBasedDataSource {
+): EnrollmentDirectoryResource {
 
-    private suspend fun EnrollmentDirectoryResource.GetListParams.urlWithParams(): Url {
-        return URLBuilder(respectEndpointUrl(EnrollmentDirectoryResource.ENDPOINT_NAME))
+    private fun EnrollmentDirectoryResource.GetListParams.urlWithParams(): Url {
+        return URLBuilder(apiUrl.appendEndpointSegments(EnrollmentDirectoryResource.ENDPOINT_NAME))
             .apply {
                 parameters.appendCommonListParams(common)
                 parameters.appendIfNotNull(DataLayerParams.FILTER_BY_CLASS_UID, classUid)
@@ -112,7 +110,7 @@ class EnrollmentDirectoryResourceHttpClient(
     }
 
     override suspend fun store(list: List<Enrollment>) {
-        val url = respectEndpointUrl(EnrollmentDirectoryResource.ENDPOINT_NAME)
+        val url = apiUrl.appendEndpointSegments(EnrollmentDirectoryResource.ENDPOINT_NAME)
         val response = httpClient.post(url) {
             useTokenProvider(tokenProvider)
             contentType(ContentType.Application.Json)

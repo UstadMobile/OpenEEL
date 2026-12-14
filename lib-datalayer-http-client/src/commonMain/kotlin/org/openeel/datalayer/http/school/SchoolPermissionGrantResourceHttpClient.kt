@@ -25,16 +25,16 @@ import org.openeel.lib.directory.model.SchoolPermissionGrant
 import org.openeel.datalayer.schooldirectory.SchoolDirectoryEntryResource
 import org.openeel.lib.directory.paging.IPagingSourceFactory
 import org.openeel.lib.directory.params.GetListCommonParams
+import org.openeel.libutil.ext.appendEndpointSegments
 
 class SchoolPermissionGrantResourceHttpClient(
-    override val schoolUrl: Url,
-    override val schoolDirectoryEntryResource: SchoolDirectoryEntryResource,
+    private val apiUrl: Url,
     private val httpClient: HttpClient,
     private val tokenProvider: AuthTokenProvider,
-) : SchoolPermissionGrantResource, SchoolUrlBasedDataSource {
+) : SchoolPermissionGrantResource {
 
-    private suspend fun SchoolPermissionGrantResource.GetListParams.urlWithParams(): Url {
-        return URLBuilder(respectEndpointUrl(SchoolPermissionGrantResource.ENDPOINT_NAME))
+    private fun SchoolPermissionGrantResource.GetListParams.urlWithParams(): Url {
+        return URLBuilder(apiUrl.appendEndpointSegments(SchoolPermissionGrantResource.ENDPOINT_NAME))
             .apply {
                 parameters.appendCommonListParams(common)
             }
@@ -95,7 +95,7 @@ class SchoolPermissionGrantResourceHttpClient(
 
     override suspend fun store(list: List<SchoolPermissionGrant>) {
         httpClient.post(
-            respectEndpointUrl(SchoolPermissionGrantResource.ENDPOINT_NAME)
+            apiUrl.appendEndpointSegments(SchoolPermissionGrantResource.ENDPOINT_NAME)
         ) {
             useTokenProvider(tokenProvider)
             contentType(ContentType.Application.Json)

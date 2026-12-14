@@ -81,6 +81,7 @@ class ClientServerDataSourceTestBuilder internal constructor(
     val port = findFreePort()
 
     val schoolUrl = Url("http://localhost:$port/")
+    val respectApiUrl = schoolUrl.appendEndpointSegments("api/school/respect")
 
     val serverSchoolSourceAndDb = newLocalSchoolDatabase(
         serverDir, stringHasher, adminUserId
@@ -163,7 +164,7 @@ class ClientServerDataSourceTestBuilder internal constructor(
         lastModified = Clock.System.now(),
         stored = Clock.System.now(),
         directory = OpenEELDirectoryConfig(
-            apiUrl = schoolUrl.appendEndpointSegments("api/school/respect"),
+            apiUrl = respectApiUrl,
             rpId = schoolUrl.host,
         )
     )
@@ -237,8 +238,7 @@ class ClientServerDataSourceTestBuilder internal constructor(
         )
 
         val openEelDirectoryRemote = OpenEelDirectoryHttpClient(
-            schoolUrl = schoolUrl,
-            schoolDirectoryEntryResource = clientAppDataSource.schoolDirectoryEntryResource,
+            apiUrl = respectApiUrl,
             httpClient = httpClient,
             tokenProvider = { AuthToken(token, systemTimeInMillis(), 3600) },
         )

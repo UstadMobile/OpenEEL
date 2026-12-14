@@ -16,22 +16,20 @@ import org.openeel.datalayer.ext.getAsDataLoadState
 import org.openeel.datalayer.ext.getDataLoadResultAsFlow
 import org.openeel.datalayer.ext.useTokenProvider
 import org.openeel.datalayer.http.ext.appendIfNotNull
-import org.openeel.datalayer.http.ext.respectEndpointUrl
 import org.openeel.lib.directory.resources.PersonDirectoryResource
 import org.openeel.lib.directory.model.Person
-import org.openeel.datalayer.schooldirectory.SchoolDirectoryEntryResource
+import org.openeel.libutil.ext.appendEndpointSegments
 
 class PersonDataSourceHttpClient(
-    override val schoolUrl: Url,
-    override val schoolDirectoryEntryResource: SchoolDirectoryEntryResource,
+    private val apiUrl: Url,
     private val httpClient: HttpClient,
     private val tokenProvider: AuthTokenProvider,
-) : PersonDirectoryResource, SchoolUrlBasedDataSource {
+) : PersonDirectoryResource {
 
     override fun isReadOnly(): Boolean = false
 
-    private suspend fun PersonDirectoryResource.GetListParams.urlWithParams(): Url {
-        return URLBuilder(respectEndpointUrl(PersonDirectoryResource.ENDPOINT_NAME))
+    private fun PersonDirectoryResource.GetListParams.urlWithParams(): Url {
+        return URLBuilder(apiUrl.appendEndpointSegments(PersonDirectoryResource.ENDPOINT_NAME))
             .apply {
                 parameters.appendIfNotNull(DataLayerParams.GUID, filterByPersonGuid)
                 parameters.appendIfNotNull(DataLayerParams.SINCE, since?.toString())
@@ -78,7 +76,7 @@ class PersonDataSourceHttpClient(
 
     override suspend fun store(list: List<Person>) {
         httpClient.post(
-            url = respectEndpointUrl(PersonDirectoryResource.ENDPOINT_NAME)
+            url = apiUrl.appendEndpointSegments(PersonDirectoryResource.ENDPOINT_NAME)
         ) {
             useTokenProvider(tokenProvider)
             contentType(ContentType.Application.Json)

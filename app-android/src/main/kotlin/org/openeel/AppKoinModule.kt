@@ -188,6 +188,7 @@ import org.openeel.shared.domain.account.authwithopenid.GetTokenAndUserProfileWi
 import org.openeel.lib.directory.keycloak.KeycloakPersonDirectoryResource
 import org.openeel.lib.directory.resources.PersonDirectoryResource
 import org.openeel.datalayer.respect.model.KeycloakDirectoryConfig
+import org.openeel.datalayer.respect.model.OpenEELDirectoryConfig
 import org.openeel.shared.domain.account.login.GoToLoginUseCase
 import org.openeel.shared.domain.account.authwithopenid.LaunchOpenIdAuthorizationUseCase
 import org.openeel.shared.domain.getdeviceinfo.GetDeviceInfoUseCase
@@ -1142,6 +1143,8 @@ val appKoinModule = module {
 
             UserAccountSchoolScopeLink(accountScopeId.schoolUrl)
         }
+
+
         scoped<AuthTokenProvider> {
             get<TokenManager>().providerFor(id)
         }
@@ -1329,15 +1332,25 @@ val appKoinModule = module {
         }
 
         scoped<OpenEelDirectoryRepository> {
-            val schoolUrl = get<UserAccountSchoolScopeLink>()
+            val userAccount = get<AppAccountManager>().getAccountByScope(
+                UserAccountScopeId.parse(id)
+            )
+            val directoryConfig = userAccount.directoryConfig
+
             OpenEelDirectoryRepository(
                 local = get<OpenEelDirectoryLocal>(),
-                remote = OpenEelDirectoryHttpClient(
-                    schoolUrl = schoolUrl.url,
-                    schoolDirectoryEntryResource = get<SchoolDirectoryDataSource>().schoolDirectoryEntryResource,
-                    httpClient = get(),
-                    tokenProvider = get(),
-                ),
+                remote = when(directoryConfig) {
+                    is OpenEELDirectoryConfig -> {
+                        OpenEelDirectoryHttpClient(
+                            apiUrl = directoryConfig.apiUrl,
+                            httpClient = get(),
+                            tokenProvider = get(),
+                        )
+                    }
+                    is KeycloakDirectoryConfig -> {
+                        TODO("Add a keycloak directory client here")
+                    }
+                },
                 validationHelper = get(),
                 remoteWriteQueue = get(),
             )

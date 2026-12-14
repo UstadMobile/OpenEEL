@@ -19,23 +19,21 @@ import org.openeel.datalayer.ext.getDataLoadResultAsFlow
 import org.openeel.datalayer.ext.useTokenProvider
 import org.openeel.datalayer.http.ext.appendCommonListParams
 import org.openeel.datalayer.http.ext.appendIfNotNull
-import org.openeel.datalayer.http.ext.respectEndpointUrl
 import org.openeel.datalayer.http.shared.paging.OffsetLimitHttpPagingSource
 import org.openeel.lib.directory.resources.InviteResource
 import org.openeel.lib.directory.model.Invite2
-import org.openeel.datalayer.schooldirectory.SchoolDirectoryEntryResource
 import org.openeel.lib.directory.paging.IPagingSourceFactory
 import org.openeel.lib.directory.params.GetListCommonParams
+import org.openeel.libutil.ext.appendEndpointSegments
 
 class InviteResourceHttpClient(
-    override val schoolUrl: Url,
-    override val schoolDirectoryEntryResource: SchoolDirectoryEntryResource,
+    private val apiUrl: Url,
     private val httpClient: HttpClient,
     private val tokenProvider: AuthTokenProvider,
-) : InviteResource, SchoolUrlBasedDataSource {
+) : InviteResource {
 
-    private suspend fun InviteResource.GetListParams.urlWithParams(): Url {
-        return URLBuilder(respectEndpointUrl(InviteResource.ENDPOINT_NAME))
+    private fun InviteResource.GetListParams.urlWithParams(): Url {
+        return URLBuilder(apiUrl.appendEndpointSegments(InviteResource.ENDPOINT_NAME))
             .apply {
                 parameters.appendCommonListParams(common)
                 parameters.appendIfNotNull(InviteResource.PARAM_NAME_INVITE_CODE, inviteCode)
@@ -99,7 +97,7 @@ class InviteResourceHttpClient(
 
     override suspend fun store(list: List<Invite2>) {
         httpClient.post(
-            url = respectEndpointUrl(InviteResource.ENDPOINT_NAME)
+            url = apiUrl.appendEndpointSegments(InviteResource.ENDPOINT_NAME)
         ) {
             useTokenProvider(tokenProvider)
             contentType(ContentType.Application.Json)

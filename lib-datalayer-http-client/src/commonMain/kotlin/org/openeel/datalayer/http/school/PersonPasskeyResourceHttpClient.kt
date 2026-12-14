@@ -14,21 +14,19 @@ import org.openeel.lib.dataloadstate.DataLoadState
 import org.openeel.datalayer.ext.getAsDataLoadState
 import org.openeel.datalayer.ext.getDataLoadResultAsFlow
 import org.openeel.datalayer.ext.useTokenProvider
-import org.openeel.datalayer.http.ext.respectEndpointUrl
 import org.openeel.lib.directory.resources.PersonPasskeyResource
 import org.openeel.lib.directory.model.PersonPasskey
-import org.openeel.datalayer.schooldirectory.SchoolDirectoryEntryResource
+import org.openeel.libutil.ext.appendEndpointSegments
 
 class PersonPasskeyResourceHttpClient(
-    override val schoolUrl: Url,
-    override val schoolDirectoryEntryResource: SchoolDirectoryEntryResource,
+    private val apiUrl: Url,
     private val httpClient: HttpClient,
     private val tokenProvider: AuthTokenProvider,
-) : PersonPasskeyResource, SchoolUrlBasedDataSource {
+) : PersonPasskeyResource {
 
-    private suspend fun PersonPasskeyResource.GetListParams.urlWithParams(): Url {
+    private fun PersonPasskeyResource.GetListParams.urlWithParams(): Url {
         return URLBuilder(
-            respectEndpointUrl(PersonPasskeyResource.ENDPOINT_NAME)
+            apiUrl.appendEndpointSegments(PersonPasskeyResource.ENDPOINT_NAME)
         ).apply {
             parameters.append(
                 PersonPasskeyResource.PARAM_INCLUDE_REVOKED,
@@ -60,7 +58,7 @@ class PersonPasskeyResourceHttpClient(
     }
 
     override suspend fun store(list: List<PersonPasskey>) {
-        httpClient.post(respectEndpointUrl(PersonPasskeyResource.ENDPOINT_NAME)) {
+        httpClient.post(apiUrl.appendEndpointSegments(PersonPasskeyResource.ENDPOINT_NAME)) {
             useTokenProvider(tokenProvider)
             contentType(ContentType.Application.Json)
             setBody(list)
