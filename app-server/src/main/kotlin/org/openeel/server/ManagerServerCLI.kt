@@ -18,7 +18,8 @@ import net.sourceforge.argparse4j.inf.Namespace
 import nl.adaptivity.xmlutil.core.XmlVersion
 import nl.adaptivity.xmlutil.serialization.XML
 import org.openeel.datalayer.respect.model.AuthenticationOption
-import org.openeel.datalayer.respect.model.KeycloakUserDirectoryConfig
+import org.openeel.datalayer.respect.model.KeycloakDirectoryConfig
+import org.openeel.datalayer.respect.model.OpenEELDirectoryConfig
 import org.openeel.datalayer.respect.model.OpenIdAuthOptionConfig
 import org.openeel.datalayer.respect.model.SchoolDirectoryEntry
 import org.openeel.lib.opds.model.LangMapStringValue
@@ -111,10 +112,12 @@ fun managerServerMain(ns: Namespace) {
                                         openIdRedirectUriArg = ns.getString("openid_redirect_uri"),
                                         openIdPromptArg = ns.getString("openid_prompt"),
                                     ),
-                                    userDirectory = ns.getString("keycloak_user_directory_endpoint")
+                                    directory = ns.getString("keycloak_user_directory_endpoint")
                                         ?.let { endpoint ->
-                                            KeycloakUserDirectoryConfig(endpoint = Url(endpoint))
-                                        },
+                                            KeycloakDirectoryConfig(endpoint = Url(endpoint))
+                                        } ?: OpenEELDirectoryConfig(
+                                            apiUrl = schoolBaseUrl.appendEndpointSegments("api/school/respect")
+                                        ),
                                     lastModified = Clock.System.now(),
                                     stored = Clock.System.now(),
                                     inDirectoryUrl = nsDirUrl?.let { Url(it) },

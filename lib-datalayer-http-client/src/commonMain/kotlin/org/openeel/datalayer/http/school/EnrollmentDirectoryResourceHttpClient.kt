@@ -19,12 +19,10 @@ import org.openeel.lib.dataloadstate.ext.firstOrNotFound
 import org.openeel.datalayer.ext.getAsDataLoadState
 import org.openeel.datalayer.ext.getDataLoadResultAsFlow
 import org.openeel.datalayer.ext.useTokenProvider
-import org.openeel.datalayer.ext.useValidationCacheControl
 import org.openeel.datalayer.http.ext.appendCommonListParams
 import org.openeel.datalayer.http.ext.appendIfNotNull
 import org.openeel.datalayer.http.ext.respectEndpointUrl
 import org.openeel.datalayer.http.shared.paging.OffsetLimitHttpPagingSource
-import org.openeel.datalayer.networkvalidation.ExtendedDataSourceValidationHelper
 import org.openeel.lib.directory.resources.EnrollmentDirectoryResource
 import org.openeel.lib.directory.model.Enrollment
 import org.openeel.datalayer.schooldirectory.SchoolDirectoryEntryResource
@@ -37,7 +35,6 @@ class EnrollmentDirectoryResourceHttpClient(
     override val schoolDirectoryEntryResource: SchoolDirectoryEntryResource,
     private val httpClient: HttpClient,
     private val tokenProvider: AuthTokenProvider,
-    private val validationHelper: ExtendedDataSourceValidationHelper?,
 ): EnrollmentDirectoryResource, SchoolUrlBasedDataSource {
 
     private suspend fun EnrollmentDirectoryResource.GetListParams.urlWithParams(): Url {
@@ -65,7 +62,6 @@ class EnrollmentDirectoryResourceHttpClient(
             ).urlWithParams()
         ) {
             useTokenProvider(tokenProvider)
-            useValidationCacheControl(validationHelper)
         }.firstOrNotFound()
     }
 
@@ -82,7 +78,6 @@ class EnrollmentDirectoryResourceHttpClient(
             dataLoadParams = loadParams,
         ) {
             useTokenProvider(tokenProvider)
-            useValidationCacheControl(validationHelper)
         }.map {
             it.firstOrNotFound()
         }
@@ -96,11 +91,9 @@ class EnrollmentDirectoryResourceHttpClient(
             OffsetLimitHttpPagingSource(
                 baseUrlProvider = { listParams.urlWithParams() },
                 httpClient = httpClient,
-                validationHelper = validationHelper,
                 typeInfo = typeInfo<List<Enrollment>>(),
                 requestBuilder = {
                     useTokenProvider(tokenProvider)
-                    useValidationCacheControl(validationHelper)
                 },
                 logPrefixExtra = { "EnrollmentDataSource params=$listParams"}
             )
@@ -112,11 +105,9 @@ class EnrollmentDirectoryResourceHttpClient(
         listParams: EnrollmentDirectoryResource.GetListParams
     ): DataLoadState<List<Enrollment>> {
         return httpClient.getAsDataLoadState<List<Enrollment>>(
-            url = listParams.urlWithParams(),
-            validationHelper = validationHelper
+            url = listParams.urlWithParams()
         ) {
             useTokenProvider(tokenProvider)
-            useValidationCacheControl(validationHelper)
         }
     }
 

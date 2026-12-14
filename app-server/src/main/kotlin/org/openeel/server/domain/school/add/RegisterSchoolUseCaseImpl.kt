@@ -4,6 +4,7 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.http.Url
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
+import org.openeel.datalayer.respect.model.OpenEELDirectoryConfig
 import org.openeel.datalayer.respect.model.SchoolDirectoryEntry
 import org.openeel.lib.directory.ext.newUserInviteUid
 import org.openeel.lib.directory.model.Invite2
@@ -89,6 +90,9 @@ class RegisterSchoolUseCaseImpl(
                         lastModified = Clock.System.now(),
                         stored = Clock.System.now(),
                         inDirectoryUrl = request.inDirectoryUrl,
+                        directory = OpenEELDirectoryConfig(
+                            apiUrl = Url("${request.schoolUrl}/api/school/respect"),
+                        )
                     ),
                     dbUrl = parsedUrl.sanitizedForFilename(),
                     adminUsername = adminUsername,

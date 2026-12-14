@@ -3,7 +3,7 @@ package org.openeel.datalayer.db.schooldirectory.entities
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import io.ktor.http.Url
-import org.openeel.datalayer.respect.model.UserDirectoryConfigTypeEnum
+import org.openeel.datalayer.respect.model.DirectoryConfig
 import kotlin.time.Instant
 
 /**
@@ -20,6 +20,5 @@ data class SchoolDirectoryEntryEntity(
     val reLastModified: Instant,
     val reStored: Instant,
     val reInDirectoryUrl: Url?,
-    val reUserDirectoryConfigType: UserDirectoryConfigTypeEnum?,
-    val reUserDirectoryEndpoint: Url?,
+    val reDirectory: DirectoryConfig,
 )

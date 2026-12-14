@@ -12,7 +12,7 @@ import kotlinx.coroutines.flow.map
 import org.openeel.datalayer.AuthTokenProvider
 import org.openeel.datalayer.ext.getAsDataLoadState
 import org.openeel.datalayer.ext.getDataLoadResultAsFlow
-import org.openeel.datalayer.respect.model.KeycloakUserDirectoryConfig
+import org.openeel.datalayer.respect.model.KeycloakDirectoryConfig
 import org.openeel.lib.dataloadstate.DataLoadParams
 import org.openeel.lib.dataloadstate.DataLoadState
 import org.openeel.lib.dataloadstate.ext.map
@@ -23,7 +23,7 @@ import org.openeel.lib.directory.resources.PersonDirectoryResource
 import kotlin.collections.orEmpty
 
 class KeycloakPersonDirectoryResource(
-    val config: KeycloakUserDirectoryConfig,
+    val config: KeycloakDirectoryConfig,
     private val httpClient: HttpClient,
     private val tokenProvider: AuthTokenProvider,
 ) : PersonDirectoryResource {

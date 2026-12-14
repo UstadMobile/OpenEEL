@@ -7,6 +7,7 @@ import androidx.room.RoomDatabaseConstructor
 import androidx.room.TypeConverters
 import org.openeel.datalayer.db.networkvalidation.daos.NetworkValidationInfoEntityDao
 import org.openeel.datalayer.db.networkvalidation.entities.NetworkValidationInfoEntity
+import org.openeel.datalayer.db.schooldirectory.SchoolDirectoryDatabaseConverters
 import org.openeel.datalayer.db.schooldirectory.daos.SchoolConfigEntityDao
 import org.openeel.datalayer.db.schooldirectory.daos.SchoolDirectoryEntityDao
 import org.openeel.datalayer.db.schooldirectory.daos.SchoolDirectoryEntryAuthOptionEntityDao
@@ -31,9 +32,9 @@ import org.openeel.datalayer.db.shared.SharedConverters
         //Network validation
         NetworkValidationInfoEntity::class,
     ],
-    version = 13,
+    version = 14,
 )
-@TypeConverters(SharedConverters::class)
+@TypeConverters(SharedConverters::class, SchoolDirectoryDatabaseConverters::class)
 @ConstructedBy(SchoolDirectoryDatabaseConstructor::class)
 abstract class SchoolDirectoryDatabase : RoomDatabase() {
 

@@ -16,11 +16,9 @@ import org.openeel.lib.dataloadstate.ext.firstOrNotFound
 import org.openeel.datalayer.ext.getAsDataLoadState
 import org.openeel.datalayer.ext.getDataLoadResultAsFlow
 import org.openeel.datalayer.ext.useTokenProvider
-import org.openeel.datalayer.ext.useValidationCacheControl
 import org.openeel.datalayer.http.ext.appendCommonListParams
 import org.openeel.datalayer.http.ext.appendIfNotNull
 import org.openeel.datalayer.http.ext.respectEndpointUrl
-import org.openeel.datalayer.networkvalidation.ExtendedDataSourceValidationHelper
 import org.openeel.lib.directory.resources.PersonQrBadgeResource
 import org.openeel.lib.directory.model.PersonQrBadge
 import org.openeel.datalayer.schooldirectory.SchoolDirectoryEntryResource
@@ -31,7 +29,6 @@ class PersonQrBadgeResourceHttpClient(
     override val schoolDirectoryEntryResource: SchoolDirectoryEntryResource,
     private val httpClient: HttpClient,
     private val tokenProvider: AuthTokenProvider,
-    private val validationHelper: ExtendedDataSourceValidationHelper?,
 ) : PersonQrBadgeResource, SchoolUrlBasedDataSource {
 
     private suspend fun PersonQrBadgeResource.GetListParams.urlWithParams(): Url {
@@ -47,10 +44,8 @@ class PersonQrBadgeResourceHttpClient(
     ): DataLoadState<List<PersonQrBadge>> {
         return httpClient.getAsDataLoadState(
             url = listParams.urlWithParams(),
-            validationHelper = validationHelper,
         ) {
             useTokenProvider(tokenProvider)
-            useValidationCacheControl(validationHelper)
         }
     }
 
@@ -61,10 +56,8 @@ class PersonQrBadgeResourceHttpClient(
         return httpClient.getDataLoadResultAsFlow(
             urlFn = { listParams.urlWithParams() },
             dataLoadParams = loadParams,
-            validationHelper = validationHelper,
         ) {
             useTokenProvider(tokenProvider)
-            useValidationCacheControl(validationHelper)
         }
     }
 
@@ -81,7 +74,6 @@ class PersonQrBadgeResourceHttpClient(
             dataLoadParams = DataLoadParams()
         ) {
             useTokenProvider(tokenProvider)
-            useValidationCacheControl(validationHelper)
         }.map {
             it.firstOrNotFound()
         }

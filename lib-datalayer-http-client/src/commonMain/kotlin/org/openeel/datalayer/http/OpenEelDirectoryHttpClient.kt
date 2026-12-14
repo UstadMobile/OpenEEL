@@ -11,7 +11,6 @@ import org.openeel.datalayer.http.school.PersonPasskeyResourceHttpClient
 import org.openeel.datalayer.http.school.PersonPasswordResourceHttpClient
 import org.openeel.datalayer.http.school.PersonQrBadgeResourceHttpClient
 import org.openeel.datalayer.http.school.SchoolPermissionGrantResourceHttpClient
-import org.openeel.datalayer.networkvalidation.ExtendedDataSourceValidationHelper
 import org.openeel.datalayer.schooldirectory.SchoolDirectoryEntryResource
 import org.openeel.lib.directory.OpenEelDirectory
 import org.openeel.lib.directory.resources.ClassDirectoryResource
@@ -28,7 +27,6 @@ class OpenEelDirectoryHttpClient(
     private val schoolDirectoryEntryResource: SchoolDirectoryEntryResource,
     private val httpClient: HttpClient,
     private val tokenProvider: AuthTokenProvider,
-    private val validationHelper: ExtendedDataSourceValidationHelper,
 ) : OpenEelDirectory {
 
     override val schoolPermissionGrantResource: SchoolPermissionGrantResource by lazy {
@@ -37,7 +35,6 @@ class OpenEelDirectoryHttpClient(
             schoolDirectoryEntryResource = schoolDirectoryEntryResource,
             httpClient = httpClient,
             tokenProvider = tokenProvider,
-            validationHelper = validationHelper,
         )
     }
 
@@ -47,7 +44,6 @@ class OpenEelDirectoryHttpClient(
             schoolDirectoryEntryResource = schoolDirectoryEntryResource,
             httpClient = httpClient,
             tokenProvider = tokenProvider,
-            validationHelper = validationHelper,
         )
     }
 
@@ -57,7 +53,6 @@ class OpenEelDirectoryHttpClient(
             schoolDirectoryEntryResource = schoolDirectoryEntryResource,
             httpClient = httpClient,
             tokenProvider = tokenProvider,
-            validationHelper = validationHelper,
         )
     }
 
@@ -67,7 +62,6 @@ class OpenEelDirectoryHttpClient(
             schoolDirectoryEntryResource = schoolDirectoryEntryResource,
             httpClient = httpClient,
             tokenProvider = tokenProvider,
-            validationHelper = validationHelper,
         )
     }
 
@@ -77,7 +71,6 @@ class OpenEelDirectoryHttpClient(
             schoolDirectoryEntryResource = schoolDirectoryEntryResource,
             httpClient = httpClient,
             tokenProvider = tokenProvider,
-            validationHelper = validationHelper,
         )
     }
 
@@ -87,7 +80,6 @@ class OpenEelDirectoryHttpClient(
             schoolDirectoryEntryResource = schoolDirectoryEntryResource,
             httpClient = httpClient,
             tokenProvider = tokenProvider,
-            validationHelper = validationHelper,
         )
     }
 
@@ -97,7 +89,6 @@ class OpenEelDirectoryHttpClient(
             schoolDirectoryEntryResource = schoolDirectoryEntryResource,
             httpClient = httpClient,
             tokenProvider = tokenProvider,
-            validationHelper = validationHelper,
         )
     }
 
@@ -107,7 +98,6 @@ class OpenEelDirectoryHttpClient(
             schoolDirectoryEntryResource = schoolDirectoryEntryResource,
             httpClient = httpClient,
             tokenProvider = tokenProvider,
-            validationHelper = validationHelper,
         )
     }
 }

@@ -17,11 +17,9 @@ import org.openeel.lib.dataloadstate.ext.firstOrNotFound
 import org.openeel.datalayer.ext.getAsDataLoadState
 import org.openeel.datalayer.ext.getDataLoadResultAsFlow
 import org.openeel.datalayer.ext.useTokenProvider
-import org.openeel.datalayer.ext.useValidationCacheControl
 import org.openeel.datalayer.http.ext.appendCommonListParams
 import org.openeel.datalayer.http.ext.respectEndpointUrl
 import org.openeel.datalayer.http.shared.paging.OffsetLimitHttpPagingSource
-import org.openeel.datalayer.networkvalidation.ExtendedDataSourceValidationHelper
 import org.openeel.lib.directory.resources.SchoolPermissionGrantResource
 import org.openeel.lib.directory.model.SchoolPermissionGrant
 import org.openeel.datalayer.schooldirectory.SchoolDirectoryEntryResource
@@ -33,7 +31,6 @@ class SchoolPermissionGrantResourceHttpClient(
     override val schoolDirectoryEntryResource: SchoolDirectoryEntryResource,
     private val httpClient: HttpClient,
     private val tokenProvider: AuthTokenProvider,
-    private val validationHelper: ExtendedDataSourceValidationHelper?,
 ) : SchoolPermissionGrantResource, SchoolUrlBasedDataSource {
 
     private suspend fun SchoolPermissionGrantResource.GetListParams.urlWithParams(): Url {
@@ -54,7 +51,6 @@ class SchoolPermissionGrantResourceHttpClient(
             dataLoadParams = DataLoadParams()
         ) {
             useTokenProvider(tokenProvider)
-            useValidationCacheControl(validationHelper)
         }.map {
             it.firstOrNotFound()
         }
@@ -67,7 +63,6 @@ class SchoolPermissionGrantResourceHttpClient(
             ).urlWithParams()
         ) {
             useTokenProvider(tokenProvider)
-            useValidationCacheControl(validationHelper)
         }.firstOrNotFound()
     }
 
@@ -79,11 +74,9 @@ class SchoolPermissionGrantResourceHttpClient(
             OffsetLimitHttpPagingSource(
                 baseUrlProvider = { params.urlWithParams() },
                 httpClient = httpClient,
-                validationHelper = validationHelper,
                 typeInfo = typeInfo<List<SchoolPermissionGrant>>(),
                 requestBuilder = {
                     useTokenProvider(tokenProvider)
-                    useValidationCacheControl(validationHelper)
                 }
             )
         }
@@ -97,7 +90,6 @@ class SchoolPermissionGrantResourceHttpClient(
             url = params.urlWithParams()
         ) {
             useTokenProvider(tokenProvider)
-            useValidationCacheControl(validationHelper)
         }
     }
 

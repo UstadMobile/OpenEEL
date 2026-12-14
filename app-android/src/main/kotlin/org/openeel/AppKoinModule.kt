@@ -187,7 +187,7 @@ import org.openeel.shared.domain.activitycontextjobprocessor.EnqueueActivityCont
 import org.openeel.shared.domain.account.authwithopenid.GetTokenAndUserProfileWithOpenIdUseCase
 import org.openeel.lib.directory.keycloak.KeycloakPersonDirectoryResource
 import org.openeel.lib.directory.resources.PersonDirectoryResource
-import org.openeel.datalayer.respect.model.KeycloakUserDirectoryConfig
+import org.openeel.datalayer.respect.model.KeycloakDirectoryConfig
 import org.openeel.shared.domain.account.login.GoToLoginUseCase
 import org.openeel.shared.domain.account.authwithopenid.LaunchOpenIdAuthorizationUseCase
 import org.openeel.shared.domain.getdeviceinfo.GetDeviceInfoUseCase
@@ -1140,7 +1140,7 @@ val appKoinModule = module {
 
         scoped<KeycloakPersonDirectoryResource> {
             val account = get<AppAccountManager>().accounts.value.firstOrNull()
-            val config = account?.school?.userDirectory as? KeycloakUserDirectoryConfig
+            val config = account?.school?.directory as? KeycloakDirectoryConfig
                 ?: error(" directory is not configured ")
             KeycloakPersonDirectoryResource(
                 config = config,
@@ -1151,7 +1151,7 @@ val appKoinModule = module {
 
         scoped<PersonDirectoryResource> {
             val account = get<AppAccountManager>().accounts.value.firstOrNull()
-            if (account?.school?.userDirectory is KeycloakUserDirectoryConfig) {
+            if (account?.school?.directory is KeycloakDirectoryConfig) {
                 get<KeycloakPersonDirectoryResource>()
             } else {
                 get<OpenEelDirectory>().personDirectoryResource
@@ -1329,7 +1329,6 @@ val appKoinModule = module {
                     schoolDirectoryEntryResource = get<SchoolDirectoryDataSource>().schoolDirectoryEntryResource,
                     httpClient = get(),
                     tokenProvider = get(),
-                    validationHelper = get(),
                 ),
                 validationHelper = get(),
                 remoteWriteQueue = get(),

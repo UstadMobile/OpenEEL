@@ -17,12 +17,10 @@ import org.openeel.lib.dataloadstate.ext.firstOrNotFound
 import org.openeel.datalayer.ext.getAsDataLoadState
 import org.openeel.datalayer.ext.getDataLoadResultAsFlow
 import org.openeel.datalayer.ext.useTokenProvider
-import org.openeel.datalayer.ext.useValidationCacheControl
 import org.openeel.datalayer.http.ext.appendCommonListParams
 import org.openeel.datalayer.http.ext.appendIfNotNull
 import org.openeel.datalayer.http.ext.respectEndpointUrl
 import org.openeel.datalayer.http.shared.paging.OffsetLimitHttpPagingSource
-import org.openeel.datalayer.networkvalidation.ExtendedDataSourceValidationHelper
 import org.openeel.lib.directory.resources.InviteResource
 import org.openeel.lib.directory.model.Invite2
 import org.openeel.datalayer.schooldirectory.SchoolDirectoryEntryResource
@@ -34,7 +32,6 @@ class InviteResourceHttpClient(
     override val schoolDirectoryEntryResource: SchoolDirectoryEntryResource,
     private val httpClient: HttpClient,
     private val tokenProvider: AuthTokenProvider,
-    private val validationHelper: ExtendedDataSourceValidationHelper?,
 ) : InviteResource, SchoolUrlBasedDataSource {
 
     private suspend fun InviteResource.GetListParams.urlWithParams(): Url {
@@ -53,7 +50,6 @@ class InviteResourceHttpClient(
             ).urlWithParams()
         ) {
             useTokenProvider(tokenProvider)
-            useValidationCacheControl(validationHelper)
         }.firstOrNotFound()
     }
 
@@ -70,7 +66,6 @@ class InviteResourceHttpClient(
             dataLoadParams = loadParams
         ) {
             useTokenProvider(tokenProvider)
-            useValidationCacheControl(validationHelper)
         }.map {
             it.firstOrNotFound()
         }
@@ -84,11 +79,9 @@ class InviteResourceHttpClient(
             OffsetLimitHttpPagingSource(
                 baseUrlProvider = { params.urlWithParams() },
                 httpClient = httpClient,
-                validationHelper = validationHelper,
                 typeInfo = typeInfo<List<Invite2>>(),
                 requestBuilder = {
                     useTokenProvider(tokenProvider)
-                    useValidationCacheControl(validationHelper)
                 }
             )
         }
@@ -101,7 +94,6 @@ class InviteResourceHttpClient(
             ).urlWithParams()
         ) {
             useTokenProvider(tokenProvider)
-            useValidationCacheControl(validationHelper)
         }.firstOrNotFound()
     }
 

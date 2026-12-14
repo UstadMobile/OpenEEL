@@ -15,10 +15,8 @@ import org.openeel.lib.dataloadstate.DataLoadState
 import org.openeel.datalayer.ext.getAsDataLoadState
 import org.openeel.datalayer.ext.getDataLoadResultAsFlow
 import org.openeel.datalayer.ext.useTokenProvider
-import org.openeel.datalayer.ext.useValidationCacheControl
 import org.openeel.datalayer.http.ext.appendIfNotNull
 import org.openeel.datalayer.http.ext.respectEndpointUrl
-import org.openeel.datalayer.networkvalidation.ExtendedDataSourceValidationHelper
 import org.openeel.lib.directory.resources.PersonDirectoryResource
 import org.openeel.lib.directory.model.Person
 import org.openeel.datalayer.schooldirectory.SchoolDirectoryEntryResource
@@ -28,7 +26,6 @@ class PersonDataSourceHttpClient(
     override val schoolDirectoryEntryResource: SchoolDirectoryEntryResource,
     private val httpClient: HttpClient,
     private val tokenProvider: AuthTokenProvider,
-    private val validationHelper: ExtendedDataSourceValidationHelper?,
 ) : PersonDirectoryResource, SchoolUrlBasedDataSource {
 
     override fun isReadOnly(): Boolean = false
@@ -63,10 +60,8 @@ class PersonDataSourceHttpClient(
         return httpClient.getDataLoadResultAsFlow<List<Person>>(
             urlFn = { params.urlWithParams() },
             dataLoadParams = loadParams,
-            validationHelper = validationHelper,
         ) {
             useTokenProvider(tokenProvider)
-            useValidationCacheControl(validationHelper)
         }
     }
 
@@ -76,10 +71,8 @@ class PersonDataSourceHttpClient(
     ): DataLoadState<List<Person>> {
         return httpClient.getAsDataLoadState<List<Person>>(
             url = params.urlWithParams(),
-            validationHelper = validationHelper,
         ) {
             useTokenProvider(tokenProvider)
-            useValidationCacheControl(validationHelper)
         }
     }
 

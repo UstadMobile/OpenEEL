@@ -40,6 +40,7 @@ import org.openeel.datalayer.networkvalidation.ExtendedDataSourceValidationHelpe
 import org.openeel.datalayer.repository.SchoolDataSourceRepository
 import org.openeel.datalayer.repository.OpenEelDirectoryRepository
 import org.openeel.datalayer.repository.school.writequeue.DrainRemoteWriteQueueUseCase
+import org.openeel.datalayer.respect.model.OpenEELDirectoryConfig
 import org.openeel.datalayer.respect.model.SchoolDirectoryEntry
 import org.openeel.datalayer.school.model.AuthToken
 import org.openeel.lib.directory.OpenEelDirectory
@@ -160,7 +161,10 @@ class ClientServerDataSourceTestBuilder internal constructor(
         respectExt = schoolUrl.appendEndpointSegments("api/school/respect"),
         rpId = schoolUrl.host,
         lastModified = Clock.System.now(),
-        stored = Clock.System.now()
+        stored = Clock.System.now(),
+        directory = OpenEELDirectoryConfig(
+            apiUrl = schoolUrl.appendEndpointSegments("api/school/respect"),
+        )
     )
 
     val server = embeddedServer(Netty, port = port) {
@@ -236,7 +240,6 @@ class ClientServerDataSourceTestBuilder internal constructor(
             schoolDirectoryEntryResource = clientAppDataSource.schoolDirectoryEntryResource,
             httpClient = httpClient,
             tokenProvider = { AuthToken(token, systemTimeInMillis(), 3600) },
-            validationHelper = clientValidationHelper,
         )
 
         val drainQueueSignal = Channel<Boolean>(capacity = Channel.UNLIMITED)

@@ -14,10 +14,8 @@ import org.openeel.lib.dataloadstate.DataLoadState
 import org.openeel.datalayer.ext.getAsDataLoadState
 import org.openeel.datalayer.ext.getDataLoadResultAsFlow
 import org.openeel.datalayer.ext.useTokenProvider
-import org.openeel.datalayer.ext.useValidationCacheControl
 import org.openeel.datalayer.http.ext.appendCommonListParams
 import org.openeel.datalayer.http.ext.respectEndpointUrl
-import org.openeel.datalayer.networkvalidation.ExtendedDataSourceValidationHelper
 import org.openeel.lib.directory.resources.PersonPasswordResource
 import org.openeel.lib.directory.model.PersonPassword
 import org.openeel.datalayer.schooldirectory.SchoolDirectoryEntryResource
@@ -27,7 +25,6 @@ class PersonPasswordResourceHttpClient(
     override val schoolDirectoryEntryResource: SchoolDirectoryEntryResource,
     private val httpClient: HttpClient,
     private val tokenProvider: AuthTokenProvider,
-    private val validationHelper: ExtendedDataSourceValidationHelper?,
 ) : PersonPasswordResource, SchoolUrlBasedDataSource{
 
     private suspend fun PersonPasswordResource.GetListParams.urlWithParams(): Url {
@@ -39,10 +36,8 @@ class PersonPasswordResourceHttpClient(
     override suspend fun listAll(listParams: PersonPasswordResource.GetListParams): DataLoadState<List<PersonPassword>> {
         return httpClient.getAsDataLoadState(
             url = listParams.urlWithParams(),
-            validationHelper = validationHelper,
         ) {
             useTokenProvider(tokenProvider)
-            useValidationCacheControl(validationHelper)
         }
     }
 
@@ -53,10 +48,8 @@ class PersonPasswordResourceHttpClient(
         return httpClient.getDataLoadResultAsFlow(
             urlFn = { listParams.urlWithParams() },
             dataLoadParams = loadParams,
-            validationHelper = validationHelper,
         ) {
             useTokenProvider(tokenProvider)
-            useValidationCacheControl(validationHelper)
         }
     }
 

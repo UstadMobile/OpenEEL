@@ -14,9 +14,7 @@ import org.openeel.lib.dataloadstate.DataLoadState
 import org.openeel.datalayer.ext.getAsDataLoadState
 import org.openeel.datalayer.ext.getDataLoadResultAsFlow
 import org.openeel.datalayer.ext.useTokenProvider
-import org.openeel.datalayer.ext.useValidationCacheControl
 import org.openeel.datalayer.http.ext.respectEndpointUrl
-import org.openeel.datalayer.networkvalidation.ExtendedDataSourceValidationHelper
 import org.openeel.lib.directory.resources.PersonPasskeyResource
 import org.openeel.lib.directory.model.PersonPasskey
 import org.openeel.datalayer.schooldirectory.SchoolDirectoryEntryResource
@@ -26,7 +24,6 @@ class PersonPasskeyResourceHttpClient(
     override val schoolDirectoryEntryResource: SchoolDirectoryEntryResource,
     private val httpClient: HttpClient,
     private val tokenProvider: AuthTokenProvider,
-    private val validationHelper: ExtendedDataSourceValidationHelper?,
 ) : PersonPasskeyResource, SchoolUrlBasedDataSource {
 
     private suspend fun PersonPasskeyResource.GetListParams.urlWithParams(): Url {
@@ -48,7 +45,6 @@ class PersonPasskeyResourceHttpClient(
             url = listParams.urlWithParams(),
         ) {
             useTokenProvider(tokenProvider)
-            useValidationCacheControl(validationHelper)
         }
     }
 
@@ -58,10 +54,8 @@ class PersonPasskeyResourceHttpClient(
         return httpClient.getDataLoadResultAsFlow<List<PersonPasskey>>(
             urlFn = { listParams.urlWithParams() },
             dataLoadParams = DataLoadParams(),
-            validationHelper = validationHelper,
         ) {
             useTokenProvider(tokenProvider)
-            useValidationCacheControl(validationHelper)
         }
     }
 

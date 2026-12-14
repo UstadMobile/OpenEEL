@@ -25,7 +25,7 @@ import org.openeel.lib.dataloadstate.DataLoadParams
 import org.openeel.datalayer.SchoolDirectoryDataSource
 import org.openeel.lib.dataloadstate.ext.dataOrNull
 import org.openeel.datalayer.respect.model.SchoolDirectoryEntry
-import org.openeel.datalayer.respect.model.KeycloakUserDirectoryConfig
+import org.openeel.datalayer.respect.model.KeycloakDirectoryConfig
 import org.openeel.lib.directory.resources.PersonDirectoryResource
 import org.openeel.lib.directory.resources.ext.findByGuid
 import org.openeel.lib.directory.resources.SchoolPermissionGrantResource
@@ -176,6 +176,8 @@ class AppAccountManager(
         val userAccount = UserAccount(
             userGuid = authResponse.person.guid,
             school = schoolDirectoryEntry,
+            directoryConfig = schoolDirectoryEntry.directory,
+            xapiConfig = XapiConfig(apiUrl = schoolDirectoryEntry.xapi),
         )
 
         initSession(authResponse, UserSession(userAccount, null))
@@ -197,8 +199,10 @@ class AppAccountManager(
                 account = UserAccount(
                     userGuid = authResponse.person.guid,
                     school = schoolDirectoryEntry,
+                    directoryConfig = schoolDirectoryEntry.directory,
+                    xapiConfig = XapiConfig(apiUrl = schoolDirectoryEntry.xapi),
                     externalPerson = authResponse.person.takeIf {
-                        schoolDirectoryEntry.userDirectory is KeycloakUserDirectoryConfig
+                        schoolDirectoryEntry.directory is KeycloakDirectoryConfig
                     },
                 ),
                 profilePersonUid = null,
@@ -239,7 +243,11 @@ class AppAccountManager(
             authResponse = authResponse,
             session = UserSession(
                 account = UserAccount(
-                    authResponse.person.guid, schoolDirectoryEntry
+                    userGuid = authResponse.person.guid,
+                    school = schoolDirectoryEntry,
+                    authorityUrl = schoolUrl,
+                    directoryConfig = schoolDirectoryEntry.directory,
+                    xapiConfig = XapiConfig(apiUrl = schoolDirectoryEntry.xapi),
                 ),
                 profilePersonUid = null,
             )
