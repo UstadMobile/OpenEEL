@@ -32,6 +32,7 @@ import org.openeel.lib.directory.resources.PersonDirectoryResource
 import org.openeel.lib.directory.resources.ext.findByGuid
 import org.openeel.shared.domain.account.AppAccountManager
 import org.openeel.shared.domain.account.invite.ApproveOrDeclineInviteRequestUseCase
+import org.openeel.shared.ext.debounceAfterFirstEmission
 import org.openeel.shared.ext.resultExpected
 import org.openeel.shared.ext.tryOrShowSnackbarOnError
 import org.openeel.shared.generated.resources.Res
@@ -164,7 +165,7 @@ class PersonListViewModel(
         viewModelScope.launch {
             _appUiState.map { it.searchState.searchText }
                 .distinctUntilChanged()
-                .debounce(SEARCH_DEBOUNCE_TIME.milliseconds)
+                .debounceAfterFirstEmission(SEARCH_DEBOUNCE_TIME.milliseconds)
                 .collectLatest {
                     openEelDirectory.personDirectoryResource.listAsFlow(
                         loadParams = DataLoadParams(),
@@ -283,7 +284,7 @@ class PersonListViewModel(
 
     companion object {
 
-        const val SEARCH_DEBOUNCE_TIME = 2_000
+        const val SEARCH_DEBOUNCE_TIME = 500
     }
 
 }
