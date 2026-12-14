@@ -179,6 +179,7 @@ import org.openeel.shared.domain.school.LaunchSchoolSelfRegistrationUseCase
 import org.openeel.app.domain.e2eartifactupload.GetDbFilesForE2EArtifactUploadUseCaseAndroid
 import org.openeel.datalayer.db.APP_MIGRATION_8_9_CLIENT
 import org.openeel.datalayer.db.school.auth.GetXapiAuthorityActorUseCaseDbImpl
+import org.openeel.datalayer.ext.useTokenProvider
 import org.openeel.datalayer.http.ext.schoolDirectoryEntryOrNull
 import org.openeel.datalayer.repository.opds.OpdsFeedActivityProfileMediator
 import org.openeel.datalayer.school.opds.OpdsFeedDataSource
@@ -1336,6 +1337,7 @@ val appKoinModule = module {
                 UserAccountScopeId.parse(id)
             )
             val directoryConfig = userAccount.directoryConfig
+            val tokenProvider = get<AuthTokenProvider>()
 
             OpenEelDirectoryRepository(
                 local = get<OpenEelDirectoryLocal>(),
@@ -1344,7 +1346,9 @@ val appKoinModule = module {
                         OpenEelDirectoryHttpClient(
                             apiUrl = directoryConfig.apiUrl,
                             httpClient = get(),
-                            tokenProvider = get(),
+                            configureRequest = {
+                                useTokenProvider(tokenProvider)
+                            },
                         )
                     }
                     is KeycloakDirectoryConfig -> {

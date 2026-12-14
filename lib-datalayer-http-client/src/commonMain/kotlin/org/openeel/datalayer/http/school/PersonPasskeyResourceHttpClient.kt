@@ -1,6 +1,7 @@
 package org.openeel.datalayer.http.school
 
 import io.ktor.client.HttpClient
+import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.http.ContentType
@@ -8,20 +9,18 @@ import io.ktor.http.URLBuilder
 import io.ktor.http.Url
 import io.ktor.http.contentType
 import kotlinx.coroutines.flow.Flow
-import org.openeel.datalayer.AuthTokenProvider
-import org.openeel.lib.dataloadstate.DataLoadParams
-import org.openeel.lib.dataloadstate.DataLoadState
 import org.openeel.datalayer.ext.getAsDataLoadState
 import org.openeel.datalayer.ext.getDataLoadResultAsFlow
-import org.openeel.datalayer.ext.useTokenProvider
-import org.openeel.lib.directory.resources.PersonPasskeyResource
+import org.openeel.lib.dataloadstate.DataLoadParams
+import org.openeel.lib.dataloadstate.DataLoadState
 import org.openeel.lib.directory.model.PersonPasskey
+import org.openeel.lib.directory.resources.PersonPasskeyResource
 import org.openeel.libutil.ext.appendEndpointSegments
 
 class PersonPasskeyResourceHttpClient(
     private val apiUrl: Url,
     private val httpClient: HttpClient,
-    private val tokenProvider: AuthTokenProvider,
+    private val configureRequest: HttpRequestBuilder.() -> Unit,
 ) : PersonPasskeyResource {
 
     private fun PersonPasskeyResource.GetListParams.urlWithParams(): Url {
@@ -42,7 +41,7 @@ class PersonPasskeyResourceHttpClient(
         return httpClient.getAsDataLoadState<List<PersonPasskey>>(
             url = listParams.urlWithParams(),
         ) {
-            useTokenProvider(tokenProvider)
+            configureRequest()
         }
     }
 
@@ -53,13 +52,13 @@ class PersonPasskeyResourceHttpClient(
             urlFn = { listParams.urlWithParams() },
             dataLoadParams = DataLoadParams(),
         ) {
-            useTokenProvider(tokenProvider)
+            configureRequest()
         }
     }
 
     override suspend fun store(list: List<PersonPasskey>) {
         httpClient.post(apiUrl.appendEndpointSegments(PersonPasskeyResource.ENDPOINT_NAME)) {
-            useTokenProvider(tokenProvider)
+            configureRequest()
             contentType(ContentType.Application.Json)
             setBody(list)
         }

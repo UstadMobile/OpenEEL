@@ -34,6 +34,7 @@ import org.openeel.datalayer.db.OpenEelDirectoryDb
 import org.openeel.datalayer.db.networkvalidation.ExtendedDataSourceValidationHelperImpl
 import org.openeel.datalayer.db.school.domain.AddDefaultSchoolPermissionGrantsUseCase
 import org.openeel.datalayer.db.school.writequeue.RemoteWriteQueueDbImpl
+import org.openeel.datalayer.ext.useTokenProvider
 import org.openeel.datalayer.http.SchoolDataSourceHttpClient
 import org.openeel.datalayer.http.OpenEelDirectoryHttpClient
 import org.openeel.datalayer.networkvalidation.ExtendedDataSourceValidationHelper
@@ -240,7 +241,11 @@ class ClientServerDataSourceTestBuilder internal constructor(
         val openEelDirectoryRemote = OpenEelDirectoryHttpClient(
             apiUrl = respectApiUrl,
             httpClient = httpClient,
-            tokenProvider = { AuthToken(token, systemTimeInMillis(), 3600) },
+            configureRequest = {
+                useTokenProvider {
+                    AuthToken(token, systemTimeInMillis(), 3600)
+                }
+            },
         )
 
         val drainQueueSignal = Channel<Boolean>(capacity = Channel.UNLIMITED)

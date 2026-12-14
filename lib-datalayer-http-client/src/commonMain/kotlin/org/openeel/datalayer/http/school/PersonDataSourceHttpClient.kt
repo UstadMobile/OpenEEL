@@ -1,6 +1,7 @@
 package org.openeel.datalayer.http.school
 
 import io.ktor.client.HttpClient
+import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.http.ContentType
@@ -23,7 +24,7 @@ import org.openeel.libutil.ext.appendEndpointSegments
 class PersonDataSourceHttpClient(
     private val apiUrl: Url,
     private val httpClient: HttpClient,
-    private val tokenProvider: AuthTokenProvider,
+    private val configureRequest: HttpRequestBuilder.() -> Unit,
 ) : PersonDirectoryResource {
 
     override fun isReadOnly(): Boolean = false
@@ -59,7 +60,7 @@ class PersonDataSourceHttpClient(
             urlFn = { params.urlWithParams() },
             dataLoadParams = loadParams,
         ) {
-            useTokenProvider(tokenProvider)
+            configureRequest()
         }
     }
 
@@ -70,7 +71,7 @@ class PersonDataSourceHttpClient(
         return httpClient.getAsDataLoadState<List<Person>>(
             url = params.urlWithParams(),
         ) {
-            useTokenProvider(tokenProvider)
+            configureRequest()
         }
     }
 
@@ -78,7 +79,7 @@ class PersonDataSourceHttpClient(
         httpClient.post(
             url = apiUrl.appendEndpointSegments(PersonDirectoryResource.ENDPOINT_NAME)
         ) {
-            useTokenProvider(tokenProvider)
+            configureRequest()
             contentType(ContentType.Application.Json)
             setBody(list)
         }

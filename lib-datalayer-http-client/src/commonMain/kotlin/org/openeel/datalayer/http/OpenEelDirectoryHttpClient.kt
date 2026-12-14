@@ -1,8 +1,8 @@
 package org.openeel.datalayer.http
 
 import io.ktor.client.HttpClient
+import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.http.Url
-import org.openeel.datalayer.AuthTokenProvider
 import org.openeel.datalayer.http.school.ClassDirectoryResourceHttpClient
 import org.openeel.datalayer.http.school.EnrollmentDirectoryResourceHttpClient
 import org.openeel.datalayer.http.school.InviteResourceHttpClient
@@ -24,14 +24,14 @@ import org.openeel.lib.directory.resources.SchoolPermissionGrantResource
 class OpenEelDirectoryHttpClient(
     private val apiUrl: Url,
     private val httpClient: HttpClient,
-    private val tokenProvider: AuthTokenProvider,
+    private val configureRequest: HttpRequestBuilder.() -> Unit,
 ) : OpenEelDirectory {
 
     override val schoolPermissionGrantResource: SchoolPermissionGrantResource by lazy {
         SchoolPermissionGrantResourceHttpClient(
             apiUrl = apiUrl,
             httpClient = httpClient,
-            tokenProvider = tokenProvider,
+            configureRequest = configureRequest,
         )
     }
 
@@ -39,7 +39,7 @@ class OpenEelDirectoryHttpClient(
         PersonDataSourceHttpClient(
             apiUrl = apiUrl,
             httpClient = httpClient,
-            tokenProvider = tokenProvider,
+            configureRequest = configureRequest,
         )
     }
 
@@ -47,7 +47,7 @@ class OpenEelDirectoryHttpClient(
         PersonPasskeyResourceHttpClient(
             apiUrl = apiUrl,
             httpClient = httpClient,
-            tokenProvider = tokenProvider,
+            configureRequest = configureRequest,
         )
     }
 
@@ -55,7 +55,7 @@ class OpenEelDirectoryHttpClient(
         PersonPasswordResourceHttpClient(
             apiUrl = apiUrl,
             httpClient = httpClient,
-            tokenProvider = tokenProvider,
+            configureRequest = configureRequest,
         )
     }
 
@@ -63,7 +63,7 @@ class OpenEelDirectoryHttpClient(
         ClassDirectoryResourceHttpClient(
             apiUrl = apiUrl,
             httpClient = httpClient,
-            tokenProvider = tokenProvider,
+            configureRequest = configureRequest,
         )
     }
 
@@ -71,7 +71,7 @@ class OpenEelDirectoryHttpClient(
         PersonQrBadgeResourceHttpClient(
             apiUrl = apiUrl,
             httpClient = httpClient,
-            tokenProvider = tokenProvider,
+            configureRequest = configureRequest,
         )
     }
 
@@ -79,7 +79,7 @@ class OpenEelDirectoryHttpClient(
         EnrollmentDirectoryResourceHttpClient(
             apiUrl = apiUrl,
             httpClient = httpClient,
-            tokenProvider = tokenProvider,
+            configureRequest = configureRequest,
         )
     }
 
@@ -87,7 +87,7 @@ class OpenEelDirectoryHttpClient(
         InviteResourceHttpClient(
             apiUrl = apiUrl,
             httpClient = httpClient,
-            tokenProvider = tokenProvider,
+            configureRequest = configureRequest,
         )
     }
 }

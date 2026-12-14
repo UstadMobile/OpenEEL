@@ -1,6 +1,7 @@
 package org.openeel.datalayer.http.school
 
 import io.ktor.client.HttpClient
+import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.http.ContentType
@@ -9,24 +10,22 @@ import io.ktor.http.Url
 import io.ktor.http.contentType
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
-import org.openeel.datalayer.AuthTokenProvider
+import org.openeel.datalayer.ext.getAsDataLoadState
+import org.openeel.datalayer.ext.getDataLoadResultAsFlow
+import org.openeel.datalayer.http.ext.appendCommonListParams
+import org.openeel.datalayer.http.ext.appendIfNotNull
 import org.openeel.lib.dataloadstate.DataLoadParams
 import org.openeel.lib.dataloadstate.DataLoadState
 import org.openeel.lib.dataloadstate.ext.firstOrNotFound
-import org.openeel.datalayer.ext.getAsDataLoadState
-import org.openeel.datalayer.ext.getDataLoadResultAsFlow
-import org.openeel.datalayer.ext.useTokenProvider
-import org.openeel.datalayer.http.ext.appendCommonListParams
-import org.openeel.datalayer.http.ext.appendIfNotNull
-import org.openeel.lib.directory.resources.PersonQrBadgeResource
 import org.openeel.lib.directory.model.PersonQrBadge
 import org.openeel.lib.directory.params.GetListCommonParams
+import org.openeel.lib.directory.resources.PersonQrBadgeResource
 import org.openeel.libutil.ext.appendEndpointSegments
 
 class PersonQrBadgeResourceHttpClient(
     private val apiUrl: Url,
     private val httpClient: HttpClient,
-    private val tokenProvider: AuthTokenProvider,
+    private val configureRequest: HttpRequestBuilder.() -> Unit,
 ) : PersonQrBadgeResource {
 
     private fun PersonQrBadgeResource.GetListParams.urlWithParams(): Url {
@@ -43,7 +42,7 @@ class PersonQrBadgeResourceHttpClient(
         return httpClient.getAsDataLoadState(
             url = listParams.urlWithParams(),
         ) {
-            useTokenProvider(tokenProvider)
+            configureRequest()
         }
     }
 
@@ -55,7 +54,7 @@ class PersonQrBadgeResourceHttpClient(
             urlFn = { listParams.urlWithParams() },
             dataLoadParams = loadParams,
         ) {
-            useTokenProvider(tokenProvider)
+            configureRequest()
         }
     }
 
@@ -71,7 +70,7 @@ class PersonQrBadgeResourceHttpClient(
             },
             dataLoadParams = DataLoadParams()
         ) {
-            useTokenProvider(tokenProvider)
+            configureRequest()
         }.map {
             it.firstOrNotFound()
         }
@@ -81,7 +80,7 @@ class PersonQrBadgeResourceHttpClient(
         httpClient.post(
             apiUrl.appendEndpointSegments(PersonQrBadgeResource.ENDPOINT_NAME)
         ) {
-            useTokenProvider(tokenProvider)
+            configureRequest()
             contentType(ContentType.Application.Json)
             setBody(list)
         }
