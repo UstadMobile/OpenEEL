@@ -2,7 +2,9 @@ package org.openeel.shared.domain.account
 
 import com.russhwolf.settings.Settings
 import com.russhwolf.settings.set
+import io.ktor.http.HttpHeaders
 import io.ktor.http.Url
+import io.ktor.http.headersOf
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -31,6 +33,7 @@ import org.openeel.datalayer.shared.params.GetListCommonParams
 import org.openeel.datalayer.school.SchoolPermissionGrantDataSource
 import org.openeel.datalayer.school.model.Person
 import org.openeel.datalayer.school.model.PersonRoleEnum
+import org.openeel.lib.dataloadstate.DataReadyState
 import org.openeel.libutil.util.putDebugCrashCustomData
 import org.openeel.shared.domain.account.gettokenanduser.GetTokenAndUserProfileWithCredentialUseCase
 import org.openeel.shared.domain.account.invite.RedeemInviteUseCase
@@ -384,11 +387,29 @@ class AppAccountManager(
 
         val accountScope = getOrCreateAccountScope(currentSession.account)
         val schoolDataSource: SchoolDataSource = accountScope.get()
-        schoolDataSource.personDataSource.findByGuid(
-            DataLoadParams(),
-            personUid
+
+        val personInDb = schoolDataSource.personDataSource.list(
+            loadParams = DataLoadParams(
+                requestHeaders = headersOf(
+                    HttpHeaders.CacheControl to listOf("only-if-cached"),
+                )
+            ),
+            params = PersonDataSource.GetListParams(
+                common = GetListCommonParams(guid = personUid)
+            ),
         )
 
+        if(personInDb !is DataReadyState) {
+            val personLoaded = schoolDataSource.personDataSource.list(
+                loadParams = DataLoadParams(),
+                params = PersonDataSource.GetListParams(
+                    common = GetListCommonParams(guid = personUid)
+                ),
+            )
+
+            if(personLoaded !is DataReadyState)
+                throw IllegalStateException("SwitchProfile: could not load personUid $personUid into local db")
+        }
 
         val newSession = currentSession.copy(
             profilePersonUid = personUid,

@@ -9,6 +9,7 @@ import org.openeel.lib.dataloadstate.ext.combineWithRemote
 import org.openeel.datalayer.ext.updateFromRemoteIfNeeded
 import org.openeel.datalayer.ext.updateFromRemoteListIfNeeded
 import org.openeel.datalayer.networkvalidation.ExtendedDataSourceValidationHelper
+import org.openeel.datalayer.repository.ext.shouldMakeNetworkRequest
 import org.openeel.datalayer.repository.shared.paging.RepositoryPagingSourceFactory
 import org.openeel.datalayer.repository.shared.paging.loadAndUpdateLocal2
 import org.openeel.datalayer.school.PersonDataSource
@@ -73,13 +74,17 @@ class PersonDataSourceRepository(
         loadParams: DataLoadParams,
         params: PersonDataSource.GetListParams,
     ): DataLoadState<List<Person>> {
-        val remote = remote.list(loadParams, params)
-        if(remote is DataReadyState) {
-            local.updateLocal(remote.data)
-            validationHelper.updateValidationInfo(remote.metaInfo)
-        }
+        return if(loadParams.shouldMakeNetworkRequest()) {
+            val remote = remote.list(loadParams, params)
+            if(remote is DataReadyState) {
+                local.updateLocal(remote.data)
+                validationHelper.updateValidationInfo(remote.metaInfo)
+            }
 
-        return local.list(loadParams, params).combineWithRemote(remote)
+            local.list(loadParams, params).combineWithRemote(remote)
+        }else {
+            local.list(loadParams, params)
+        }
     }
 
     override fun listAsPagingSource(
