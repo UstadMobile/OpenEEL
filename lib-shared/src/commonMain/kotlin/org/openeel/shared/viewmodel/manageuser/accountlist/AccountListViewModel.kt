@@ -8,13 +8,13 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import org.openeel.lib.directory.OpenEelDirectory
 import org.openeel.datalayer.school.ext.primaryRole
 import org.openeel.lib.dataloadstate.ext.dataOrNull
 import org.openeel.lib.directory.model.Person
 import org.openeel.lib.directory.model.PersonGenderEnum
 import org.openeel.lib.directory.model.PersonRoleEnum
 import org.openeel.lib.directory.model.PersonStatusEnum
+import org.openeel.lib.directory.resources.PersonDirectoryResource
 import org.openeel.lib.directory.resources.ext.findByGuid
 import org.openeel.lib.directory.resources.ext.findByGuidAsFlow
 import org.openeel.datalayer.school.opds.crawlpublications.CrawlPublicationQueue
@@ -181,8 +181,8 @@ class AccountListViewModel(
                 storedAccountList.forEach { account ->
                     this@launch.launch {
                         val accountScope = appAccountManager.getOrCreateAccountScope(account)
-                        val openEelDirectory: OpenEelDirectory = accountScope.get()
-                        openEelDirectory.personDirectoryResource.findByGuidAsFlow(
+                        val personDirectory = accountScope.get<PersonDirectoryResource>()
+                        personDirectory.findByGuidAsFlow(
                             account.userGuid
                         ).collect { person ->
                             _uiState.update { prev ->
@@ -215,7 +215,7 @@ class AccountListViewModel(
 
         viewModelScope.launch {
             val accountScope = appAccountManager.getOrCreateAccountScope(account)
-            val person = accountScope.get<OpenEelDirectory>().personDirectoryResource.findByGuid(
+            val person = accountScope.get<PersonDirectoryResource>().findByGuid(
                 loadParams = DataLoadParams(onlyIfCached = true),
                 guid = account.userGuid
             )

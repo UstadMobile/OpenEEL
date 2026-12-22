@@ -43,4 +43,5 @@ data class OpenEELDirectoryConfig(
 data class KeycloakDirectoryConfig(
     override val directoryType: DirectoryConfigTypeEnum = DirectoryConfigTypeEnum.KEYCLOAK,
     val endpoint: Url,
+    val apiUrl: Url,
 ) : DirectoryConfig

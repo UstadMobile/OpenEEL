@@ -88,6 +88,7 @@ fun managerServerMain(ns: Namespace) {
                 val schoolBaseUrl = Url(ns.getString("url"))
                 val rpId = ns.getString("rpId") ?: schoolBaseUrl.host
                 val nsDirUrl: String? = ns.getString("inDirectoryUrl")
+                val apiUrl = schoolBaseUrl.appendEndpointSegments("api/school/respect")
 
                 val response = httpClient.post(
                     serverUrl.appendEndpointSegments("api/directory/school")
@@ -101,7 +102,7 @@ fun managerServerMain(ns: Namespace) {
                                     name = LangMapStringValue(ns.getString("name")),
                                     self = schoolBaseUrl,
                                     xapi = schoolBaseUrl.appendEndpointSegments("api/school/xapi"),
-                                    respectExt = schoolBaseUrl.appendEndpointSegments("api/school/respect"),
+                                    respectExt = apiUrl,
                                     //Will be set on server
                                     rpId = rpId,
                                     authenticationOptions = getAuthenticationOptions(
@@ -114,9 +115,12 @@ fun managerServerMain(ns: Namespace) {
                                     ),
                                     directory = ns.getString("keycloak_user_directory_endpoint")
                                         ?.let { endpoint ->
-                                            KeycloakDirectoryConfig(endpoint = Url(endpoint))
+                                            KeycloakDirectoryConfig(
+                                                endpoint = Url(endpoint),
+                                                apiUrl = apiUrl,
+                                            )
                                         } ?: OpenEELDirectoryConfig(
-                                            apiUrl = schoolBaseUrl.appendEndpointSegments("api/school/respect"),
+                                            apiUrl = apiUrl,
                                             rpId = rpId,
                                         ),
                                     lastModified = Clock.System.now(),

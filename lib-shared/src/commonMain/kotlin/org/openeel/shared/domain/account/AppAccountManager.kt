@@ -98,9 +98,9 @@ class AppAccountManager(
         _activeSession.collectLatest { session ->
             if(session != null) {
                 val accountScope = getOrCreateAccountScope(session.account)
-                val openEelDirectory: OpenEelDirectory = accountScope.get()
+                val personDirectory: PersonDirectoryResource = accountScope.get()
 
-                openEelDirectory.personDirectoryResource.listAsFlow(
+                personDirectory.listAsFlow(
                     loadParams = DataLoadParams(),
                     params = PersonDirectoryResource.GetListParams(
                         filterByPersonGuid = session.activePersonUid,
@@ -109,7 +109,7 @@ class AppAccountManager(
                 ).combine(
                     //this could check if shared device mode is enabled at all - avoid running if not
                     //needed
-                    flow = openEelDirectory.personDirectoryResource.listAsFlow(
+                    flow = personDirectory.listAsFlow(
                         loadParams = DataLoadParams(),
                         params = PersonDirectoryResource.GetListParams(
                             filterByPersonGuid = session.account.userGuid,
@@ -420,8 +420,8 @@ class AppAccountManager(
         }
 
         val accountScope = getOrCreateAccountScope(currentSession.account)
-        val openEelDirectory: OpenEelDirectory = accountScope.get()
-        openEelDirectory.personDirectoryResource.findByGuid(
+        val personDirectory: PersonDirectoryResource = accountScope.get()
+        personDirectory.findByGuid(
             DataLoadParams(),
             personUid
         )

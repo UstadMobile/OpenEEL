@@ -106,6 +106,7 @@ import org.openeel.datalayer.repository.school.writequeue.EnqueueDrainXapiRemote
 import org.openeel.datalayer.respect.model.SchoolDirectoryEntry
 import org.openeel.lib.directory.OpenEelDirectory
 import org.openeel.lib.directory.OpenEelDirectoryLocal
+import org.openeel.lib.directory.keycloak.KeycloakOpenEelDirectory
 import org.openeel.datalayer.school.domain.CheckPersonPermissionUseCase
 import org.openeel.datalayer.school.domain.GetWritableRolesListUseCase
 import org.openeel.datalayer.school.domain.GetWritableRolesListUseCaseImpl
@@ -127,6 +128,7 @@ import org.openeel.lib.primarykeygen.PrimaryKeyGenerator
 import org.openeel.lib.xapi.XapiResourceProvider
 import org.openeel.lib.xapi.nanohttpd.XapiNanoHttpdApp
 import org.openeel.libutil.ext.sanitizedForFilename
+import org.openeel.libutil.ext.appendEndpointSegments
 import org.openeel.libxxhash.XXHasher64Factory
 import org.openeel.libxxhash.XXStringHasher
 import org.openeel.libxxhash.jvmimpl.XXHasher64FactoryCommonJvm
@@ -1151,8 +1153,10 @@ val appKoinModule = module {
         }
 
         scoped<KeycloakPersonDirectoryResource> {
-            val account = get<AppAccountManager>().accounts.value.firstOrNull()
-            val config = account?.directoryConfig as? KeycloakDirectoryConfig
+            val account = get<AppAccountManager>().getAccountByScope(
+                UserAccountScopeId.parse(id)
+            )
+            val config = account.directoryConfig as? KeycloakDirectoryConfig
                 ?: error(" directory is not configured ")
             KeycloakPersonDirectoryResource(
                 config = config,
@@ -1162,8 +1166,10 @@ val appKoinModule = module {
         }
 
         scoped<PersonDirectoryResource> {
-            val account = get<AppAccountManager>().accounts.value.firstOrNull()
-            if (account?.directoryConfig is KeycloakDirectoryConfig) {
+            val account = get<AppAccountManager>().getAccountByScope(
+                UserAccountScopeId.parse(id)
+            )
+            if (account.directoryConfig is KeycloakDirectoryConfig) {
                 get<KeycloakPersonDirectoryResource>()
             } else {
                 get<OpenEelDirectory>().personDirectoryResource
@@ -1352,7 +1358,16 @@ val appKoinModule = module {
                         )
                     }
                     is KeycloakDirectoryConfig -> {
-                        TODO("Add a keycloak directory client here")
+                        KeycloakOpenEelDirectory(
+                            openEelDirectory = OpenEelDirectoryHttpClient(
+                                apiUrl = directoryConfig.apiUrl,
+                                httpClient = get(),
+                                configureRequest = {
+                                    useTokenProvider(tokenProvider)
+                                },
+                            ),
+                            personDirectoryResource = get<KeycloakPersonDirectoryResource>(),
+                        )
                     }
                 },
                 validationHelper = get(),

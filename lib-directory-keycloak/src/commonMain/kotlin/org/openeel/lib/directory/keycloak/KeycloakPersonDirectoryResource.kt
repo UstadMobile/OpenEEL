@@ -85,7 +85,7 @@ class KeycloakPersonDirectoryResource(
                 state -> state.map { user ->
                     filters(
                        params = params,
-                       users =  listOf(user)
+                       users = listOf(user)
                     ).map { it.toPerson() }
                 }
             }
@@ -100,8 +100,9 @@ class KeycloakPersonDirectoryResource(
             dataLoadState.map { users ->
                 filters(
                     params = params,
-                    users =  users
-                ).map { it.toPerson() }            }
+                    users = users
+                ).map { it.toPerson() }
+            }
         }
     }
 
