@@ -269,6 +269,7 @@ class PersonRepositoryIntegrationTest {
                     assertEquals(2, localData.dataOrNull()?.size)
                     assertEquals(defaultTestPerson.givenName,
                         localData.dataOrNull()?.first { it.guid == defaultTestPerson.guid}?.givenName)
+                    cancelAndIgnoreRemainingEvents()
                 }
             }
         }
