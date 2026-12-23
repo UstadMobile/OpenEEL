@@ -266,6 +266,13 @@ onFlowComplete:
     text: "Select unit(s)"
 - tapOn: "Bookmarks"
 - tapOn: "Lesson 2 - Grade 1"
+- tapOn: "Learning item here"
+- tapOn: "Browse"
+- tapOn: "Demo Launchable App"
+- tapOn: "Grade 2"
+- longPressOn: "Lesson 2 - Grade 2"
+- tapOn: "Lesson 4 - Grade 2"
+- tapOn: "Select 2 item"
 - tapOn: "Save"
 - assertVisible:
     id: "app_title"
@@ -276,7 +283,7 @@ onFlowComplete:
     id: "nav_home"
 - tapOn: "Collections"
 - assertVisible: "Collections for Grade 1"
-- assertVisible: "0 sections, 2 items"
+- assertVisible: "0 sections, 4 items"
 - tapOn: "Collections for Grade 1"
 - tapOn:
     id: "floating_action_button"
@@ -299,6 +306,8 @@ onFlowComplete:
 - tapOn:
     text: "Collections section"
     index: 0
+- scrollUntilVisible:
+    element: "Section title"
 - tapOn: "Section title"
 - runFlow:
     file: "subflows/erase_text.yaml"
@@ -355,7 +364,7 @@ onFlowComplete:
     id: "nav_home"
 - tapOn: "Collections"
 - assertVisible: "Collections for Grade 1"
-- assertVisible: "2 sections, 4 items"
+- assertVisible: "2 sections, 6 items"
 - tapOn: "Collections for Grade 1"
 
 # Test individual assignment
@@ -463,7 +472,7 @@ onFlowComplete:
     id: "nav_home"
 - tapOn: "Collections"
 - assertVisible: "Collections for Grade 1"
-- assertVisible: "2 sections, 4 items"
+- assertVisible: "2 sections, 6 items"
 - assertVisible: "Remix of Grade 1"
 - assertVisible: "0 sections, 10 items"
 - tapOn:
@@ -495,7 +504,7 @@ onFlowComplete:
     id: "nav_home"
 - tapOn: "Collections"
 - assertVisible: "Collections for Term 1"
-- assertVisible: "2 sections, 4 items"
+- assertVisible: "2 sections, 6 items"
 - tapOn: "Collections for Term 1"
 
 # Delete Collection Permanently
