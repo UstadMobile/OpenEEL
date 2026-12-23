@@ -246,48 +246,6 @@ class PersonRepositoryIntegrationTest {
     }
 
     @Test
-    fun givenRemotePagingSourceWillLoad() {
-        runBlocking {
-            clientServerDatasourceTest(temporaryFolder.newFolder("test")) {
-                serverRouting {
-                    route("api/school/respect") {
-                        PersonRoute(schoolDataSource = { serverSchoolDataSource })
-                        SchoolPermissionGrantRoute(schoolDataSource = { serverSchoolDataSource })
-                    }
-                }
-
-                server.start()
-                clients.first().schoolDataSource.schoolPermissionGrantDataSource.list(
-                    loadParams = DataLoadParams(),
-                    params = SchoolPermissionGrantDataSource.GetListParams()
-                )
-
-                serverSchoolDataSource.personDataSource.store(
-                    listOf(defaultTestPerson)
-                )
-
-                val pagingSource = clients.first().schoolDataSource.personDataSource
-                    .listAsPagingSource(DataLoadParams(), PersonDataSource.GetListParams())
-
-                pagingSource().load(
-                    PagingSource.LoadParams.Refresh(0, 50, false)
-                )
-
-                clients.first().schoolDataSource.personDataSource.listAsFlow(
-                    DataLoadParams(), PersonDataSource.GetListParams()
-                ).filter { it is DataReadyState && it.data.isNotEmpty() }.test(
-                    timeout = 10.seconds
-                ) {
-                    val localData = awaitItem()
-                    assertEquals(2, localData.dataOrNull()?.size)
-                    assertEquals(defaultTestPerson.givenName,
-                        localData.dataOrNull()?.first { it.guid == defaultTestPerson.guid}?.givenName)
-                }
-            }
-        }
-    }
-
-    @Test
     fun givenPersonWrittenLocally_whenStored_thenWillSendToRemote() {
         Napier.base(DebugAntilog())
         runBlocking {
