@@ -308,11 +308,11 @@ onFlowComplete:
     text: "Assignments"
 - assertVisible: "Assignments"
 - tapOn: "Homework 1"
-- runFlow: "subflows/connectivity_enable.yaml"
 - tapOn:
     id: "user_account_icon"
 - assertVisible: "StudentA User"
 - tapOn: "Logout"
+- runFlow: "subflows/connectivity_enable.yaml"
 
 # Teacher login to shared school device to see devices update
 - tapOn: "Teacher/admin login"
