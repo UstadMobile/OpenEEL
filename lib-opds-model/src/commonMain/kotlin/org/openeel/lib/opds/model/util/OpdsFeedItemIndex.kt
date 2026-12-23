@@ -8,7 +8,10 @@ package org.openeel.lib.opds.model.util
  *
  * This is used when handling reordering, selection, clicks, etc.
  */
-sealed class OpdsFeedItemIndex(val index: Int) {
+sealed class OpdsFeedItemIndex {
+
+    abstract val index: Int
+
 
     companion object {
 
@@ -21,25 +24,13 @@ sealed class OpdsFeedItemIndex(val index: Int) {
  * Index for a [org.openeel.lib.opds.model.ReadiumLink] that is contained within the top level
  * navigation collection of an [org.openeel.lib.opds.model.OpdsFeed]
  */
-class NavigationItemItemIndex(index: Int): OpdsFeedItemIndex(index) {
-
-    override fun equals(other: Any?) = other is NavigationItemItemIndex && other.index == index
-
-    override fun hashCode() = 31 * index + 1
-
-}
+data class NavigationItemItemIndex(override val index: Int): OpdsFeedItemIndex()
 
 /**
  * Index for a [org.openeel.lib.opds.model.Publication] that is contained within the top level
  * publication collection of an [org.openeel.lib.opds.model.OpdsFeed]
  */
-class PublicationItemItemIndex(index: Int): OpdsFeedItemIndex(index) {
-
-    override fun equals(other: Any?) = other is PublicationItemItemIndex && other.index == index
-
-    override fun hashCode() = 31 * index + 2
-
-}
+data class PublicationItemItemIndex(override val index: Int): OpdsFeedItemIndex()
 
 /**
  * Index for an item that is contained within an [org.openeel.lib.opds.model.OpdsGroup]. It could
@@ -49,14 +40,7 @@ class PublicationItemItemIndex(index: Int): OpdsFeedItemIndex(index) {
  * @param groupIndex index of the group the selected item is in
  * @param index index of the item within the group if in a group
  */
-class OpdsFeedGroupItemItemIndex(
+data class OpdsFeedGroupItemItemIndex(
     val groupIndex: Int,
-    index: Int,
-) : OpdsFeedItemIndex(index) {
-
-    override fun equals(other: Any?) =
-        other is OpdsFeedGroupItemItemIndex && other.index == index && other.groupIndex == groupIndex
-
-    override fun hashCode() = 31 * (31 * groupIndex + index) + 3
-
-}
+    override val index: Int,
+) : OpdsFeedItemIndex()
