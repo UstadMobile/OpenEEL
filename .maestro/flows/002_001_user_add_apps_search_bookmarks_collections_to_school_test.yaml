@@ -538,7 +538,8 @@ onFlowComplete:
 - tapOn: "Collections for Grade 1"
 - assertVisible:
     id: "app_title"
-    text: "Collections for Grade 1"
+    text: "Select unit(s)"
+- assertVisible: "Collections for Grade 1"
 - tapOn: "Lesson 2 - Grade 1"
 - assertVisible:
     id: "app_title"
