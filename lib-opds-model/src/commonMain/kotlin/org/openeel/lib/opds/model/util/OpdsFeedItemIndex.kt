@@ -21,13 +21,25 @@ sealed class OpdsFeedItemIndex(val index: Int) {
  * Index for a [org.openeel.lib.opds.model.ReadiumLink] that is contained within the top level
  * navigation collection of an [org.openeel.lib.opds.model.OpdsFeed]
  */
-class NavigationItemItemIndex(index: Int): OpdsFeedItemIndex(index)
+class NavigationItemItemIndex(index: Int): OpdsFeedItemIndex(index) {
+
+    override fun equals(other: Any?) = other is NavigationItemItemIndex && other.index == index
+
+    override fun hashCode() = 31 * index + 1
+
+}
 
 /**
  * Index for a [org.openeel.lib.opds.model.Publication] that is contained within the top level
  * publication collection of an [org.openeel.lib.opds.model.OpdsFeed]
  */
-class PublicationItemItemIndex(index: Int): OpdsFeedItemIndex(index)
+class PublicationItemItemIndex(index: Int): OpdsFeedItemIndex(index) {
+
+    override fun equals(other: Any?) = other is PublicationItemItemIndex && other.index == index
+
+    override fun hashCode() = 31 * index + 2
+
+}
 
 /**
  * Index for an item that is contained within an [org.openeel.lib.opds.model.OpdsGroup]. It could
@@ -40,4 +52,11 @@ class PublicationItemItemIndex(index: Int): OpdsFeedItemIndex(index)
 class OpdsFeedGroupItemItemIndex(
     val groupIndex: Int,
     index: Int,
-) : OpdsFeedItemIndex(index)
+) : OpdsFeedItemIndex(index) {
+
+    override fun equals(other: Any?) =
+        other is OpdsFeedGroupItemItemIndex && other.index == index && other.groupIndex == groupIndex
+
+    override fun hashCode() = 31 * (31 * groupIndex + index) + 3
+
+}
