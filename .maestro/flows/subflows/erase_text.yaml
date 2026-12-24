@@ -7,10 +7,15 @@ appId: org.openeel.app
     when:
       notVisible: 'Select all'
     commands:
-      - tapOn: 'Cut'   #On Phone field Select All option not visible, so instead use cut to remove the text
+      - runFlow:
+          when:
+            visible: 'Cut'
+          commands:
+            - tapOn: 'Cut'   #On Phone field Select All option not visible, so instead use cut to remove the text
 - runFlow:
     when:
       visible: "Select all"
     commands:
       - tapOn: 'Select all'
-- eraseText
+# Selection toolbar is sometimes not shown; eraseText clears the field anyway
+- eraseText: 100
