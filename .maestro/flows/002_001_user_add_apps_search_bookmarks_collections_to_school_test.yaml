@@ -307,7 +307,7 @@ onFlowComplete:
     text: "Collections section"
     index: 0
 - scrollUntilVisible:
-    element: "Section title"
+    element: "Collections section"
 - tapOn: "Section title"
 - runFlow:
     file: "subflows/erase_text.yaml"

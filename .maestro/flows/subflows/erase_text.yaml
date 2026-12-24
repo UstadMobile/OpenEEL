@@ -7,11 +7,7 @@ appId: org.openeel.app
     when:
       notVisible: 'Select all'
     commands:
-      - runFlow:
-          when:
-            visible: 'Cut'
-          commands:
-            - tapOn: 'Cut'   #On Phone field Select All option not visible, so instead use cut to remove the text
+      - tapOn: 'Cut'   #On Phone field Select All option not visible, so instead use cut to remove the text
 - runFlow:
     when:
       visible: "Select all"
