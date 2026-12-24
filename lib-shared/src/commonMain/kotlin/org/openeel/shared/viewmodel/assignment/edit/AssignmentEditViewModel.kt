@@ -63,6 +63,7 @@ import org.openeel.shared.viewmodel.OpenEelViewModel
 import org.openeel.shared.viewmodel.app.appstate.ActionBarButtonUiState
 import org.openeel.shared.viewmodel.app.appstate.Snack
 import org.openeel.shared.viewmodel.app.appstate.SnackBarDispatcher
+import org.openeel.shared.viewmodel.catalog.OpdsPickType
 import org.openeel.shared.viewmodel.catalog.PublicationsSelection
 import kotlin.time.Clock
 import kotlin.uuid.Uuid
@@ -269,7 +270,8 @@ class AssignmentEditViewModel(
                     resultDest = RouteResultDest(
                         resultPopUpTo = route,
                         resultKey = KEY_LEARNING_UNIT,
-                    )
+                    ),
+                    opdsPickType = OpdsPickType.PUBLICATION,
                 )
             )
         )

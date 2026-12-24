@@ -13,4 +13,5 @@ appId: org.openeel.app
       visible: "Select all"
     commands:
       - tapOn: 'Select all'
-- eraseText
+# Selection toolbar is sometimes not shown; eraseText clears the field anyway
+- eraseText: 100

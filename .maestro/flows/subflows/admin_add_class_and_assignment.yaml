@@ -40,21 +40,17 @@ appId: org.openeel.app
 - tapOn: "Task"
 - assertVisible:
       id: "app_title"
-      text: "Home"
+      text: "Select unit(s)"
 - tapOn: "Demo Launchable App"
-- assertVisible:
-        id: "app_title"
-        text: "Demo Launchable App Lessons"
+- assertVisible: "Demo Launchable App Lessons"
 - tapOn: "Grade 1"
 - tapOn: "Lesson 1 - Grade 1"
 - tapOn: "Task"
 - assertVisible:
         id: "app_title"
-        text: "Home"
+        text: "Select unit(s)"
 - tapOn: "Demo Launchable App"
-- assertVisible:
-        id: "app_title"
-        text: "Demo Launchable App Lessons"
+- assertVisible: "Demo Launchable App Lessons"
 - tapOn: "Grade 1"
 - tapOn: "Lesson 3 - Grade 1"
 - tapOn: "Save"
