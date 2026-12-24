@@ -316,9 +316,25 @@ onFlowComplete:
 - inputText: "Day 1-Collections section"
 - hideKeyboard
 - scroll
-- tapOn:
-    text: "Link to collection here"
-    index: 1
+# After scrolling, the first item may be off screen, so the section's link can be at index 0 or 1
+- runFlow:
+    when:
+      visible:
+        text: "Link to collection here"
+        index: 1
+    commands:
+      - tapOn:
+          text: "Link to collection here"
+          index: 1
+- runFlow:
+    when:
+      notVisible:
+        text: "Link to collection here"
+        index: 1
+    commands:
+      - tapOn:
+          text: "Link to collection here"
+          index: 0
 - assertVisible:
     id: "app_title"
     text: "Select collection(s)"
