@@ -328,6 +328,7 @@ onFlowComplete:
           index: 1
 - runFlow:
     when:
+      visible: "Link to collection here"  # Skipped if the picker was already opened by the index 1 tap
       notVisible:
         text: "Link to collection here"
         index: 1
