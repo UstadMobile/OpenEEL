@@ -10,7 +10,6 @@ import kotlinx.serialization.json.Json
 import org.koin.core.component.KoinScopeComponent
 import org.koin.core.component.inject
 import org.koin.core.scope.Scope
-import org.openeel.datalayer.SchoolDataSource
 import org.openeel.datalayer.school.model.SHARED_DEVICE_SETTINGS_ACTIVITY_ID
 import org.openeel.datalayer.school.model.SHARED_DEVICE_SETTINGS_PROFILE_ID
 import org.openeel.datalayer.school.model.SharedDeviceSettings
@@ -19,6 +18,7 @@ import org.openeel.lib.dataloadstate.DataLoadingState
 import org.openeel.lib.dataloadstate.DataReadyState
 import org.openeel.lib.dataloadstate.ext.dataOrNull
 import org.openeel.lib.xapi.ext.getJsonAsFlow
+import org.openeel.lib.xapi.resources.XapiResource
 import org.openeel.lib.xapi.resources.XapiActivityProfileResource
 import org.openeel.shared.domain.account.AppAccountManager
 import org.openeel.shared.generated.resources.Res
@@ -47,7 +47,7 @@ class TeacherPinConfirmationViewModel(
 
     override val scope: Scope = accountManager.requireActiveAccountScope()
 
-    private val schoolDataSource: SchoolDataSource by inject()
+    private val xapiResource: XapiResource by inject()
 
     private val _uiState = MutableStateFlow(TeacherPinConfirmationUiState())
 
@@ -64,7 +64,7 @@ class TeacherPinConfirmationViewModel(
         }
 
         viewModelScope.launch {
-            schoolDataSource.xapiResource.activityProfile.getJsonAsFlow(
+            xapiResource.activityProfile.getJsonAsFlow(
                 docParams = XapiActivityProfileResource.SingleDocumentParams(
                     activityId = SHARED_DEVICE_SETTINGS_ACTIVITY_ID,
                     profileId = SHARED_DEVICE_SETTINGS_PROFILE_ID,

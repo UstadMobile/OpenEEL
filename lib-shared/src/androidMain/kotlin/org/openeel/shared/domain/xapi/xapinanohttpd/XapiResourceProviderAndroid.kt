@@ -4,7 +4,6 @@ import io.ktor.http.Url
 import io.ktor.util.decodeBase64String
 import org.koin.core.component.KoinComponent
 import org.openeel.datalayer.AuthenticatedUserPrincipalId
-import org.openeel.datalayer.SchoolDataSource
 import org.openeel.datalayer.db.SchoolDatabase
 import org.openeel.lib.xapi.XapiResourceProvider
 import org.openeel.lib.xapi.exceptions.XapiException
@@ -42,8 +41,7 @@ class XapiResourceProviderAndroid: XapiResourceProvider, KoinComponent {
             accountPrincipalId = AuthenticatedUserPrincipalId(xapiSession.xseAccountPersonUid),
         )
 
-        val schoolDataSource: SchoolDataSource = getKoin().getScope(accountScope.scopeId).get()
-        return schoolDataSource.xapiResource
+        return getKoin().getScope(accountScope.scopeId).get()
     }
 
 }

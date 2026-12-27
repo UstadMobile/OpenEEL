@@ -10,6 +10,7 @@ import org.openeel.datalayer.db.SchoolDatabase
 import org.openeel.datalayer.db.SchoolDataSourceDb
 import org.openeel.datalayer.db.OpenEelDirectoryDb
 import org.openeel.datalayer.db.school.domain.CheckPersonPermissionUseCaseDbImpl
+import org.openeel.datalayer.db.school.xapi.XapiResourceDb
 import org.openeel.lib.directory.model.Person
 import org.openeel.lib.directory.model.PersonGenderEnum
 import org.openeel.lib.directory.model.PersonRole
@@ -75,6 +76,36 @@ fun SchoolDatabase.toOpenEelDirectory(
     )
 }
 
+fun SchoolDatabase.toXapiResource(
+    authenticatedUserUid: String,
+    schoolUrl: Url,
+    uidNumberMapper: UidNumberMapper = XXHashUidNumberMapper(XXStringHasherCommonJvm()),
+    authenticatedAgents: GetAuthenticatedXapiAgentsUseCase = {
+        listOf(
+            XapiAgent(
+                account = XapiAccount(
+                    homePage = schoolUrl.toString(),
+                    name = authenticatedUserUid,
+                )
+            )
+        )
+    },
+    json: Json = Json {
+        encodeDefaults = false
+        ignoreUnknownKeys = true
+    },
+): XapiResourceDb {
+    val authenticatedUser = AuthenticatedUserPrincipalId(authenticatedUserUid)
+    return XapiResourceDb(
+        schoolDb = this,
+        uidNumberMapper = uidNumberMapper,
+        authenticatedUser = authenticatedUser,
+        json = json,
+        schoolUrl = schoolUrl,
+        getAuthenticatedXapiAgentsUseCase = authenticatedAgents,
+    )
+}
+
 fun SchoolDatabase.toDataSource(
     authenticatedUserUid: String,
     schoolUrl: Url,
@@ -95,11 +126,6 @@ fun SchoolDatabase.toDataSource(
         schoolDb = this,
         uidNumberMapper = uidNumberMapper,
         authenticatedUser = authenticatedUser,
-        checkPersonPermissionUseCase = CheckPersonPermissionUseCaseDbImpl(
-            authenticatedUser = authenticatedUser,
-            schoolDb = this,
-            uidNumberMapper = uidNumberMapper,
-        ),
         json = Json {
             encodeDefaults = false
             ignoreUnknownKeys = true
@@ -107,7 +133,6 @@ fun SchoolDatabase.toDataSource(
         primaryKeyGenerator = PrimaryKeyGenerator(SchoolDatabase.TABLE_IDS),
         defaultAppCatalogUrl = "https://respect.world/respect-ds/apps.json",
         schoolUrl = schoolUrl,
-        authenticatedXapiAgentsUseCase = authenticatedAgents,
     )
 }
 

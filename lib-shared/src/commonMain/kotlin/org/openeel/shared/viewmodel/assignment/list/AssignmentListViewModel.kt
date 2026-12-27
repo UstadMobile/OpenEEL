@@ -25,6 +25,7 @@ import org.openeel.lib.dataloadstate.DataLoadingState
 import org.openeel.lib.dataloadstate.ext.dataOrNull
 import org.openeel.lib.opds.model.Publication
 import org.openeel.lib.xapi.model.AssignmentSummary
+import org.openeel.lib.xapi.resources.XapiResource
 import org.openeel.shared.domain.account.AppAccountManager
 import org.openeel.shared.generated.resources.Res
 import org.openeel.shared.generated.resources.assignment
@@ -71,6 +72,7 @@ class AssignmentListViewModel(
     override val scope: Scope = accountManager.requireActiveAccountScope()
 
     private val schoolDataSource: SchoolDataSource by inject()
+    private val xapiResource: XapiResource by inject()
 
     private val _uiState = MutableStateFlow(AssignmentListUiState())
 
@@ -114,7 +116,7 @@ class AssignmentListViewModel(
                 }
 
                 val selectedStudent = selectedAcct?.person?.takeIf { it.isStudent() }
-                schoolDataSource.xapiResource.statements.getAssignmentListAsFlow(
+                xapiResource.statements.getAssignmentListAsFlow(
                     dataLoadParams = DataLoadParams(),
                     studentAgent = selectedStudent?.asXapiAgent(schoolUrl)
                 ).collectLatest { assignmentSummaries ->

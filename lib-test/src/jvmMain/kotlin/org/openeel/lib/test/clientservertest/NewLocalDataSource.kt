@@ -10,8 +10,11 @@ import org.openeel.datalayer.UidNumberMapper
 import org.openeel.datalayer.db.SchoolDatabase
 import org.openeel.datalayer.db.SchoolDataSourceDb
 import org.openeel.datalayer.db.OpenEelDirectoryDb
+import org.openeel.datalayer.db.school.auth.GetAuthenticatedPersonUseCase
+import org.openeel.datalayer.db.school.auth.GetAuthenticatedXapiAgentsUseCaseDbImpl
 import org.openeel.datalayer.db.school.domain.AddDefaultSchoolPermissionGrantsUseCase
 import org.openeel.datalayer.db.school.domain.CheckPersonPermissionUseCaseDbImpl
+import org.openeel.datalayer.db.school.xapi.XapiResourceDb
 import org.openeel.lib.directory.model.Person
 import org.openeel.lib.directory.model.PersonGenderEnum
 import org.openeel.lib.directory.model.PersonRole
@@ -19,6 +22,7 @@ import org.openeel.lib.directory.model.PersonRoleEnum
 import org.openeel.datalayer.shared.XXHashUidNumberMapper
 import org.openeel.lib.directory.OpenEelDirectoryLocal
 import org.openeel.lib.xapi.auth.GetAuthenticatedXapiAgentsUseCase
+import org.openeel.lib.xapi.resources.local.XapiResourceLocal
 import org.openeel.libxxhash.XXStringHasher
 import org.openeel.libxxhash.jvmimpl.XXStringHasherCommonJvm
 import java.io.File
@@ -27,7 +31,35 @@ data class SchoolDbDataSourceContext(
     val db: SchoolDatabase,
     val datasource: SchoolDataSourceLocal,
     val directory: OpenEelDirectoryLocal,
+    val xapiResource: XapiResourceLocal,
 )
+
+fun SchoolDatabase.toXapiResource(
+    schoolUrl: Url,
+    localAuthenticatedUser: AuthenticatedUserPrincipalId,
+    uidMapper: UidNumberMapper = XXHashUidNumberMapper(XXStringHasherCommonJvm()),
+    getAuthenticatedXapiAgentsUseCase: GetAuthenticatedXapiAgentsUseCase? = null,
+    json: Json = Json { ignoreUnknownKeys = true },
+): XapiResourceLocal {
+    val getAuthenticatedPersonUseCase = GetAuthenticatedPersonUseCase(
+        authenticatedUserPrincipalId = localAuthenticatedUser,
+        schoolDb = this,
+        uidNumberMapper = uidMapper,
+    )
+
+    return XapiResourceDb(
+        schoolDb = this,
+        uidNumberMapper = uidMapper,
+        authenticatedUser = localAuthenticatedUser,
+        json = json,
+        schoolUrl = schoolUrl,
+        getAuthenticatedXapiAgentsUseCase = getAuthenticatedXapiAgentsUseCase
+            ?: GetAuthenticatedXapiAgentsUseCaseDbImpl(
+                getAuthenticatedPersonUseCase = getAuthenticatedPersonUseCase,
+                schoolUrl = schoolUrl,
+            ),
+    )
+}
 
 suspend fun withSchoolDbDataSource(
     dbDir: File,
@@ -54,11 +86,16 @@ suspend fun withSchoolDbDataSource(
         schoolDb = schoolDb,
         uidNumberMapper = uidMapper,
         authenticatedUser = localAuthenticatedUser,
-        checkPersonPermissionUseCase = checkPersonPermissionUseCase,
         defaultAppCatalogUrl = null,
         json = Json { ignoreUnknownKeys = true },
         schoolUrl = schoolUrl,
-        authenticatedXapiAgentsUseCase = getAuthenticatedXapiAgentsUseCase,
+    )
+
+    val xapiResource = schoolDb.toXapiResource(
+        schoolUrl = schoolUrl,
+        localAuthenticatedUser = localAuthenticatedUser,
+        uidMapper = uidMapper,
+        getAuthenticatedXapiAgentsUseCase = getAuthenticatedXapiAgentsUseCase,
     )
 
     val directory = OpenEelDirectoryDb(
@@ -68,7 +105,7 @@ suspend fun withSchoolDbDataSource(
         checkPersonPermissionUseCase = checkPersonPermissionUseCase,
     )
 
-    block(SchoolDbDataSourceContext(schoolDb, schoolDataSource, directory))
+    block(SchoolDbDataSourceContext(schoolDb, schoolDataSource, directory, xapiResource))
 }
 
 /**
@@ -97,11 +134,9 @@ fun newLocalSchoolDatabase(
         schoolDb = schoolDb,
         uidNumberMapper = uidMapper,
         authenticatedUser = localAuthenticatedUser,
-        checkPersonPermissionUseCase = checkPersonPermissionUseCase,
         defaultAppCatalogUrl = null,
         json = Json { ignoreUnknownKeys = true },
         schoolUrl = schoolUrl,
-        authenticatedXapiAgentsUseCase = getAuthenticatedXapiAgentsUseCase,
     )
 
     val directory = OpenEelDirectoryDb(

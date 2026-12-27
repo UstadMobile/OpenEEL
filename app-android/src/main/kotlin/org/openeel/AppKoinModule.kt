@@ -138,6 +138,7 @@ import org.openeel.lib.xapi.remotewritequeue.DrainXapiRemoteWriteQueueUseCase
 import org.openeel.lib.xapi.remotewritequeue.EnqueueDrainXapiRemoteWriteQueueUseCase
 import org.openeel.lib.xapi.remotewritequeue.XapiRemoteWriteQueue
 import org.openeel.lib.xapi.resources.XapiResource
+import org.openeel.lib.xapi.resources.local.XapiResourceLocal
 import org.openeel.libutil.ext.sanitizedForFilename
 import org.openeel.libxxhash.XXHasher64Factory
 import org.openeel.libxxhash.XXStringHasher
@@ -1223,7 +1224,7 @@ val appKoinModule = module {
         scoped<CrawlPublicationsForUserUseCase> {
             val schoolDataSource = get<SchoolDataSource>()
             CrawlPublicationsForUserUseCase(
-                xapiResource = schoolDataSource.xapiResource,
+                xapiResource = get(),
                 opdsPublicationDataSource = schoolDataSource.opdsPublicationDataSource,
                 enqueueCrawlPublicationCollectionUseCase = get(),
             )
@@ -1259,11 +1260,10 @@ val appKoinModule = module {
         }
 
         scoped<DrainXapiRemoteWriteQueueUseCase> {
-            val repository = get<SchoolDataSource>() as SchoolDataSourceRepository
             DrainXapiRemoteWriteQueueUseCase(
                 xapiRemoteWriteQueue = get(),
-                remoteDataSource = repository.remote.xapiResource,
-                localDataSource = repository.local.xapiResource,
+                remoteDataSource = get<XapiResourceHttpClient>(),
+                localDataSource = get<XapiResourceLocal>(),
             )
         }
 
@@ -1276,7 +1276,6 @@ val appKoinModule = module {
                 authenticatedUser = AuthenticatedUserPrincipalId(
                     requireNotNull(accountScopeId.accountPrincipalId).guid
                 ),
-                checkPersonPermissionUseCase = get(),
                 json = get(),
                 defaultAppCatalogUrl = BuildConfig.DEFAULT_APP_LIST,
                 schoolUrl = accountScopeId.schoolUrl,
@@ -1326,32 +1325,48 @@ val appKoinModule = module {
             )
         }
 
-        scoped<XapiResource> {
+        scoped<XapiResourceLocal> {
             get<UserAccountSchoolScopeLink>()
 
             val userAccount = get<AppAccountManager>().requireUserAccountByScopeId(
                 UserAccountScopeId.parse(id)
             )
 
+            XapiResourceDb(
+                schoolDb = get(),
+                uidNumberMapper = get(),
+                authenticatedUser = AuthenticatedUserPrincipalId(
+                    userAccount.userGuid
+                ),
+                json = get(),
+                schoolUrl = userAccount.schoolUrl,
+                getAuthenticatedXapiAgentsUseCase = get(),
+            )
+        }
+
+        scoped<XapiResourceHttpClient> {
+            get<UserAccountSchoolScopeLink>()
+
+            val userAccount = get<AppAccountManager>().requireUserAccountByScopeId(
+                UserAccountScopeId.parse(id)
+            )
+
+            XapiResourceHttpClient(
+                xapiUrl = {
+                    userAccount.xapiConfig.apiUrl
+                },
+                httpClient = get(),
+                tokenProvider = get(),
+                json = get(),
+            )
+        }
+
+        scoped<XapiResource> {
+            get<UserAccountSchoolScopeLink>()
+
             XapiResourceRepository(
-                local = XapiResourceDb(
-                    schoolDb = get(),
-                    uidNumberMapper = get(),
-                    authenticatedUser = AuthenticatedUserPrincipalId(
-                        userAccount.userGuid
-                    ),
-                    json = get(),
-                    schoolUrl = userAccount.schoolUrl,
-                    getAuthenticatedXapiAgentsUseCase = get(),
-                ),
-                remote = XapiResourceHttpClient(
-                    xapiUrl = {
-                        userAccount.xapiConfig.apiUrl
-                    },
-                    httpClient = get(),
-                    tokenProvider = get(),
-                    json = get(),
-                ),
+                local = get<XapiResourceLocal>(),
+                remote = get<XapiResourceHttpClient>(),
                 json = get(),
                 remoteWriteQueue = get(),
             )
@@ -1526,7 +1541,7 @@ val appKoinModule = module {
 
             UpdateClazzStudentXapiGroupUseCase(
                 openEelDirectory = get(),
-                schoolDataSource = get(),
+                xapiResource = get(),
                 authenticatedUserPrincipalId = requireNotNull(accountScopeId.accountPrincipalId),
                 schoolUrl = accountScopeId.schoolUrl,
             )
@@ -1534,13 +1549,13 @@ val appKoinModule = module {
 
         scoped<AddBookmarkUseCase> {
              AddBookmarkUseCase(
-                 schoolDataSource = get(),
+                 xapiResource = get(),
              )
          }
 
          scoped<RemoveBookmarkUseCase> {
              RemoveBookmarkUseCase(
-                 schoolDataSource = get(),
+                 xapiResource = get(),
              )
          }
 
@@ -1566,7 +1581,7 @@ val appKoinModule = module {
 
         scoped<SaveOpdsFeedUseCase> {
             SaveOpdsFeedUseCase(
-                xapiActivityProfileResource = get<SchoolDataSource>().xapiResource.activityProfile,
+                xapiActivityProfileResource = get<XapiResource>().activityProfile,
                 pinOpdsFeedUseCase = get(),
                 opdsFeedDataSourceLocal = get<SchoolDataSourceLocal>().opdsFeedDataSource,
                 json = get(),
@@ -1575,7 +1590,7 @@ val appKoinModule = module {
 
         scoped<DeleteOpdsFeedUseCase> {
             DeleteOpdsFeedUseCase(
-                xapiActivityProfileResource = get<SchoolDataSource>().xapiResource.activityProfile,
+                xapiActivityProfileResource = get<XapiResource>().activityProfile,
                 opdsFeedDataSourceLocal = get<SchoolDataSourceLocal>().opdsFeedDataSource,
                 unpinOpdsFeedUseCase = get(),
             )
@@ -1583,14 +1598,14 @@ val appKoinModule = module {
 
         scoped<PinOpdsFeedUseCase> {
             PinOpdsFeedUseCase(
-                statementsResource = get<SchoolDataSource>().xapiResource.statements,
+                statementsResource = get<XapiResource>().statements,
                 getXapiAuthorityActorUseCase = get(),
             )
         }
 
         scoped<UnpinOpdsFeedUseCase> {
             UnpinOpdsFeedUseCase(
-                xapiResource = get<SchoolDataSource>().xapiResource,
+                xapiResource = get<XapiResource>(),
                 getXapiAuthorityActorUseCase = get(),
             )
         }
@@ -1624,7 +1639,7 @@ val appKoinModule = module {
             OpdsFeedActivityProfileMediator(
                 opdsLocal = get<SchoolDataSourceLocal>().opdsFeedDataSource,
                 opdsRepo = get<SchoolDataSource>().opdsFeedDataSource,
-                activityProfileRepo = get<SchoolDataSource>().xapiResource.activityProfile,
+                activityProfileRepo = get<XapiResource>().activityProfile,
                 json = get(),
                 xapiUrl = {
                     schoolDirectoryEntryResource.schoolDirectoryEntryOrNull(schoolUrl)?.xapi

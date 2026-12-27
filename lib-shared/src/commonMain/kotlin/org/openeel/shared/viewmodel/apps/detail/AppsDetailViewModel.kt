@@ -42,6 +42,7 @@ import org.openeel.lib.opds.model.toStringMap
 import org.openeel.lib.xapi.OpenEelXapiConstants
 import org.openeel.lib.xapi.ext.objectActivityOrNull
 import org.openeel.lib.xapi.model.XapiVerb
+import org.openeel.lib.xapi.resources.XapiResource
 import org.openeel.lib.xapi.resources.XapiStatementsResource
 import org.openeel.shared.util.exception.getUiTextOrGeneric
 import org.openeel.shared.util.exception.withUiText
@@ -80,6 +81,7 @@ class AppsDetailViewModel(
     override val scope: Scope = accountManager.requireActiveAccountScope()
 
     private val schoolDataSource: SchoolDataSource by inject()
+    private val xapiResource: XapiResource by inject()
 
     private val _uiState = MutableStateFlow(AppsDetailUiState())
 
@@ -164,7 +166,7 @@ class AppsDetailViewModel(
         }
 
         viewModelScope.launch {
-            schoolDataSource.xapiResource.statements.getAsFlow(
+            xapiResource.statements.getAsFlow(
                 listParams = XapiStatementsResource.GetStatementParams(
                     verb = XapiVerb.ID_LISTED_APP,
                     activity = OpenEelXapiConstants.CATEGORY_APP_LISTING_RECIPE,
@@ -247,7 +249,7 @@ class AppsDetailViewModel(
                 manifestUrl = route.manifestUrl.toString()
             )
 
-            schoolDataSource.xapiResource.statements.post(listOf(statement))
+            xapiResource.statements.post(listOf(statement))
 
             appDetailPub.findCollection()?.also {
                 enqueueCrawlPublicationCollectionUseCase(

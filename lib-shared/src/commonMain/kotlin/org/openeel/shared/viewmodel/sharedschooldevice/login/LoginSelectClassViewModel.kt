@@ -11,7 +11,6 @@ import kotlinx.serialization.json.Json
 import org.koin.core.component.KoinScopeComponent
 import org.koin.core.component.inject
 import org.koin.core.scope.Scope
-import org.openeel.datalayer.SchoolDataSource
 import org.openeel.datalayer.db.school.ext.fullName
 import org.openeel.lib.directory.resources.ClassDirectoryResource
 import org.openeel.lib.directory.model.Clazz
@@ -28,6 +27,7 @@ import org.openeel.lib.dataloadstate.DataLoadingState
 import org.openeel.lib.dataloadstate.ext.dataOrNull
 import org.openeel.lib.directory.OpenEelDirectory
 import org.openeel.lib.xapi.ext.getJsonAsFlow
+import org.openeel.lib.xapi.resources.XapiResource
 import org.openeel.lib.xapi.resources.XapiActivityProfileResource
 import org.openeel.shared.domain.account.AppAccountManager
 import org.openeel.shared.domain.account.shareddevice.enableshareddevicemode.EnableSharedDeviceModeUseCase
@@ -63,7 +63,7 @@ class LoginSelectClassViewModel(
 
     private val openEelDirectory: OpenEelDirectory by inject()
 
-    private val schoolDataSource: SchoolDataSource by inject()
+    private val xapiResource: XapiResource by inject()
 
     val schoolUrl = accountManager.activeAccount?.schoolUrl
         ?: throw IllegalStateException("No active school")
@@ -91,7 +91,7 @@ class LoginSelectClassViewModel(
         }
 
         viewModelScope.launch {
-            schoolDataSource.xapiResource.activityProfile.getJsonAsFlow(
+            xapiResource.activityProfile.getJsonAsFlow(
                 docParams = XapiActivityProfileResource.SingleDocumentParams(
                     activityId = SHARED_DEVICE_SETTINGS_ACTIVITY_ID,
                     profileId = SHARED_DEVICE_SETTINGS_PROFILE_ID,

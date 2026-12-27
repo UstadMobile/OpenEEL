@@ -41,7 +41,7 @@ class XapiActivityProfileResourceHttpClientTest : AbstractXapiActivityProfileRes
                 route("activities") {
                     XapiActivityProfileResourceRoute(
                         activityProfileResource = {
-                            context.datasourceContext.datasource.xapiResource.activityProfile
+                            context.datasourceContext.xapiResource.activityProfile
                         }
                     )
                 }

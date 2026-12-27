@@ -32,6 +32,7 @@ import org.openeel.lib.xapi.ext.objectActivityNameOrNull
 import org.openeel.lib.xapi.ext.objectActivityOrNull
 import org.openeel.lib.xapi.model.XapiStatement
 import org.openeel.lib.xapi.model.XapiVerb
+import org.openeel.lib.xapi.resources.XapiResource
 import org.openeel.lib.xapi.resources.XapiStatementsResource
 import org.openeel.shared.domain.account.AppAccountManager
 import org.openeel.shared.domain.bookmark.RemoveBookmarkUseCase
@@ -80,6 +81,7 @@ class BookmarkListViewModel(
     override val scope: Scope = accountManager.requireActiveAccountScope()
 
     private val schoolDataSource: SchoolDataSource by inject()
+    private val xapiResource: XapiResource by inject()
 
     private val removeBookmarkUseCase: RemoveBookmarkUseCase by inject()
 
@@ -101,7 +103,7 @@ class BookmarkListViewModel(
         }
 
         viewModelScope.launch {
-            schoolDataSource.xapiResource.statements.getAsFlow(
+            xapiResource.statements.getAsFlow(
                 listParams = XapiStatementsResource.GetStatementParams(
                     agent = accountManager.selectedAccountAndPersonFlow.filterNotNull().first()
                         .xapiAgent,

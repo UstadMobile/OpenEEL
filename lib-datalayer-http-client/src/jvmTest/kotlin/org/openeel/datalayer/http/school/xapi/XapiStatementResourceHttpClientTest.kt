@@ -38,7 +38,7 @@ class XapiStatementResourceHttpClientTest: AbstractXapiStatementResourceTest() {
             routingConfig = { context ->
                 XapiStatementsResourceRoute(
                     statementResource = {
-                        context.datasourceContext.datasource.xapiResource.statements
+                        context.datasourceContext.xapiResource.statements
                     },
                     json = json,
                 )

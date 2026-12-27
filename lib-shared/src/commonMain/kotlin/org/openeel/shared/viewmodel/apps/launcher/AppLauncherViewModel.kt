@@ -18,7 +18,6 @@ import org.koin.core.scope.Scope
 import org.openeel.lib.dataloadstate.DataLoadParams
 import org.openeel.lib.dataloadstate.DataLoadState
 import org.openeel.lib.dataloadstate.DataLoadingState
-import org.openeel.datalayer.SchoolDataSource
 import org.openeel.shared.domain.account.AppAccountManager
 import org.openeel.shared.domain.devmode.GetDevModeEnabledUseCase
 import org.openeel.shared.generated.resources.Res
@@ -46,6 +45,7 @@ import org.openeel.lib.xapi.ext.mostRecentByTimestampOrNull
 import org.openeel.lib.xapi.model.XapiStatement
 import org.openeel.lib.xapi.model.XapiStatementRef
 import org.openeel.lib.xapi.model.XapiVerb
+import org.openeel.lib.xapi.resources.XapiResource
 import org.openeel.lib.xapi.resources.XapiStatementsResource
 import org.openeel.libutil.ext.resolve
 import org.openeel.shared.domain.geticonforxapiactivity.GetPublicationForXapiActivityUseCase
@@ -85,7 +85,7 @@ class AppLauncherViewModel(
 
     private val route: OpenEelAppLauncher = savedStateHandle.toRoute()
 
-    private val schoolDataSource: SchoolDataSource by inject()
+    private val xapiResource: XapiResource by inject()
 
     private val getPublicationForXapiActivityUseCase: GetPublicationForXapiActivityUseCase by inject()
 
@@ -131,7 +131,7 @@ class AppLauncherViewModel(
         }
 
         viewModelScope.launch {
-            schoolDataSource.xapiResource.statements.getAsFlow(
+            xapiResource.statements.getAsFlow(
                 listParams = XapiStatementsResource.GetStatementParams(
                     verb = XapiVerb.ID_LISTED_APP,
                     activity = OpenEelXapiConstants.CATEGORY_APP_LISTING_RECIPE,
@@ -211,7 +211,7 @@ class AppLauncherViewModel(
         }
 
         viewModelScope.launch {
-            val existing = schoolDataSource.xapiResource.statements.get(
+            val existing = xapiResource.statements.get(
                 XapiStatementsResource.GetStatementParams(
                     verb = XapiVerb.ID_LISTED_APP,
                     activity = manifestUrl.toString(),
@@ -227,7 +227,7 @@ class AppLauncherViewModel(
                 return@launch
             }
 
-            schoolDataSource.xapiResource.statements.post(
+            xapiResource.statements.post(
                 listOf(
                     XapiStatement(
                         actor = actor,

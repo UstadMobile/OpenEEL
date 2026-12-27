@@ -34,7 +34,7 @@ suspend fun withNanoHttpdXapiResource(
             port = port,
             json = json,
             xapiResourceProvider = { _, _ ->
-                datasource.xapiResource
+                xapiResource
             },
         ).also {
             it.start()

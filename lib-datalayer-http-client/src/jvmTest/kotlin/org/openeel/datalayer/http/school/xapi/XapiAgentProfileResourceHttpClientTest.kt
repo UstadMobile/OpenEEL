@@ -41,7 +41,7 @@ class XapiAgentProfileResourceHttpClientTest : AbstractXapiAgentProfileResourceT
                 route("agents") {
                     XapiAgentProfileResourceRoute(
                         agentProfileResource = {
-                            context.datasourceContext.datasource.xapiResource.agentProfile
+                            context.datasourceContext.xapiResource.agentProfile
                         },
                         json = json,
                     )

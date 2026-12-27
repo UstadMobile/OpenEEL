@@ -390,7 +390,7 @@ fun serverKoinModule(
                 schoolUrl = schoolScopeId.schoolUrl,
                 schoolPrimaryKeyGenerator = get(),
                 getTokenAndUserProfileUseCase = get(),
-                schoolDataSourceLocalProvider = { _, user ->
+                xapiResourceProvider = { _, user ->
                     accountScopeManager.getOrCreateAccountScope(user).get()
                 },
                 openEelDirectoryLocalProvider = { _, user ->
@@ -460,7 +460,6 @@ fun serverKoinModule(
                 schoolDb = get(),
                 uidNumberMapper = get(),
                 authenticatedUser = accountScopeId.accountPrincipalId,
-                checkPersonPermissionUseCase = get(),
                 json = get(),
                 primaryKeyGenerator = get<SchoolPrimaryKeyGenerator>().primaryKeyGenerator,
                 defaultAppCatalogUrl = OpenEelServerBuildConfig.DEFAULT_APPLIST,
@@ -546,7 +545,7 @@ fun serverKoinModule(
 
             UpdateClazzStudentXapiGroupUseCase(
                 openEelDirectory = get(),
-                schoolDataSource = get(),
+                xapiResource = get(),
                 authenticatedUserPrincipalId = requireNotNull(accountScopeId.accountPrincipalId),
                 schoolUrl = accountScopeId.schoolUrl,
             )

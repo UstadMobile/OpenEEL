@@ -67,7 +67,7 @@ abstract class AbstractXapiDocumentResourceRepositoryIntegrationTest<
                 document = document,
             )
 
-            serverContext.datasourceContext.datasource.xapiResource.getTestResource().getAsFlow(
+            serverContext.datasourceContext.xapiResource.getTestResource().getAsFlow(
                 params = params,
                 dataLoadParams = DataLoadParams()
             ).mapNotNull {
@@ -87,7 +87,7 @@ abstract class AbstractXapiDocumentResourceRepositoryIntegrationTest<
         withEmbeddedServerAndRepoClients(
             getAuthenticatedXapiAgentsUseCase = authenticatedXapiAgents
         ) {
-            serverContext.datasourceContext.datasource.xapiResource.getTestResource().post(
+            serverContext.datasourceContext.xapiResource.getTestResource().post(
                 params = params, document = document
             )
 
@@ -104,7 +104,7 @@ abstract class AbstractXapiDocumentResourceRepositoryIntegrationTest<
         withEmbeddedServerAndRepoClients(
             getAuthenticatedXapiAgentsUseCase = authenticatedXapiAgents
         ) {
-            serverContext.datasourceContext.datasource.xapiResource.getTestResource().post(
+            serverContext.datasourceContext.xapiResource.getTestResource().post(
                 params = params, document = document
             )
 
@@ -139,7 +139,7 @@ abstract class AbstractXapiDocumentResourceRepositoryIntegrationTest<
                 document = document,
             )
 
-            serverContext.datasourceContext.datasource.xapiResource.getTestResource().getAsFlow(
+            serverContext.datasourceContext.xapiResource.getTestResource().getAsFlow(
                 params = params,
                 dataLoadParams = DataLoadParams()
             ).filterIsInstance<DataReadyState<XapiDocument>>().test(
@@ -151,7 +151,7 @@ abstract class AbstractXapiDocumentResourceRepositoryIntegrationTest<
 
             clients[1].datasource.getTestResource().delete(params)
 
-            serverContext.datasourceContext.datasource.xapiResource.getTestResource().getAsFlow(
+            serverContext.datasourceContext.xapiResource.getTestResource().getAsFlow(
                 params = params,
                 dataLoadParams = DataLoadParams(),
             ).filterIsInstance<NoDataLoadedState<XapiDocument>>().test(
@@ -165,7 +165,7 @@ abstract class AbstractXapiDocumentResourceRepositoryIntegrationTest<
                 cancelAndIgnoreRemainingEvents()
             }
 
-            serverContext.datasourceContext.datasource.xapiResource.getTestResource().getAsFlow(
+            serverContext.datasourceContext.xapiResource.getTestResource().getAsFlow(
                 params = params.copyWithIdString(idString = XapiDocumentResource.PROFILE_ID_DELETIONS),
                 dataLoadParams = DataLoadParams()
             ).filterIsInstance<DataReadyState<XapiDocument>>().test(

@@ -24,7 +24,7 @@ class XapiActivityProfileResourceRepositoryTest: AbstractXapiActivityProfileReso
             routingConfig = { serverContext ->
                 XapiActivityProfileResourceRoute(
                     activityProfileResource = {
-                        serverContext.datasourceContext.datasource.xapiResource.activityProfile
+                        serverContext.datasourceContext.xapiResource.activityProfile
                     }
                 )
             }

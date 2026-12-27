@@ -11,8 +11,8 @@ import org.openeel.libxapi.test.AbstractXapiStateResourceTest
 import org.openeel.libxapi.test.XapiStateTestParams
 import org.openeel.datalayer.db.school.insertAdmin
 import org.openeel.datalayer.db.school.testSchoolDb
-import org.openeel.datalayer.db.school.toDataSource
 import org.openeel.datalayer.db.school.toOpenEelDirectory
+import org.openeel.datalayer.db.school.toXapiResource
 import org.openeel.lib.dataloadstate.datetime.roundToEpochSeconds
 import org.openeel.lib.dataloadstate.datetime.toGMTDate
 import org.openeel.lib.dataloadstate.ext.dataOrNull
@@ -36,7 +36,7 @@ class XapiStateResourceDbTest : AbstractXapiStateResourceTest() {
         block: suspend (XapiStateResource) -> Unit
     ) {
         testSchoolDb(temporaryFolder.newFolder()) { db ->
-            val dataSource = db.toDataSource(
+            val xapiResource = db.toXapiResource(
                 authenticatedUserUid = "1",
                 schoolUrl = Url("http://localhost:8098/"),
                 authenticatedAgents = authenticatedAgents,
@@ -44,7 +44,7 @@ class XapiStateResourceDbTest : AbstractXapiStateResourceTest() {
                 db.toOpenEelDirectory(authenticatedUserUid = "1").insertAdmin()
             }
 
-            block(dataSource.xapiResource.state)
+            block(xapiResource.state)
         }
     }
 
@@ -52,7 +52,7 @@ class XapiStateResourceDbTest : AbstractXapiStateResourceTest() {
     fun givenDocument_whenUpdateLocalCalled_thenCanBeRetrieved() = runBlocking {
         testSchoolDb(temporaryFolder.newFolder()) { db ->
             val params = XapiStateTestParams.SINGLE_DOC_PARAMS1
-            val dataSource = db.toDataSource(
+            val xapiResource = db.toXapiResource(
                 authenticatedUserUid = "1",
                 schoolUrl = Url("http://localhost:8098/"),
                 authenticatedAgents = { listOf(params.agent) },
@@ -60,7 +60,7 @@ class XapiStateResourceDbTest : AbstractXapiStateResourceTest() {
                 db.toOpenEelDirectory(authenticatedUserUid = "1").insertAdmin()
             }
 
-            val resource = dataSource.xapiResource.state
+            val resource = xapiResource.state
 
             val timestamp = Clock.System.now().roundToEpochSeconds()
             val doc = XapiDocumentByteArrayImpl(

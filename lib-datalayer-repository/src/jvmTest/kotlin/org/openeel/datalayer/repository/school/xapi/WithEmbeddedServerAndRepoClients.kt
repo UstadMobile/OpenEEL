@@ -20,6 +20,7 @@ import org.openeel.datalayer.school.model.AuthToken
 import org.openeel.lib.test.clientservertest.EmbeddedDataSourceServerContext
 import org.openeel.lib.test.clientservertest.insertAdminAndDefaultGrants
 import org.openeel.lib.test.clientservertest.newLocalSchoolDatabase
+import org.openeel.lib.test.clientservertest.toXapiResource
 import org.openeel.lib.test.clientservertest.withEmbeddedDataSourceServer
 import org.openeel.lib.xapi.auth.GetAuthenticatedXapiAgentsUseCase
 import org.openeel.lib.xapi.remotewritequeue.DrainXapiRemoteWriteQueueUseCase
@@ -113,7 +114,7 @@ suspend fun withEmbeddedServerAndRepositoryClients(
 
         val clients = (1 .. numClients).map { index ->
             val clientDir = File(workDir, "client-$index").mkdirsIfNotExists()
-            val (schoolDb, schoolLocalDs, openEelDirectory) = newLocalSchoolDatabase(
+            val (schoolDb, _, openEelDirectory) = newLocalSchoolDatabase(
                 dir = clientDir,
                 schoolUrl = schoolUrlVal,
                 localAuthenticatedUser = localAuthenticatedUser,
@@ -124,7 +125,11 @@ suspend fun withEmbeddedServerAndRepositoryClients(
             RepositoryTestClient(
                 dir = clientDir,
                 schoolDb = schoolDb,
-                localDataSource = schoolLocalDs.xapiResource,
+                localDataSource = schoolDb.toXapiResource(
+                    schoolUrl = schoolUrlVal,
+                    localAuthenticatedUser = localAuthenticatedUser,
+                    getAuthenticatedXapiAgentsUseCase = getAuthenticatedXapiAgentsUseCase,
+                ),
                 remoteDataSource = XapiResourceHttpClient(
                     xapiUrl = { schoolUrlVal },
                     httpClient = httpClient,

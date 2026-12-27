@@ -29,7 +29,7 @@ class XapiAgentProfileResourceRepositoryIntegrationTest : AbstractXapiDocumentRe
                 route("agents") {
                     XapiAgentProfileResourceRoute(
                         agentProfileResource = {
-                            serverContext.datasourceContext.datasource.xapiResource.agentProfile
+                            serverContext.datasourceContext.xapiResource.agentProfile
                         },
                         json = json,
                     )

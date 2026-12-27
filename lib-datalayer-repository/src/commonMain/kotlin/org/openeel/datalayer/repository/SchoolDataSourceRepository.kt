@@ -5,10 +5,8 @@ import org.openeel.datalayer.SchoolDataSource
 import org.openeel.datalayer.SchoolDataSourceLocal
 import org.openeel.datalayer.repository.opds.OpdsFeedDataSourceRepository
 import org.openeel.datalayer.repository.opds.OpdsPublicationDataSourceRepository
-import org.openeel.datalayer.repository.school.xapi.XapiResourceRepository
 import org.openeel.datalayer.school.opds.OpdsPublicationDataSource
 import org.openeel.lib.xapi.remotewritequeue.XapiRemoteWriteQueue
-import org.openeel.lib.xapi.resources.XapiResource
 
 class SchoolDataSourceRepository(
     val local: SchoolDataSourceLocal,
@@ -32,12 +30,4 @@ class SchoolDataSourceRepository(
         )
     }
 
-    override val xapiResource: XapiResource by lazy {
-        XapiResourceRepository(
-            local = local.xapiResource,
-            remote = remote.xapiResource,
-            remoteWriteQueue = xapiRemoteWriteQueue,
-            json = json,
-        )
-    }
 }

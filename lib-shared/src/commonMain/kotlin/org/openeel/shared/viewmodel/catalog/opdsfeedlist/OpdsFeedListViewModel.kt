@@ -15,7 +15,6 @@ import kotlinx.coroutines.launch
 import org.koin.core.component.KoinScopeComponent
 import org.koin.core.component.inject
 import org.koin.core.scope.Scope
-import org.openeel.datalayer.SchoolDataSource
 import org.openeel.datalayer.db.school.ext.isAdmin
 import org.openeel.datalayer.school.opds.OpdsFeedDataSource
 import org.openeel.lib.dataloadstate.DataLoadParams
@@ -31,6 +30,7 @@ import org.openeel.lib.xapi.ext.objectActivityOrNull
 import org.openeel.lib.xapi.ext.webPubManifestAsUrlOrNull
 import org.openeel.lib.xapi.model.XapiStatement
 import org.openeel.lib.xapi.model.XapiVerb
+import org.openeel.lib.xapi.resources.XapiResource
 import org.openeel.lib.xapi.resources.XapiStatementsResource
 import org.openeel.shared.domain.account.AppAccountManager
 import org.openeel.shared.domain.catalog.unpinopdsfeedusecase.UnpinOpdsFeedUseCase
@@ -87,7 +87,7 @@ class OpdsFeedListViewModel(
 
     override val scope: Scope = accountManager.requireActiveAccountScope()
 
-    private val schoolDataSource: SchoolDataSource by inject()
+    private val xapiResource: XapiResource by inject()
 
     private val opdsFeedDataSource: OpdsFeedDataSource by inject()
 
@@ -173,7 +173,7 @@ class OpdsFeedListViewModel(
             * update the existing collection instead of creating duplicates.
             */
 
-            schoolDataSource.xapiResource.statements.getAsFlow(
+            xapiResource.statements.getAsFlow(
                 listParams = XapiStatementsResource.GetStatementParams(
                     verb = XapiVerb.ID_PINNED,
                     activity = OpenEelXapiConstants.CATEGORY_COLLECTION_LISTING_RECIPE,

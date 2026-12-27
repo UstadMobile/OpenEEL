@@ -27,7 +27,7 @@ class XapiActivityProfileResourceRepositoryIntegrationTest: AbstractXapiDocument
                 route("activities") {
                     XapiActivityProfileResourceRoute(
                         activityProfileResource = {
-                            serverContext.datasourceContext.datasource.xapiResource.activityProfile
+                            serverContext.datasourceContext.xapiResource.activityProfile
                         }
                     )
                 }

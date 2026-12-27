@@ -10,13 +10,12 @@ import org.junit.rules.TemporaryFolder
 import org.openeel.libxapi.test.AbstractXapiActivityProfileResourceTest
 import org.openeel.datalayer.db.school.insertAdmin
 import org.openeel.datalayer.db.school.testSchoolDb
-import org.openeel.datalayer.db.school.toDataSource
 import org.openeel.datalayer.db.school.toOpenEelDirectory
+import org.openeel.datalayer.db.school.toXapiResource
 import org.openeel.lib.dataloadstate.datetime.roundToEpochSeconds
 import org.openeel.lib.dataloadstate.datetime.toGMTDate
 import org.openeel.lib.dataloadstate.ext.dataOrNull
 import org.openeel.lib.xapi.auth.GetAuthenticatedXapiAgentsUseCase
-import org.openeel.lib.xapi.model.XapiAgent
 import org.openeel.lib.xapi.model.XapiDocumentByteArrayImpl
 import org.openeel.lib.xapi.resources.XapiActivityProfileResource
 import kotlin.test.Test
@@ -37,7 +36,7 @@ class XapiActivityProfileResourceDbTest : AbstractXapiActivityProfileResourceTes
         block: suspend (XapiActivityProfileResource) -> Unit
     ) {
         testSchoolDb(temporaryFolder.newFolder()) { db ->
-            val dataSource = db.toDataSource(
+            val xapiResource = db.toXapiResource(
                 authenticatedUserUid = "1",
                 schoolUrl = Url("http://localhost:8098/"),
                 authenticatedAgents = authenticatedAgents,
@@ -45,7 +44,7 @@ class XapiActivityProfileResourceDbTest : AbstractXapiActivityProfileResourceTes
                 db.toOpenEelDirectory(authenticatedUserUid = "1").insertAdmin()
             }
 
-            block(dataSource.xapiResource.activityProfile)
+            block(xapiResource.activityProfile)
         }
     }
 
@@ -53,14 +52,14 @@ class XapiActivityProfileResourceDbTest : AbstractXapiActivityProfileResourceTes
     @Test
     fun givenDocument_whenUpdateLocalCalled_thenCanBeRetrieved() = runBlocking {
         testSchoolDb(temporaryFolder.newFolder()) { db ->
-            val dataSource = db.toDataSource(
+            val xapiResource = db.toXapiResource(
                 authenticatedUserUid = "1",
                 schoolUrl = Url("http://localhost:8098/"),
             ).also {
                 db.toOpenEelDirectory(authenticatedUserUid = "1").insertAdmin()
             }
 
-            val resource = dataSource.xapiResource.activityProfile
+            val resource = xapiResource.activityProfile
             val params = XapiActivityProfileResource.SingleDocumentParams(
                 activityId = "http://example.com/activities/course-1",
                 profileId = "profile-1",

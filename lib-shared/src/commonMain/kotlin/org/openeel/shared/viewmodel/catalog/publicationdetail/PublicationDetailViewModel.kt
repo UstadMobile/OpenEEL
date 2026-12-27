@@ -37,6 +37,7 @@ import org.openeel.lib.opds.model.findLaunchableAppLink
 import org.openeel.lib.opds.model.findLicenseLink
 import org.openeel.lib.xapi.model.XapiStatementResult
 import org.openeel.lib.xapi.model.XapiVerb
+import org.openeel.lib.xapi.resources.XapiResource
 import org.openeel.lib.xapi.resources.XapiStatementsResource
 import org.openeel.libutil.ext.resolve
 import org.openeel.shared.domain.account.AppAccountManager
@@ -105,6 +106,7 @@ class PublicationDetailViewModel(
     val uiState = _uiState.asStateFlow()
 
     private val schoolDataSource: SchoolDataSource by inject()
+    private val xapiResource: XapiResource by inject()
 
     private val openPublicationUseCase: OpenPublicationUseCase by inject()
 
@@ -209,7 +211,7 @@ class PublicationDetailViewModel(
         }
 
         viewModelScope.launch {
-            schoolDataSource.xapiResource.statements.getAsFlow(
+            xapiResource.statements.getAsFlow(
                 dataLoadParams = DataLoadParams(),
                 listParams = XapiStatementsResource.GetStatementParams(
                     agent = accountManager.selectedAccountAndPersonFlow.filterNotNull()

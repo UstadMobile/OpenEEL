@@ -29,7 +29,7 @@ class XapiStateResourceRepositoryIntegrationTest : AbstractXapiDocumentResourceR
                 route("activities") {
                     XapiStateResourceRoute(
                         stateResource = {
-                            serverContext.datasourceContext.datasource.xapiResource.state
+                            serverContext.datasourceContext.xapiResource.state
                         },
                         json = json,
                     )

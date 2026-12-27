@@ -42,7 +42,7 @@ class XapiStateResourceHttpClientTest : AbstractXapiStateResourceTest() {
                 route("activities") {
                     XapiStateResourceRoute(
                         stateResource = {
-                            context.datasourceContext.datasource.xapiResource.state
+                            context.datasourceContext.xapiResource.state
                         },
                         json = json,
                     )

@@ -11,7 +11,6 @@ import kotlinx.coroutines.launch
 import org.koin.core.component.KoinScopeComponent
 import org.koin.core.component.inject
 import org.koin.core.scope.Scope
-import org.openeel.datalayer.SchoolDataSource
 import org.openeel.lib.directory.ext.newUserInviteUid
 import org.openeel.lib.directory.model.PersonStatusEnum
 import org.openeel.datalayer.school.model.SHARED_DEVICE_SETTINGS_ACTIVITY_ID
@@ -32,6 +31,7 @@ import org.openeel.shared.domain.account.AppAccountManager
 import org.openeel.shared.domain.account.invite.ApproveOrDeclineInviteRequestUseCase
 import org.openeel.lib.xapi.ext.getJsonAsFlow
 import org.openeel.lib.xapi.ext.putJson
+import org.openeel.lib.xapi.resources.XapiResource
 import org.openeel.lib.xapi.resources.XapiActivityProfileResource
 import org.openeel.shared.domain.account.shareddevice.enableshareddevicemode.EnableSharedDeviceModeUseCase.Companion.CURRENT_DEVICE_GUID
 import org.openeel.shared.ext.tryOrShowSnackbarOnError
@@ -79,7 +79,7 @@ class SharedDevicesSettingsViewModel(
 
     private val openEelDirectory: OpenEelDirectory by inject()
 
-    private val schoolDataSource: SchoolDataSource by inject()
+    private val xapiResource: XapiResource by inject()
 
     private val settingsDocParams = XapiActivityProfileResource.SingleDocumentParams(
         activityId = SHARED_DEVICE_SETTINGS_ACTIVITY_ID,
@@ -137,7 +137,7 @@ class SharedDevicesSettingsViewModel(
         }
 
         viewModelScope.launch {
-            schoolDataSource.xapiResource.activityProfile.getJsonAsFlow(
+            xapiResource.activityProfile.getJsonAsFlow(
                 docParams = settingsDocParams,
                 json = json,
                 deserializer = SharedDeviceSettings.serializer(),
@@ -179,7 +179,7 @@ class SharedDevicesSettingsViewModel(
     private suspend fun putSharedDeviceSettings(
         sharedDeviceSettings: SharedDeviceSettings
     ) {
-        schoolDataSource.xapiResource.activityProfile.putJson(
+        xapiResource.activityProfile.putJson(
             docParams = settingsDocParams,
             document = sharedDeviceSettings,
             json = json,

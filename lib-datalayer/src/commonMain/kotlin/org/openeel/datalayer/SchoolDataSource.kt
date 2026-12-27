@@ -2,7 +2,6 @@ package org.openeel.datalayer
 
 import org.openeel.datalayer.school.opds.OpdsPublicationDataSource
 import org.openeel.datalayer.school.opds.OpdsFeedDataSource
-import org.openeel.lib.xapi.resources.XapiResource
 
 /**
  * DataSource for data which is specific to a given School and authenticated user (see
@@ -15,7 +14,5 @@ interface SchoolDataSource {
     val opdsPublicationDataSource: OpdsPublicationDataSource
 
     val opdsFeedDataSource: OpdsFeedDataSource
-
-    val xapiResource: XapiResource
 
 }

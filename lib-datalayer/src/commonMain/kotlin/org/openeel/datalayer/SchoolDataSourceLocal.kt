@@ -15,6 +15,4 @@ interface SchoolDataSourceLocal: SchoolDataSource {
 
     override val opdsFeedDataSource: OpdsFeedDataSourceLocal
 
-    override val xapiResource: XapiResourceLocal
-
 }

@@ -39,7 +39,7 @@ class XapiStatementRepositoryIntegrationTest {
             routingConfig = { serverContext ->
                 XapiStatementsResourceRoute(
                     statementResource = {
-                        serverContext.datasourceContext.datasource.xapiResource.statements
+                        serverContext.datasourceContext.xapiResource.statements
                     },
                     json = json,
                 )
@@ -60,7 +60,7 @@ class XapiStatementRepositoryIntegrationTest {
 
             client.datasource.statements.post(listOf(statement))
 
-            serverContext.datasourceContext.datasource.xapiResource.statements.getAsFlow(
+            serverContext.datasourceContext.xapiResource.statements.getAsFlow(
                 listParams = XapiStatementsResource.GetStatementParams(
                     statementId = stmtUuid,
                 ),
@@ -88,7 +88,7 @@ class XapiStatementRepositoryIntegrationTest {
                 val stmtUuid = statement.id!!
                 val client = clients.first()
 
-                serverContext.datasourceContext.datasource.xapiResource.statements.post(
+                serverContext.datasourceContext.xapiResource.statements.post(
                     listOf(statement)
                 )
 

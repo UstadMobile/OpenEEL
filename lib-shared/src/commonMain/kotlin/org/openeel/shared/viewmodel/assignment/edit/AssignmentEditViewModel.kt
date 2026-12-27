@@ -38,6 +38,7 @@ import org.openeel.lib.xapi.ext.removeActivityFromContextActivitiesGrouping
 import org.openeel.lib.xapi.model.XapiActivity
 import org.openeel.lib.xapi.model.XapiStatement
 import org.openeel.lib.xapi.model.XapiVerb
+import org.openeel.lib.xapi.resources.XapiResource
 import org.openeel.lib.xapi.resources.XapiStatementsResource.GetStatementParams
 import org.openeel.libutil.ext.appendEndpointSegments
 import org.openeel.libutil.ext.isNullOrAllBlank
@@ -97,6 +98,7 @@ class AssignmentEditViewModel(
     private val route: AssignmentEdit = savedStateHandle.toRoute()
 
     private val schoolDataSource: SchoolDataSource by inject()
+    private val xapiResource: XapiResource by inject()
 
     private val getXapiActivityForPublicationUseCase: GetXapiActivityForPublicationUseCase by inject()
 
@@ -153,7 +155,7 @@ class AssignmentEditViewModel(
                     json = json,
                     serializer = XapiStatement.serializer(),
                     loadFn = { params ->
-                        schoolDataSource.xapiResource.statements.get(
+                        xapiResource.statements.get(
                             listParams = GetStatementParams(
                                 activity = assignmentActivityId,
                                 verb = XapiVerb.ID_ASSIGN,
@@ -313,7 +315,7 @@ class AssignmentEditViewModel(
         val assignment = uiState.value.statementData.dataOrNull() ?: return
 
         launchWithLoadingIndicator {
-            schoolDataSource.xapiResource.statements.post(
+            xapiResource.statements.post(
                 listOf(
                     assignment.copy(
                         id = Uuid.random(),

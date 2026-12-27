@@ -8,10 +8,10 @@ import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
 import org.openeel.datalayer.AuthenticatedUserPrincipalId
 import org.openeel.datalayer.db.SchoolDatabase
-import org.openeel.datalayer.db.SchoolDataSourceDb
 import org.openeel.datalayer.db.OpenEelDirectoryDb
 import org.openeel.datalayer.db.school.domain.AddDefaultSchoolPermissionGrantsUseCase
 import org.openeel.datalayer.db.school.domain.CheckPersonPermissionUseCaseDbImpl
+import org.openeel.datalayer.db.school.xapi.XapiResourceDb
 import org.openeel.lib.directory.model.Person
 import org.openeel.lib.directory.model.PersonGenderEnum
 import org.openeel.lib.directory.model.PersonRole
@@ -60,19 +60,13 @@ class IpcTestApplication: Application(), XapiResourceProvider{
                 this@IpcTestApplication, endpoint.sanitizedForFilename()
             ).build()
 
-            SchoolDataSourceDb(
+            XapiResourceDb(
                 schoolDb = schoolDb,
                 uidNumberMapper = numMapper,
                 authenticatedUser = authUser,
-                checkPersonPermissionUseCase = CheckPersonPermissionUseCaseDbImpl(
-                    authenticatedUser = authUser,
-                    schoolDb = schoolDb,
-                    uidNumberMapper = numMapper,
-                ),
                 json = json,
-                defaultAppCatalogUrl = "http://localhost/not-used-here-buddy",
                 schoolUrl = endpoint,
-                authenticatedXapiAgentsUseCase = {
+                getAuthenticatedXapiAgentsUseCase = {
                     authentication?.let {
                         json.decodeFromString(ListSerializer(XapiAgent.serializer()), it)
                     } ?: emptyList()
@@ -94,7 +88,7 @@ class IpcTestApplication: Application(), XapiResourceProvider{
                     uidNumberMapper = numMapper,
                 ).invoke()
 
-            }.xapiResource
+            }
         }
     }
 
