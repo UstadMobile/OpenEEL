@@ -3,6 +3,7 @@ package org.openeel.lib.xapi.nanohttpd
 import io.ktor.client.HttpClient
 import io.ktor.http.Url
 import kotlinx.serialization.json.Json
+import org.openeel.datalayer.ext.useTokenProvider
 import org.openeel.datalayer.http.school.xapi.XapiResourceHttpClient
 import org.openeel.datalayer.school.model.AuthToken
 import org.openeel.lib.test.clientservertest.insertAdminAndDefaultGrants
@@ -46,8 +47,10 @@ suspend fun withNanoHttpdXapiResource(
             val xapiResource = XapiResourceHttpClient(
                 xapiUrl = localUrl,
                 httpClient = httpClient,
-                tokenProvider = {
-                    AuthToken("secret", systemTimeInMillis(), 3600)
+                configureRequest = {
+                    useTokenProvider {
+                        AuthToken("secret", systemTimeInMillis(), 3600)
+                    }
                 },
                 json = json,
             )

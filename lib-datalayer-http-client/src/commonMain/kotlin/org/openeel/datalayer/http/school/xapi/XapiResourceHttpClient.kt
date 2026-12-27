@@ -1,9 +1,9 @@
 package org.openeel.datalayer.http.school.xapi
 
 import io.ktor.client.HttpClient
+import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.http.Url
 import kotlinx.serialization.json.Json
-import org.openeel.datalayer.AuthTokenProvider
 import org.openeel.lib.xapi.resources.XapiActivitiesResource
 import org.openeel.lib.xapi.resources.XapiActivityProfileResource
 import org.openeel.lib.xapi.resources.XapiAgentProfileResource
@@ -15,7 +15,7 @@ import org.openeel.lib.xapi.resources.XapiStatementsResource
 class XapiResourceHttpClient(
     private val xapiUrl: Url,
     private val httpClient: HttpClient,
-    private val tokenProvider: AuthTokenProvider,
+    private val configureRequest: HttpRequestBuilder.() -> Unit,
     private val json: Json,
 ): XapiResource {
 
@@ -23,7 +23,7 @@ class XapiResourceHttpClient(
         XapiStatementsResourceHttpClient(
             xapiUrl = xapiUrl,
             httpClient = httpClient,
-            tokenProvider = tokenProvider,
+            configureRequest = configureRequest,
             json = json,
         )
     }
@@ -38,7 +38,7 @@ class XapiResourceHttpClient(
         XapiStateResourceHttpClient(
             xapiUrl = xapiUrl,
             httpClient = httpClient,
-            tokenProvider = tokenProvider,
+            configureRequest = configureRequest,
             json = json,
         )
     }
@@ -47,7 +47,7 @@ class XapiResourceHttpClient(
         XapiActivityProfileResourceHttpClient(
             xapiUrl = xapiUrl,
             httpClient = httpClient,
-            tokenProvider = tokenProvider,
+            configureRequest = configureRequest,
         )
     }
 
@@ -55,7 +55,7 @@ class XapiResourceHttpClient(
         XapiAgentProfileResourceHttpClient(
             xapiUrl = xapiUrl,
             httpClient = httpClient,
-            tokenProvider = tokenProvider,
+            configureRequest = configureRequest,
             json = json,
         )
     }

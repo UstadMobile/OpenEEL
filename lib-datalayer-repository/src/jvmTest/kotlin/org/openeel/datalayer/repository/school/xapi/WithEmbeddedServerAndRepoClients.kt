@@ -12,6 +12,7 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 import org.openeel.datalayer.AuthenticatedUserPrincipalId
+import org.openeel.datalayer.ext.useTokenProvider
 import org.openeel.datalayer.db.SchoolDatabase
 import org.openeel.datalayer.db.school.xapi.writequeue.XapiRemoteWriteQueueDbImpl
 import org.openeel.datalayer.http.school.xapi.XapiResourceHttpClient
@@ -131,8 +132,10 @@ suspend fun withEmbeddedServerAndRepositoryClients(
                 remoteDataSource = XapiResourceHttpClient(
                     xapiUrl = schoolUrlVal,
                     httpClient = httpClient,
-                    tokenProvider = {
-                        AuthToken("secret", systemTimeInMillis(), 3600)
+                    configureRequest = {
+                        useTokenProvider {
+                            AuthToken("secret", systemTimeInMillis(), 3600)
+                        }
                     },
                     json = json,
                 ),

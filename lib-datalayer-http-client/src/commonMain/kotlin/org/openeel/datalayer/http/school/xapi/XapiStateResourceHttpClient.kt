@@ -1,6 +1,7 @@
 package org.openeel.datalayer.http.school.xapi
 
 import io.ktor.client.HttpClient
+import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.client.request.delete
 import io.ktor.client.request.post
 import io.ktor.client.request.put
@@ -8,11 +9,9 @@ import io.ktor.http.URLBuilder
 import io.ktor.http.Url
 import kotlinx.coroutines.flow.Flow
 import kotlinx.serialization.json.Json
-import org.openeel.datalayer.AuthTokenProvider
 import org.openeel.datalayer.ext.bodyAsXapiDocument
 import org.openeel.datalayer.ext.getAsDataLoadState
 import org.openeel.datalayer.ext.getDataLoadResultAsFlow
-import org.openeel.datalayer.ext.useTokenProvider
 import org.openeel.datalayer.http.school.xapi.ext.setXapiDocumentBody
 import org.openeel.datalayer.http.school.xapi.ext.throwXapiExceptionIfNotSuccessful
 import org.openeel.datalayer.http.school.xapi.ext.useDataLoadParams
@@ -26,7 +25,7 @@ import org.openeel.libutil.ext.appendEndpointSegments
 class XapiStateResourceHttpClient(
     private val xapiUrl: Url,
     private val httpClient: HttpClient,
-    private val tokenProvider: AuthTokenProvider,
+    private val configureRequest: HttpRequestBuilder.() -> Unit,
     private val json: Json,
 ): XapiStateResource {
 
@@ -51,7 +50,7 @@ class XapiStateResourceHttpClient(
         ) {
             useDataLoadParams(dataLoadParams)
 
-            useTokenProvider(tokenProvider)
+            configureRequest()
             useRetryOnExceptionOrServerErrors()
         }
     }
@@ -68,7 +67,7 @@ class XapiStateResourceHttpClient(
         ) {
             useDataLoadParams(dataLoadParams)
 
-            useTokenProvider(tokenProvider)
+            configureRequest()
             useRetryOnExceptionOrServerErrors()
         }
     }
@@ -83,7 +82,7 @@ class XapiStateResourceHttpClient(
         ) {
             useDataLoadParams(dataLoadParams)
 
-            useTokenProvider(tokenProvider)
+            configureRequest()
             useRetryOnExceptionOrServerErrors()
         }
     }
@@ -93,7 +92,7 @@ class XapiStateResourceHttpClient(
         document: XapiDocument,
     ) {
         httpClient.post(params.urlWithParams()) {
-            useTokenProvider(tokenProvider)
+            configureRequest()
             useRetryOnExceptionOrServerErrors()
             setXapiDocumentBody(document)
         }.throwXapiExceptionIfNotSuccessful()
@@ -104,7 +103,7 @@ class XapiStateResourceHttpClient(
         document: XapiDocument,
     ) {
         httpClient.put(params.urlWithParams()) {
-            useTokenProvider(tokenProvider)
+            configureRequest()
             useRetryOnExceptionOrServerErrors()
             setXapiDocumentBody(document)
         }.throwXapiExceptionIfNotSuccessful()
@@ -112,7 +111,7 @@ class XapiStateResourceHttpClient(
 
     override suspend fun delete(params: XapiStateResource.SingleDocumentParams) {
         httpClient.delete(params.urlWithParams()) {
-            useTokenProvider(tokenProvider)
+            configureRequest()
             useRetryOnExceptionOrServerErrors()
         }.throwXapiExceptionIfNotSuccessful()
     }

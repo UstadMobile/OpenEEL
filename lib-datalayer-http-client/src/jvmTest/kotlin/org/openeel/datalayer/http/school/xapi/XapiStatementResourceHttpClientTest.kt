@@ -8,6 +8,7 @@ import org.junit.rules.TemporaryFolder
 import org.openeel.libxapi.test.AbstractXapiStatementResourceTest
 import org.openeel.libxapi.test.res.SampleXapiStatement
 import org.openeel.datalayer.http.server.XapiStatementsResourceRoute
+import org.openeel.datalayer.ext.useTokenProvider
 import org.openeel.datalayer.school.model.AuthToken
 import org.openeel.libxapi.test.res.xapiSampleStatements
 import org.openeel.lib.test.clientservertest.withEmbeddedDataSourceServer
@@ -47,8 +48,10 @@ class XapiStatementResourceHttpClientTest: AbstractXapiStatementResourceTest() {
             val statementResource = XapiStatementsResourceHttpClient(
                 xapiUrl = schoolUrl,
                 httpClient = httpClient,
-                tokenProvider = {
-                    AuthToken("secret", systemTimeInMillis(), 3600)
+                configureRequest = {
+                    useTokenProvider {
+                        AuthToken("secret", systemTimeInMillis(), 3600)
+                    }
                 },
                 json = json,
             )

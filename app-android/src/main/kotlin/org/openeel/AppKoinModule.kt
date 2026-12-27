@@ -1315,11 +1315,14 @@ val appKoinModule = module {
             val userAccount = get<AppAccountManager>().requireUserAccountByScopeId(
                 UserAccountScopeId.parse(id)
             )
+            val tokenProvider = get<AuthTokenProvider>()
 
             XapiResourceHttpClient(
                 xapiUrl = userAccount.xapiConfig.apiUrl,
                 httpClient = get(),
-                tokenProvider = get(),
+                configureRequest = {
+                    useTokenProvider(tokenProvider)
+                },
                 json = get(),
             )
         }

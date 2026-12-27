@@ -9,6 +9,7 @@ import org.junit.Rule
 import org.junit.rules.TemporaryFolder
 import org.openeel.libxapi.test.AbstractXapiActivityProfileResourceTest
 import org.openeel.datalayer.http.server.XapiActivityProfileResourceRoute
+import org.openeel.datalayer.ext.useTokenProvider
 import org.openeel.datalayer.school.model.AuthToken
 import org.openeel.lib.test.clientservertest.withEmbeddedDataSourceServer
 import org.openeel.lib.xapi.auth.GetAuthenticatedXapiAgentsUseCase
@@ -50,8 +51,10 @@ class XapiActivityProfileResourceHttpClientTest : AbstractXapiActivityProfileRes
             val activityProfileResource = XapiActivityProfileResourceHttpClient(
                 xapiUrl = this.schoolUrl,
                 httpClient = httpClient,
-                tokenProvider = {
-                    AuthToken("secret", systemTimeInMillis(), 3600)
+                configureRequest = {
+                    useTokenProvider {
+                        AuthToken("secret", systemTimeInMillis(), 3600)
+                    }
                 },
             )
             block(activityProfileResource)

@@ -1,6 +1,7 @@
 package org.openeel.datalayer.http.school.xapi
 
 import io.ktor.client.HttpClient
+import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.http.ContentType
@@ -10,11 +11,9 @@ import io.ktor.http.contentType
 import io.ktor.util.reflect.typeInfo
 import kotlinx.coroutines.flow.Flow
 import kotlinx.serialization.json.Json
-import org.openeel.datalayer.AuthTokenProvider
 import org.openeel.datalayer.ext.getAsDataLoadState
 import org.openeel.datalayer.ext.getDataLoadResultAsFlow
 import org.openeel.datalayer.ext.toDataLoadState
-import org.openeel.datalayer.ext.useTokenProvider
 import org.openeel.datalayer.http.school.xapi.ext.useRetryOnExceptionOrServerErrors
 import org.openeel.lib.dataloadstate.DataLoadParams
 import org.openeel.lib.dataloadstate.DataLoadState
@@ -31,7 +30,7 @@ import kotlin.uuid.Uuid
 class XapiStatementsResourceHttpClient(
     private val httpClient: HttpClient,
     private val xapiUrl: Url,
-    private val tokenProvider: AuthTokenProvider,
+    private val configureRequest: HttpRequestBuilder.() -> Unit,
     private val json: Json,
 ): XapiStatementsResource {
 
@@ -45,7 +44,7 @@ class XapiStatementsResourceHttpClient(
         return httpClient.post(
             url = xapiUrl.appendEndpointSegments(XapiStatementsResource.ENDPOINT_NAME)
         ) {
-            useTokenProvider(tokenProvider)
+            configureRequest()
             useRetryOnExceptionOrServerErrors()
 
             contentType(ContentType.Application.Json)
@@ -61,7 +60,7 @@ class XapiStatementsResourceHttpClient(
         return httpClient.getAsDataLoadState<XapiStatementResult>(
             url = listParams.urlWithParams()
         ) {
-            useTokenProvider(tokenProvider)
+            configureRequest()
             useRetryOnExceptionOrServerErrors()
         }
     }
@@ -76,7 +75,7 @@ class XapiStatementsResourceHttpClient(
             },
             dataLoadParams = dataLoadParams,
         ) {
-            useTokenProvider(tokenProvider)
+            configureRequest()
             useRetryOnExceptionOrServerErrors()
         }
     }
