@@ -18,7 +18,7 @@ import org.openeel.shared.navigation.EnterLink
 import org.openeel.lib.dataloadstate.DataLoadParams
 import org.openeel.lib.dataloadstate.DataLoadState
 import org.openeel.lib.dataloadstate.DataReadyState
-import org.openeel.datalayer.SchoolDataSource
+import org.openeel.datalayer.school.opds.OpdsFeedDataSource
 import org.openeel.lib.dataloadstate.ext.map
 import org.openeel.lib.opds.model.Publication
 import org.openeel.lib.opds.model.findSelfLinks
@@ -38,7 +38,7 @@ class AppListViewModel(
     override val scope: Scope = accountManager.requireActiveAccountScope()
     private val _uiState = MutableStateFlow(AppListUiState())
     val uiState = _uiState.asStateFlow()
-    private val schoolDataSource: SchoolDataSource by inject()
+    private val opdsFeedDataSource: OpdsFeedDataSource by inject()
 
     private val defaultAppCatalog: DefaultAppCatalog by inject()
 
@@ -49,7 +49,7 @@ class AppListViewModel(
             )
         }
         viewModelScope.launch {
-            schoolDataSource.opdsFeedDataSource.getByUrlAsFlow(
+            opdsFeedDataSource.getByUrlAsFlow(
                 url = defaultAppCatalog.url,
                 params = DataLoadParams()
             ).collect { dataLoad ->

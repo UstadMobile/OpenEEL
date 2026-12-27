@@ -21,8 +21,8 @@ import kotlinx.coroutines.launch
 import org.koin.core.component.KoinScopeComponent
 import org.koin.core.component.inject
 import org.koin.core.scope.Scope
-import org.openeel.datalayer.SchoolDataSource
 import org.openeel.datalayer.db.school.ext.isAdminOrTeacher
+import org.openeel.datalayer.school.opds.OpdsPublicationDataSource
 import org.openeel.lib.dataloadstate.DataLoadParams
 import org.openeel.lib.dataloadstate.DataLoadState
 import org.openeel.lib.dataloadstate.DataLoadingState
@@ -105,7 +105,7 @@ class PublicationDetailViewModel(
 
     val uiState = _uiState.asStateFlow()
 
-    private val schoolDataSource: SchoolDataSource by inject()
+    private val opdsPublicationDataSource: OpdsPublicationDataSource by inject()
     private val xapiResource: XapiResource by inject()
 
     private val openPublicationUseCase: OpenPublicationUseCase by inject()
@@ -129,7 +129,7 @@ class PublicationDetailViewModel(
             )
         }
 
-        val learningUnitFlow = schoolDataSource.opdsPublicationDataSource.getByUrlAsFlow(
+        val learningUnitFlow = opdsPublicationDataSource.getByUrlAsFlow(
             url = route.learningUnitManifestUrl,
             params = DataLoadParams(),
             referrerUrl = route.refererUrl,
@@ -161,7 +161,7 @@ class PublicationDetailViewModel(
                 if(appManifestHref != null) {
                     val appManifestUrl = route.learningUnitManifestUrl.resolve(appManifestHref)
 
-                    schoolDataSource.opdsPublicationDataSource.getByUrlAsFlow(
+                    opdsPublicationDataSource.getByUrlAsFlow(
                         url = appManifestUrl,
                         params = DataLoadParams(),
                         referrerUrl = null,

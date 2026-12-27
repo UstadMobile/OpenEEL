@@ -5,13 +5,17 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import org.junit.Rule
 import org.junit.rules.TemporaryFolder
+import org.openeel.datalayer.db.SchoolDatabase
+import org.openeel.datalayer.db.school.opds.OpdsPublicationDataSourceDb
 import org.openeel.datalayer.db.school.testSchoolDb
-import org.openeel.datalayer.db.school.toDataSource
+import org.openeel.datalayer.shared.XXHashUidNumberMapper
 import org.openeel.lib.dataloadstate.DataLoadMetaInfo
 import org.openeel.lib.dataloadstate.DataLoadParams
 import org.openeel.lib.dataloadstate.DataReadyState
 import org.openeel.lib.dataloadstate.ext.dataOrNull
 import org.openeel.lib.opds.model.Publication
+import org.openeel.lib.primarykeygen.PrimaryKeyGenerator
+import org.openeel.libxxhash.jvmimpl.XXStringHasherCommonJvm
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -33,23 +37,23 @@ class TestOpdsStorage {
             )!!.bufferedReader().use { it.readText() }
         )
 
-        val adminUid = "1"
-
         runBlocking {
             testSchoolDb(temporaryFolder.newFolder()) { db ->
-                val schoolDs = db.toDataSource(
-                    authenticatedUserUid = adminUid,
-                    schoolUrl = Url("http://localhost:8098/"),
+                val opdsPublicationDataSource = OpdsPublicationDataSourceDb(
+                    schoolDatabase = db,
+                    json = json,
+                    uidNumberMapper = XXHashUidNumberMapper(XXStringHasherCommonJvm()),
+                    primaryKeyGenerator = PrimaryKeyGenerator(SchoolDatabase.TABLE_IDS),
                 )
 
-                schoolDs.opdsPublicationDataSource.updateOpdsPublication(
+                opdsPublicationDataSource.updateOpdsPublication(
                     DataReadyState(
                         data = publication,
                         metaInfo = DataLoadMetaInfo(url = pubUrl,)
                     )
                 )
 
-                val loadedPublication = schoolDs.opdsPublicationDataSource.getByUrl(
+                val loadedPublication = opdsPublicationDataSource.getByUrl(
                     url = pubUrl,
                     params = DataLoadParams(),
                 ).dataOrNull()

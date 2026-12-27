@@ -21,9 +21,9 @@ import kotlinx.coroutines.launch
 import org.koin.core.component.KoinScopeComponent
 import org.koin.core.component.inject
 import org.koin.core.scope.Scope
-import org.openeel.datalayer.SchoolDataSource
 import org.openeel.datalayer.db.school.ext.isAdminOrTeacher
 import org.openeel.datalayer.db.school.ext.isStudent
+import org.openeel.datalayer.school.opds.OpdsPublicationDataSource
 import org.openeel.lib.dataloadstate.DataLoadParams
 import org.openeel.lib.dataloadstate.DataLoadState
 import org.openeel.lib.dataloadstate.DataLoadingState
@@ -183,7 +183,7 @@ class AssignmentDetailViewModel(
 
     private val route: AssignmentDetail = savedStateHandle.toRoute()
 
-    private val schoolDataSource: SchoolDataSource by inject()
+    private val opdsPublicationDataSource: OpdsPublicationDataSource by inject()
     private val xapiResource: XapiResource by inject()
 
     private val openPublicationUseCase: OpenPublicationUseCase by inject()
@@ -303,7 +303,7 @@ class AssignmentDetailViewModel(
     }
 
     fun taskInfoFlowFor(url: Url): Flow<DataLoadState<Publication>> {
-        return schoolDataSource.opdsPublicationDataSource.getByUrlAsFlow(
+        return opdsPublicationDataSource.getByUrlAsFlow(
             url = url, params = DataLoadParams(), null, null
         )
     }

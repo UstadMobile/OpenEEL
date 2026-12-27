@@ -17,7 +17,6 @@ import kotlinx.serialization.json.Json
 import org.koin.core.component.KoinScopeComponent
 import org.koin.core.component.inject
 import org.koin.core.scope.Scope
-import org.openeel.datalayer.SchoolDataSource
 import org.openeel.lib.directory.resources.ClassDirectoryResource
 import org.openeel.lib.directory.model.Clazz
 import org.openeel.lib.dataloadstate.DataLoadParams
@@ -30,6 +29,7 @@ import org.openeel.lib.dataloadstate.ext.isReadyAndSettled
 import org.openeel.lib.dataloadstate.ext.map
 import org.openeel.lib.directory.OpenEelDirectory
 import org.openeel.lib.opds.model.Publication
+import org.openeel.datalayer.school.opds.OpdsPublicationDataSource
 import org.openeel.lib.xapi.ext.addActivitiesToContextActivitiesGrouping
 import org.openeel.lib.xapi.ext.mostRecentByTimestampOrNull
 import org.openeel.lib.xapi.ext.objectActivityNameOrNull
@@ -97,7 +97,7 @@ class AssignmentEditViewModel(
 
     private val route: AssignmentEdit = savedStateHandle.toRoute()
 
-    private val schoolDataSource: SchoolDataSource by inject()
+    private val opdsPublicationDataSource: OpdsPublicationDataSource by inject()
     private val xapiResource: XapiResource by inject()
 
     private val getXapiActivityForPublicationUseCase: GetXapiActivityForPublicationUseCase by inject()
@@ -225,7 +225,7 @@ class AssignmentEditViewModel(
     }
 
     fun learningUnitInfoFlowFor(url: Url): Flow<DataLoadState<Publication>> {
-        return schoolDataSource.opdsPublicationDataSource.getByUrlAsFlow(
+        return opdsPublicationDataSource.getByUrlAsFlow(
             url = url, params = DataLoadParams(), null, null
         )
     }

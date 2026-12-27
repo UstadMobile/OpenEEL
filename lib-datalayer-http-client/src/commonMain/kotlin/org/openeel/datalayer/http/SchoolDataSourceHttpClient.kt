@@ -5,12 +5,8 @@ import io.ktor.http.Url
 import kotlinx.serialization.json.Json
 import org.openeel.datalayer.AuthTokenProvider
 import org.openeel.datalayer.SchoolDataSource
-import org.openeel.datalayer.http.school.opds.OpdsFeedDataSourceHttpClient
-import org.openeel.datalayer.http.school.opds.OpdsPublicationDataSourceHttpClient
 import org.openeel.datalayer.networkvalidation.BaseDataSourceValidationHelper
 import org.openeel.datalayer.networkvalidation.ExtendedDataSourceValidationHelper
-import org.openeel.datalayer.school.opds.OpdsFeedDataSource
-import org.openeel.datalayer.school.opds.OpdsPublicationDataSource
 import org.openeel.datalayer.schooldirectory.SchoolDirectoryEntryResource
 
 class SchoolDataSourceHttpClient(
@@ -25,19 +21,5 @@ class SchoolDataSourceHttpClient(
     private val opdsPublicationValidationHelper: BaseDataSourceValidationHelper? = null,
 ) : SchoolDataSource {
 
-
-    override val opdsPublicationDataSource: OpdsPublicationDataSource by lazy {
-        OpdsPublicationDataSourceHttpClient(
-            httpClient = httpClient,
-            json = json,
-            publicationValidationHelper =  opdsPublicationValidationHelper,
-        )
-    }
-
-    override val opdsFeedDataSource: OpdsFeedDataSource by lazy {
-        OpdsFeedDataSourceHttpClient(
-            httpClient = httpClient,
-        )
-    }
 
 }

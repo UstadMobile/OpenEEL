@@ -21,7 +21,8 @@ import org.openeel.shared.viewmodel.OpenEelViewModel
 import org.openeel.lib.dataloadstate.DataLoadParams
 import org.openeel.lib.dataloadstate.DataLoadState
 import org.openeel.lib.dataloadstate.DataReadyState
-import org.openeel.datalayer.SchoolDataSource
+import org.openeel.datalayer.school.opds.OpdsFeedDataSource
+import org.openeel.datalayer.school.opds.OpdsPublicationDataSource
 import org.openeel.lib.opds.model.OpdsGroup
 import org.openeel.lib.opds.model.Publication
 import org.openeel.lib.opds.model.ReadiumLink
@@ -80,7 +81,8 @@ class AppsDetailViewModel(
 
     override val scope: Scope = accountManager.requireActiveAccountScope()
 
-    private val schoolDataSource: SchoolDataSource by inject()
+    private val opdsPublicationDataSource: OpdsPublicationDataSource by inject()
+    private val opdsFeedDataSource: OpdsFeedDataSource by inject()
     private val xapiResource: XapiResource by inject()
 
     private val _uiState = MutableStateFlow(AppsDetailUiState())
@@ -103,7 +105,7 @@ class AppsDetailViewModel(
         }
 
         viewModelScope.launch {
-            schoolDataSource.opdsPublicationDataSource.getByUrlAsFlow(
+            opdsPublicationDataSource.getByUrlAsFlow(
                 url = route.manifestUrl,
                 params = DataLoadParams(),
                 referrerUrl = null,
@@ -132,7 +134,7 @@ class AppsDetailViewModel(
 
                 val collectionLink = result.dataOrNull()?.findCollection() ?: return@collectLatest
 
-                schoolDataSource.opdsFeedDataSource.getByUrlAsFlow(
+                opdsFeedDataSource.getByUrlAsFlow(
                     url = route.manifestUrl.resolve(collectionLink.href),
                     params = DataLoadParams()
                 ).collect { result ->

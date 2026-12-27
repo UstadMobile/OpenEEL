@@ -7,7 +7,6 @@ import io.ktor.http.Url
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.json.Json
-import org.openeel.datalayer.AuthenticatedUserPrincipalId
 import org.openeel.datalayer.UidNumberMapper
 import org.openeel.datalayer.db.SchoolDatabase
 import org.openeel.datalayer.school.model.composites.OpdsSearchResult
@@ -35,8 +34,6 @@ import kotlin.time.Clock
 class OpdsFeedDataSourceDb(
     private val schoolDb: SchoolDatabase,
     private val uidNumberMapper: UidNumberMapper,
-    @Suppress("unused")
-    private val authenticatedUser: AuthenticatedUserPrincipalId,
     private val json: Json,
     private val primaryKeyGenerator: PrimaryKeyGenerator,
 ) : OpdsFeedDataSourceLocal{

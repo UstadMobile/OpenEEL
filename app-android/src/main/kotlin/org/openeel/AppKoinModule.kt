@@ -83,6 +83,8 @@ import org.openeel.datalayer.db.school.auth.GetAuthenticatedPersonUseCase
 import org.openeel.datalayer.db.school.auth.GetAuthenticatedXapiAgentsUseCaseDbImpl
 import org.openeel.datalayer.db.school.auth.GetXapiAuthorityActorUseCaseDbImpl
 import org.openeel.datalayer.db.school.domain.CheckPersonPermissionUseCaseDbImpl
+import org.openeel.datalayer.db.school.opds.OpdsFeedDataSourceDb
+import org.openeel.datalayer.db.school.opds.OpdsPublicationDataSourceDb
 import org.openeel.datalayer.db.school.opds.crawlpublications.CrawlPublicationQueueDbImpl
 import org.openeel.datalayer.db.school.writequeue.RemoteWriteQueueDbImpl
 import org.openeel.datalayer.db.school.xapi.XapiResourceDb
@@ -92,12 +94,16 @@ import org.openeel.datalayer.ext.useTokenProvider
 import org.openeel.datalayer.http.SchoolDataSourceHttpClient
 import org.openeel.datalayer.http.SchoolDirectoryDataSourceHttp
 import org.openeel.datalayer.http.ext.schoolDirectoryEntryOrNull
+import org.openeel.datalayer.http.school.opds.OpdsFeedDataSourceHttpClient
+import org.openeel.datalayer.http.school.opds.OpdsPublicationDataSourceHttpClient
 import org.openeel.datalayer.http.school.xapi.XapiResourceHttpClient
 import org.openeel.datalayer.networkvalidation.ExtendedDataSourceValidationHelper
 import org.openeel.datalayer.repository.OpenEelDirectoryRepository
 import org.openeel.datalayer.repository.SchoolDataSourceRepository
 import org.openeel.datalayer.repository.SchoolDirectoryResourceRepository
 import org.openeel.datalayer.repository.opds.OpdsFeedActivityProfileMediator
+import org.openeel.datalayer.repository.opds.OpdsFeedDataSourceRepository
+import org.openeel.datalayer.repository.opds.OpdsPublicationDataSourceRepository
 import org.openeel.datalayer.repository.school.opds.crawlpublications.EnqueueCrawlPublicationCollectionUseCaseAndroidImpl
 import org.openeel.datalayer.repository.school.pullsync.EnqueueRunPullSyncUseCaseAndroidImpl
 import org.openeel.datalayer.repository.school.pullsync.RunPullSyncUseCase
@@ -114,6 +120,9 @@ import org.openeel.datalayer.school.domain.CheckPersonPermissionUseCase
 import org.openeel.datalayer.school.domain.GetWritableRolesListUseCase
 import org.openeel.datalayer.school.domain.GetWritableRolesListUseCaseImpl
 import org.openeel.datalayer.school.opds.OpdsFeedDataSource
+import org.openeel.datalayer.school.opds.OpdsFeedDataSourceLocal
+import org.openeel.datalayer.school.opds.OpdsPublicationDataSource
+import org.openeel.datalayer.school.opds.OpdsPublicationDataSourceLocal
 import org.openeel.datalayer.school.opds.crawlpublications.CrawlPublicationCollectionsUseCase
 import org.openeel.datalayer.school.opds.crawlpublications.CrawlPublicationQueue
 import org.openeel.datalayer.school.opds.crawlpublications.EnqueueCrawlPublicationCollectionUseCase
@@ -1222,10 +1231,9 @@ val appKoinModule = module {
         }
 
         scoped<CrawlPublicationsForUserUseCase> {
-            val schoolDataSource = get<SchoolDataSource>()
             CrawlPublicationsForUserUseCase(
                 xapiResource = get(),
-                opdsPublicationDataSource = schoolDataSource.opdsPublicationDataSource,
+                opdsPublicationDataSource = get(),
                 enqueueCrawlPublicationCollectionUseCase = get(),
             )
         }
@@ -1309,8 +1317,8 @@ val appKoinModule = module {
                     validationHelper = get(),
                     json = get(),
                     defaultAppCatalogUrl = BuildConfig.DEFAULT_APP_LIST,
-                    opdsFeedValidationHelper = localDs.opdsFeedDataSource,
-                    opdsPublicationValidationHelper = localDs.opdsPublicationDataSource
+                    opdsFeedValidationHelper = get<OpdsFeedDataSourceLocal>(),
+                    opdsPublicationValidationHelper = get<OpdsPublicationDataSourceLocal>()
                         .publicationNetworkValidationHelper
                 ),
                 xapiRemoteWriteQueue = get(),
@@ -1502,7 +1510,7 @@ val appKoinModule = module {
                 getLaunchOptionsForPublicationUseCase = get(),
                 getXapiLaunchParamsUseCase = get(),
                 json = get(),
-                opdsPublicationDataSource = get<SchoolDataSource>().opdsPublicationDataSource,
+                opdsPublicationDataSource = get(),
                 getAndroidPackageIdForLaunchableAppUseCase = get(),
             )
         }
@@ -1511,7 +1519,7 @@ val appKoinModule = module {
             OpenPublicationUseCase(
                 launchAppUseCase = get(),
                 goToAppStoreUseCase = get(),
-                opdsPublicationDataSource = get<SchoolDataSource>().opdsPublicationDataSource,
+                opdsPublicationDataSource = get(),
             )
         }
 
@@ -1519,7 +1527,7 @@ val appKoinModule = module {
             GetLaunchOptionsForPublicationUseCase(
                 httpClient = get(),
                 xml = get(),
-                opdsPublicationDataSource = get<SchoolDataSource>().opdsPublicationDataSource,
+                opdsPublicationDataSource = get(),
             )
         }
 
@@ -1561,7 +1569,7 @@ val appKoinModule = module {
 
          scoped<GetPublicationForXapiActivityUseCase> {
              GetPublicationForXapiActivityUseCase(
-                 opdsPublicationDataSource = get<SchoolDataSource>().opdsPublicationDataSource,
+                 opdsPublicationDataSource = get(),
              )
          }
 
@@ -1583,7 +1591,7 @@ val appKoinModule = module {
             SaveOpdsFeedUseCase(
                 xapiActivityProfileResource = get<XapiResource>().activityProfile,
                 pinOpdsFeedUseCase = get(),
-                opdsFeedDataSourceLocal = get<SchoolDataSourceLocal>().opdsFeedDataSource,
+                opdsFeedDataSourceLocal = get(),
                 json = get(),
             )
         }
@@ -1591,7 +1599,7 @@ val appKoinModule = module {
         scoped<DeleteOpdsFeedUseCase> {
             DeleteOpdsFeedUseCase(
                 xapiActivityProfileResource = get<XapiResource>().activityProfile,
-                opdsFeedDataSourceLocal = get<SchoolDataSourceLocal>().opdsFeedDataSource,
+                opdsFeedDataSourceLocal = get(),
                 unpinOpdsFeedUseCase = get(),
             )
         }
@@ -1631,14 +1639,51 @@ val appKoinModule = module {
             )
         }
 
+        scoped<OpdsPublicationDataSourceLocal> {
+            OpdsPublicationDataSourceDb(
+                schoolDatabase = get(),
+                json = get(),
+                uidNumberMapper = get(),
+                primaryKeyGenerator = get<SchoolPrimaryKeyGenerator>().primaryKeyGenerator,
+            )
+        }
+
+        scoped<OpdsFeedDataSourceLocal> {
+            OpdsFeedDataSourceDb(
+                schoolDb = get(),
+                uidNumberMapper = get(),
+                json = get(),
+                primaryKeyGenerator = get<SchoolPrimaryKeyGenerator>().primaryKeyGenerator,
+            )
+        }
+
+        scoped<OpdsPublicationDataSource> {
+            OpdsPublicationDataSourceRepository(
+                local = get(),
+                remote = OpdsPublicationDataSourceHttpClient(
+                    httpClient = get(),
+                    publicationValidationHelper = get<OpdsPublicationDataSourceLocal>()
+                        .publicationNetworkValidationHelper,
+                    json = get(),
+                ),
+            )
+        }
+
         scoped<OpdsFeedDataSource> {
             val schoolUrl = UserAccountScopeId.parse(id).schoolUrl
             val schoolDirectoryEntryResource = get<SchoolDirectoryDataSource>()
                 .schoolDirectoryEntryResource
 
+            val opdsFeedDsLocal = get<OpdsFeedDataSourceLocal>()
+
             OpdsFeedActivityProfileMediator(
-                opdsLocal = get<SchoolDataSourceLocal>().opdsFeedDataSource,
-                opdsRepo = get<SchoolDataSource>().opdsFeedDataSource,
+                opdsLocal = opdsFeedDsLocal,
+                opdsRepo = OpdsFeedDataSourceRepository(
+                    local = opdsFeedDsLocal,
+                    remote = OpdsFeedDataSourceHttpClient(
+                        httpClient = get(),
+                    ),
+                ),
                 activityProfileRepo = get<XapiResource>().activityProfile,
                 json = get(),
                 xapiUrl = {

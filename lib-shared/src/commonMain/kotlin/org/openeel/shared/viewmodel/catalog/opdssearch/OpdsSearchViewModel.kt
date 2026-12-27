@@ -16,7 +16,6 @@ import org.jetbrains.compose.resources.getString
 import org.koin.core.component.KoinScopeComponent
 import org.koin.core.component.inject
 import org.koin.core.scope.Scope
-import org.openeel.datalayer.SchoolDataSourceLocal
 import org.openeel.datalayer.school.model.composites.OpdsSearchResult
 import org.openeel.datalayer.school.opds.OpdsFeedDataSourceLocal
 import org.openeel.lib.opds.model.LangMapStringValue
@@ -84,7 +83,7 @@ class OpdsSearchViewModel(
 
     override val scope: Scope = accountManager.requireActiveAccountScope()
 
-    private val schoolDataSourceLocal: SchoolDataSourceLocal by inject()
+    private val opdsFeedDataSourceLocal: OpdsFeedDataSourceLocal by inject()
 
     private val _uiState = MutableStateFlow(OpdsSearchUiState())
 
@@ -115,7 +114,7 @@ class OpdsSearchViewModel(
                 ) {
                     _uiState.update { it.copy(results = emptyList()) }
                 } else {
-                    schoolDataSourceLocal.opdsFeedDataSource.searchAsFlow(searchParams)
+                    opdsFeedDataSourceLocal.searchAsFlow(searchParams)
                         .collectLatest { searchResults ->
                             _uiState.update { it.copy(results = searchResults) }
                         }
@@ -125,7 +124,7 @@ class OpdsSearchViewModel(
 
         viewModelScope.launch {
             withContext(Dispatchers.Default) {
-                schoolDataSourceLocal.opdsFeedDataSource.getLanguageOptionsAsFlow("")
+                opdsFeedDataSourceLocal.getLanguageOptionsAsFlow("")
                     .distinctUntilChanged()
                     .collectLatest { list ->
                         val langOptions = list.map { it.localeLanguage() }.distinct()
@@ -176,7 +175,7 @@ class OpdsSearchViewModel(
         viewModelScope.launch {
             uiState.map { it.subjectOptionSearchText }.distinctUntilChanged()
                 .collectLatest { searchText ->
-                    schoolDataSourceLocal.opdsFeedDataSource.getSubjectOptionsAsFlow(
+                    opdsFeedDataSourceLocal.getSubjectOptionsAsFlow(
                         searchText
                     ).collectLatest { subjectOptions ->
                         _uiState.update { it.copy(subjectOptions = subjectOptions) }

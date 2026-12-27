@@ -5,10 +5,6 @@ import kotlinx.serialization.json.Json
 import org.openeel.datalayer.AuthenticatedUserPrincipalId
 import org.openeel.datalayer.SchoolDataSourceLocal
 import org.openeel.datalayer.UidNumberMapper
-import org.openeel.datalayer.db.school.opds.OpdsFeedDataSourceDb
-import org.openeel.datalayer.db.school.opds.OpdsPublicationDataSourceDb
-import org.openeel.datalayer.school.opds.OpdsFeedDataSourceLocal
-import org.openeel.datalayer.school.opds.OpdsPublicationDataSourceLocal
 import org.openeel.lib.primarykeygen.PrimaryKeyGenerator
 
 /**
@@ -31,24 +27,5 @@ class SchoolDataSourceDb(
     private val schoolUrl: Url,
 ) : SchoolDataSourceLocal {
 
-
-    override val opdsPublicationDataSource: OpdsPublicationDataSourceLocal by lazy {
-        OpdsPublicationDataSourceDb(
-            schoolDatabase = schoolDb,
-            json = json,
-            uidNumberMapper = uidNumberMapper,
-            primaryKeyGenerator = primaryKeyGenerator,
-        )
-    }
-
-    override val opdsFeedDataSource: OpdsFeedDataSourceLocal by lazy {
-        OpdsFeedDataSourceDb(
-            schoolDb = schoolDb,
-            uidNumberMapper = uidNumberMapper,
-            authenticatedUser = requireNotNull(authenticatedUser),
-            json = json,
-            primaryKeyGenerator = primaryKeyGenerator,
-        )
-    }
 
 }

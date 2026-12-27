@@ -9,7 +9,7 @@ import kotlinx.coroutines.flow.update
 import org.koin.core.component.KoinScopeComponent
 import org.koin.core.component.inject
 import org.koin.core.scope.Scope
-import org.openeel.datalayer.SchoolDataSource
+import org.openeel.datalayer.school.opds.OpdsPublicationDataSource
 import org.openeel.lib.dataloadstate.DataLoadParams
 import org.openeel.lib.dataloadstate.ext.dataOrNull
 import org.openeel.shared.domain.account.AppAccountManager
@@ -56,7 +56,7 @@ class OpdsFeedEditAddLinkViewModel(
     override val scope: Scope = accountManager.requireActiveAccountScope()
     private val route: OpdsFeedEditAddLink = savedStateHandle.toRoute()
 
-    private val schoolDataSource: SchoolDataSource by inject()
+    private val opdsPublicationDataSource: OpdsPublicationDataSource by inject()
 
     private val _uiState = MutableStateFlow(OpdsFeedEditAddLinkUiState())
 
@@ -113,7 +113,7 @@ class OpdsFeedEditAddLinkViewModel(
                 result = PublicationsSelection(
                     url = urlVal,
                     selectedPublications = listOf(
-                        schoolDataSource.opdsPublicationDataSource.getByUrl(
+                        opdsPublicationDataSource.getByUrl(
                             url = urlVal,
                             params = DataLoadParams(),
                         ).dataOrNull().also {
