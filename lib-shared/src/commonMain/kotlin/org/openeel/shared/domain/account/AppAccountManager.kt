@@ -259,6 +259,16 @@ class AppAccountManager(
 
         val accountScope = getOrCreateAccountScope(session.account)
 
+        //Need to put the account in stored accounts because some parts of the DI rely on
+        //requireUserAccountByScopeId to instantiate scoped objects.
+        if(!_storedAccounts.value.any { it.isSameAccount(session.account) }) {
+            val newValue = _storedAccounts.updateAndGet { prev ->
+                listOf(session.account) + prev
+            }
+
+            settings[SETTINGS_KEY_STORED_ACCOUNTS] = json.encodeToString(newValue)
+        }
+
         if (session.account.directoryConfig is OpenEELDirectoryConfig) {
             val openEelDirectory: OpenEelDirectory = accountScope.get()
 
@@ -282,15 +292,6 @@ class AppAccountManager(
         mkDirUseCase?.invoke()
 
         _activeSession.value = session
-
-        if(!_storedAccounts.value.any { it.isSameAccount(session.account) }) {
-            val newValue = _storedAccounts.updateAndGet { prev ->
-                listOf(session.account) + prev
-            }
-
-            settings[SETTINGS_KEY_STORED_ACCOUNTS] = json.encodeToString(newValue)
-        }
-
         settings[SETTINGS_KEY_ACTIVE_SESSION] = json.encodeToString(session)
 
         putDebugCrashCustomData("SelectedAccount", activeAccount.toString())
@@ -376,7 +377,7 @@ class AppAccountManager(
     }
 
     /**
-     * When the RespectAccount scope is created it MUST be linked to the parent school scope.
+     * When the UserAccount scope is created it MUST be linked to the parent school scope.
      */
     fun getOrCreateAccountScope(account: UserAccount): Scope {
         return getKoin().getOrCreateScope<UserAccount>(account.scopeId)

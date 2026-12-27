@@ -80,16 +80,19 @@ import org.openeel.datalayer.db.SchoolDirectoryDatabase
 import org.openeel.datalayer.db.addCommonMigrations
 import org.openeel.datalayer.db.networkvalidation.ExtendedDataSourceValidationHelperImpl
 import org.openeel.datalayer.db.school.auth.GetAuthenticatedPersonUseCase
+import org.openeel.datalayer.db.school.auth.GetAuthenticatedXapiAgentsUseCaseDbImpl
 import org.openeel.datalayer.db.school.auth.GetXapiAuthorityActorUseCaseDbImpl
 import org.openeel.datalayer.db.school.domain.CheckPersonPermissionUseCaseDbImpl
 import org.openeel.datalayer.db.school.opds.crawlpublications.CrawlPublicationQueueDbImpl
 import org.openeel.datalayer.db.school.writequeue.RemoteWriteQueueDbImpl
+import org.openeel.datalayer.db.school.xapi.XapiResourceDb
 import org.openeel.datalayer.db.school.xapi.writequeue.XapiRemoteWriteQueueDbImpl
 import org.openeel.datalayer.db.shared.PullSyncTrackerDbImpl
 import org.openeel.datalayer.ext.useTokenProvider
 import org.openeel.datalayer.http.SchoolDataSourceHttpClient
 import org.openeel.datalayer.http.SchoolDirectoryDataSourceHttp
 import org.openeel.datalayer.http.ext.schoolDirectoryEntryOrNull
+import org.openeel.datalayer.http.school.xapi.XapiResourceHttpClient
 import org.openeel.datalayer.networkvalidation.ExtendedDataSourceValidationHelper
 import org.openeel.datalayer.repository.OpenEelDirectoryRepository
 import org.openeel.datalayer.repository.SchoolDataSourceRepository
@@ -103,6 +106,7 @@ import org.openeel.datalayer.repository.school.qrbadge.SavePersonQrBadgeUseCase
 import org.openeel.datalayer.repository.school.writequeue.DrainRemoteWriteQueueUseCase
 import org.openeel.datalayer.repository.school.writequeue.EnqueueDrainRemoteWriteQueueUseCaseAndroidImpl
 import org.openeel.datalayer.repository.school.writequeue.EnqueueDrainXapiRemoteWriteQueueUseCaseAndroidImpl
+import org.openeel.datalayer.repository.school.xapi.XapiResourceRepository
 import org.openeel.datalayer.respect.model.KeycloakDirectoryConfig
 import org.openeel.datalayer.respect.model.OpenEELDirectoryConfig
 import org.openeel.datalayer.respect.model.SchoolDirectoryEntry
@@ -127,11 +131,13 @@ import org.openeel.lib.directory.openeel.http.OpenEelDirectoryHttpClient
 import org.openeel.lib.directory.resources.PersonDirectoryResource
 import org.openeel.lib.primarykeygen.PrimaryKeyGenerator
 import org.openeel.lib.xapi.XapiResourceProvider
+import org.openeel.lib.xapi.auth.GetAuthenticatedXapiAgentsUseCase
 import org.openeel.lib.xapi.auth.GetXapiAuthorityActorUseCase
 import org.openeel.lib.xapi.nanohttpd.XapiNanoHttpdApp
 import org.openeel.lib.xapi.remotewritequeue.DrainXapiRemoteWriteQueueUseCase
 import org.openeel.lib.xapi.remotewritequeue.EnqueueDrainXapiRemoteWriteQueueUseCase
 import org.openeel.lib.xapi.remotewritequeue.XapiRemoteWriteQueue
+import org.openeel.lib.xapi.resources.XapiResource
 import org.openeel.libutil.ext.sanitizedForFilename
 import org.openeel.libxxhash.XXHasher64Factory
 import org.openeel.libxxhash.XXStringHasher
@@ -1313,7 +1319,48 @@ val appKoinModule = module {
             )
         }
 
+        scoped<GetAuthenticatedXapiAgentsUseCase> {
+            GetAuthenticatedXapiAgentsUseCaseDbImpl(
+                getAuthenticatedPersonUseCase = get(),
+                schoolUrl = UserAccountScopeId.parse(id).schoolUrl
+            )
+        }
+
+        scoped<XapiResource> {
+            get<UserAccountSchoolScopeLink>()
+
+            val userAccount = get<AppAccountManager>().requireUserAccountByScopeId(
+                UserAccountScopeId.parse(id)
+            )
+
+            XapiResourceRepository(
+                local = XapiResourceDb(
+                    schoolDb = get(),
+                    uidNumberMapper = get(),
+                    authenticatedUser = AuthenticatedUserPrincipalId(
+                        userAccount.userGuid
+                    ),
+                    json = get(),
+                    schoolUrl = userAccount.schoolUrl,
+                    getAuthenticatedXapiAgentsUseCase = get(),
+                ),
+                remote = XapiResourceHttpClient(
+                    xapiUrl = {
+                        userAccount.xapiConfig.apiUrl
+                    },
+                    httpClient = get(),
+                    tokenProvider = get(),
+                    json = get(),
+                ),
+                json = get(),
+                remoteWriteQueue = get(),
+            )
+
+        }
+
         scoped<OpenEelDirectoryRepository> {
+            get<UserAccountSchoolScopeLink>()
+
             val userAccount = get<AppAccountManager>().requireUserAccountByScopeId(
                 UserAccountScopeId.parse(id)
             )
