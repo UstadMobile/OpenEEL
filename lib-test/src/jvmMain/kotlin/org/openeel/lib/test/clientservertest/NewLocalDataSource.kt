@@ -5,10 +5,8 @@ import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import io.ktor.http.Url
 import kotlinx.serialization.json.Json
 import org.openeel.datalayer.AuthenticatedUserPrincipalId
-import org.openeel.datalayer.SchoolDataSourceLocal
 import org.openeel.datalayer.UidNumberMapper
 import org.openeel.datalayer.db.SchoolDatabase
-import org.openeel.datalayer.db.SchoolDataSourceDb
 import org.openeel.datalayer.db.OpenEelDirectoryDb
 import org.openeel.datalayer.db.school.auth.GetAuthenticatedPersonUseCase
 import org.openeel.datalayer.db.school.auth.GetAuthenticatedXapiAgentsUseCaseDbImpl
@@ -29,7 +27,6 @@ import java.io.File
 
 data class SchoolDbDataSourceContext(
     val db: SchoolDatabase,
-    val datasource: SchoolDataSourceLocal,
     val directory: OpenEelDirectoryLocal,
     val xapiResource: XapiResourceLocal,
 )
@@ -82,15 +79,6 @@ suspend fun withSchoolDbDataSource(
         uidNumberMapper = uidMapper,
     )
 
-    val schoolDataSource = SchoolDataSourceDb(
-        schoolDb = schoolDb,
-        uidNumberMapper = uidMapper,
-        authenticatedUser = localAuthenticatedUser,
-        defaultAppCatalogUrl = null,
-        json = Json { ignoreUnknownKeys = true },
-        schoolUrl = schoolUrl,
-    )
-
     val xapiResource = schoolDb.toXapiResource(
         schoolUrl = schoolUrl,
         localAuthenticatedUser = localAuthenticatedUser,
@@ -105,7 +93,7 @@ suspend fun withSchoolDbDataSource(
         checkPersonPermissionUseCase = checkPersonPermissionUseCase,
     )
 
-    block(SchoolDbDataSourceContext(schoolDb, schoolDataSource, directory, xapiResource))
+    block(SchoolDbDataSourceContext(schoolDb, directory, xapiResource))
 }
 
 /**
@@ -113,12 +101,10 @@ suspend fun withSchoolDbDataSource(
  */
 fun newLocalSchoolDatabase(
     dir: File,
-    schoolUrl: Url,
     stringHasher: XXStringHasher = XXStringHasherCommonJvm(),
     localAuthenticatedUser: AuthenticatedUserPrincipalId,
     uidMapper: UidNumberMapper = XXHashUidNumberMapper(stringHasher),
-    getAuthenticatedXapiAgentsUseCase: GetAuthenticatedXapiAgentsUseCase? = null,
-): Triple<SchoolDatabase, SchoolDataSourceLocal, OpenEelDirectoryLocal> {
+): Pair<SchoolDatabase, OpenEelDirectoryLocal> {
     val schoolDb = Room.databaseBuilder<SchoolDatabase>(
         name = File(dir, "school.db").absolutePath
     ).setDriver(BundledSQLiteDriver())
@@ -130,15 +116,6 @@ fun newLocalSchoolDatabase(
         uidNumberMapper = uidMapper,
     )
 
-    val schoolDataSource = SchoolDataSourceDb(
-        schoolDb = schoolDb,
-        uidNumberMapper = uidMapper,
-        authenticatedUser = localAuthenticatedUser,
-        defaultAppCatalogUrl = null,
-        json = Json { ignoreUnknownKeys = true },
-        schoolUrl = schoolUrl,
-    )
-
     val directory = OpenEelDirectoryDb(
         schoolDb = schoolDb,
         uidNumberMapper = uidMapper,
@@ -146,7 +123,7 @@ fun newLocalSchoolDatabase(
         checkPersonPermissionUseCase = checkPersonPermissionUseCase,
     )
 
-    return Triple(schoolDb, schoolDataSource, directory)
+    return schoolDb to directory
 }
 
 suspend fun OpenEelDirectoryLocal.insertAdminAndDefaultGrants(

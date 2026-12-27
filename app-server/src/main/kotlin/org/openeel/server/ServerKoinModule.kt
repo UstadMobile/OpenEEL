@@ -20,8 +20,6 @@ import org.koin.dsl.module
 import org.openeel.credentials.passkey.request.DecodeUserHandleUseCase
 import org.openeel.credentials.passkey.request.GetPasskeyProviderInfoUseCase
 import org.openeel.datalayer.SchoolDirectoryDataSource
-import org.openeel.datalayer.SchoolDataSource
-import org.openeel.datalayer.SchoolDataSourceLocal
 import org.openeel.datalayer.SchoolDirectoryDataSourceLocal
 import org.openeel.datalayer.UidNumberMapper
 import org.openeel.lib.directory.OpenEelDirectory
@@ -30,7 +28,6 @@ import org.openeel.datalayer.db.APP_MIGRATION_8_9_SERVER
 import org.openeel.datalayer.db.SchoolDirectoryDataSourceDb
 import org.openeel.datalayer.db.SchoolDirectoryDatabase
 import org.openeel.datalayer.db.SchoolDatabase
-import org.openeel.datalayer.db.SchoolDataSourceDb
 import org.openeel.datalayer.db.OpenEelDirectoryDb
 import org.openeel.datalayer.db.addCommonMigrations
 import org.openeel.datalayer.db.school.domain.AddDefaultSchoolPermissionGrantsUseCase
@@ -432,7 +429,7 @@ fun serverKoinModule(
      * AccountScope: as per the client, the Account Scope is linked to a parent School scope.
      *
      * All server-side dependencies in the account scope are "cheap" wrappers e.g. the
-     * SchoolDataSource wrapper (which is tied to a specific account guid) is kept in the
+     * XapiResource wrapper (which is tied to a specific account guid) is kept in the
      * [UserAccount] scope, but the SchoolDatabase which has the actual DB connection is kept
      * in the school scope.
      *
@@ -451,24 +448,6 @@ fun serverKoinModule(
                 schoolDb = get(),
                 uidNumberMapper = get(),
             )
-        }
-
-        factory<SchoolDataSourceLocal> {
-            val accountScopeId = UserAccountScopeId.parse(id)
-
-            SchoolDataSourceDb(
-                schoolDb = get(),
-                uidNumberMapper = get(),
-                authenticatedUser = accountScopeId.accountPrincipalId,
-                json = get(),
-                primaryKeyGenerator = get<SchoolPrimaryKeyGenerator>().primaryKeyGenerator,
-                defaultAppCatalogUrl = OpenEelServerBuildConfig.DEFAULT_APPLIST,
-                schoolUrl = accountScopeId.schoolUrl,
-            )
-        }
-
-        factory<SchoolDataSource> {
-            get<SchoolDataSourceLocal>()
         }
 
         factory<OpenEelDirectoryLocal> {

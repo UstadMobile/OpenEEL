@@ -114,11 +114,9 @@ suspend fun withEmbeddedServerAndRepositoryClients(
 
         val clients = (1 .. numClients).map { index ->
             val clientDir = File(workDir, "client-$index").mkdirsIfNotExists()
-            val (schoolDb, _, openEelDirectory) = newLocalSchoolDatabase(
+            val (schoolDb, openEelDirectory) = newLocalSchoolDatabase(
                 dir = clientDir,
-                schoolUrl = schoolUrlVal,
                 localAuthenticatedUser = localAuthenticatedUser,
-                getAuthenticatedXapiAgentsUseCase = getAuthenticatedXapiAgentsUseCase,
             )
             openEelDirectory.insertAdminAndDefaultGrants(schoolDb = schoolDb)
 

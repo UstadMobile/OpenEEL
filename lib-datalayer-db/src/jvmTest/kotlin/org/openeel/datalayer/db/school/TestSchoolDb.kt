@@ -7,7 +7,6 @@ import kotlinx.serialization.json.Json
 import org.openeel.datalayer.AuthenticatedUserPrincipalId
 import org.openeel.datalayer.UidNumberMapper
 import org.openeel.datalayer.db.SchoolDatabase
-import org.openeel.datalayer.db.SchoolDataSourceDb
 import org.openeel.datalayer.db.OpenEelDirectoryDb
 import org.openeel.datalayer.db.school.domain.CheckPersonPermissionUseCaseDbImpl
 import org.openeel.datalayer.db.school.xapi.XapiResourceDb
@@ -16,7 +15,6 @@ import org.openeel.lib.directory.model.PersonGenderEnum
 import org.openeel.lib.directory.model.PersonRole
 import org.openeel.lib.directory.model.PersonRoleEnum
 import org.openeel.datalayer.shared.XXHashUidNumberMapper
-import org.openeel.lib.primarykeygen.PrimaryKeyGenerator
 import org.openeel.lib.xapi.auth.GetAuthenticatedXapiAgentsUseCase
 import org.openeel.lib.xapi.model.XapiAccount
 import org.openeel.lib.xapi.model.XapiAgent
@@ -106,35 +104,6 @@ fun SchoolDatabase.toXapiResource(
     )
 }
 
-fun SchoolDatabase.toDataSource(
-    authenticatedUserUid: String,
-    schoolUrl: Url,
-    uidNumberMapper: UidNumberMapper = XXHashUidNumberMapper(XXStringHasherCommonJvm()),
-    authenticatedAgents: GetAuthenticatedXapiAgentsUseCase = {
-        listOf(
-            XapiAgent(
-                account = XapiAccount(
-                    homePage = schoolUrl.toString(),
-                    name = authenticatedUserUid,
-                )
-            )
-        )
-    },
-): SchoolDataSourceDb {
-    val authenticatedUser = AuthenticatedUserPrincipalId(authenticatedUserUid)
-    return SchoolDataSourceDb(
-        schoolDb = this,
-        uidNumberMapper = uidNumberMapper,
-        authenticatedUser = authenticatedUser,
-        json = Json {
-            encodeDefaults = false
-            ignoreUnknownKeys = true
-        },
-        primaryKeyGenerator = PrimaryKeyGenerator(SchoolDatabase.TABLE_IDS),
-        defaultAppCatalogUrl = "https://respect.world/respect-ds/apps.json",
-        schoolUrl = schoolUrl,
-    )
-}
 
 
 

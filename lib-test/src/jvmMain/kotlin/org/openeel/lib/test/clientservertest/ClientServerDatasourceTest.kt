@@ -21,12 +21,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import okhttp3.OkHttpClient
-import org.mockito.kotlin.mock
 import org.mockito.kotlin.spy
 import org.openeel.datalayer.AuthenticatedUserPrincipalId
 import org.openeel.datalayer.SchoolDirectoryDataSourceLocal
-import org.openeel.datalayer.SchoolDataSource
-import org.openeel.datalayer.SchoolDataSourceLocal
 import org.openeel.datalayer.db.SchoolDirectoryDataSourceDb
 import org.openeel.datalayer.db.SchoolDirectoryDatabase
 import org.openeel.datalayer.db.SchoolDatabase
@@ -35,10 +32,8 @@ import org.openeel.datalayer.db.networkvalidation.ExtendedDataSourceValidationHe
 import org.openeel.datalayer.db.school.domain.AddDefaultSchoolPermissionGrantsUseCase
 import org.openeel.datalayer.db.school.writequeue.RemoteWriteQueueDbImpl
 import org.openeel.datalayer.ext.useTokenProvider
-import org.openeel.datalayer.http.SchoolDataSourceHttpClient
 import org.openeel.lib.directory.openeel.http.OpenEelDirectoryHttpClient
 import org.openeel.datalayer.networkvalidation.ExtendedDataSourceValidationHelper
-import org.openeel.datalayer.repository.SchoolDataSourceRepository
 import org.openeel.datalayer.repository.OpenEelDirectoryRepository
 import org.openeel.datalayer.repository.school.writequeue.DrainRemoteWriteQueueUseCase
 import org.openeel.datalayer.respect.model.OpenEELDirectoryConfig
@@ -84,12 +79,12 @@ class ClientServerDataSourceTestBuilder internal constructor(
     val schoolUrl = Url("http://localhost:$port/")
     val respectApiUrl = schoolUrl.appendEndpointSegments("api/school/respect")
 
-    val serverSchoolSourceAndDb = newLocalSchoolDatabase(
+    val serverSchoolDbAndDirectory = newLocalSchoolDatabase(
         serverDir, stringHasher, adminUserId
     )
 
     val serverDb: SchoolDatabase
-        get() = serverSchoolSourceAndDb.first
+        get() = serverSchoolDbAndDirectory.first
 
     val serverAdminPerson = Person(
         guid = adminUserId.guid,
@@ -103,9 +98,6 @@ class ClientServerDataSourceTestBuilder internal constructor(
 
     inner class DataSourceTestClient(
         val schoolDb: SchoolDatabase,
-        val schoolDataSource: SchoolDataSource,
-        val schoolDataSourceLocal: SchoolDataSourceLocal,
-        val schoolDataSourceRemote: SchoolDataSource,
         val openEelDirectory: OpenEelDirectory,
         val openEelDirectoryLocal: OpenEelDirectoryLocal,
         val openEelDirectoryRemote: OpenEelDirectory,
@@ -131,20 +123,7 @@ class ClientServerDataSourceTestBuilder internal constructor(
 
     private lateinit var serverRouting: Routing.() -> Unit
 
-    fun newLocalSchoolDatabase(
-        dir: File,
-        stringHasher: XXStringHasher,
-        localAuthenticatedUser: AuthenticatedUserPrincipalId,
-    ) = newLocalSchoolDatabase(
-        dir = dir,
-        stringHasher = stringHasher,
-        localAuthenticatedUser = localAuthenticatedUser,
-        schoolUrl = schoolUrl,
-    )
-
-    val serverSchoolDataSource = serverSchoolSourceAndDb.second
-
-    val serverOpenEelDirectory = serverSchoolSourceAndDb.third.also { directory ->
+    val serverOpenEelDirectory = serverSchoolDbAndDirectory.second.also { directory ->
         runBlocking {
             directory.personDirectoryResource.updateLocal(listOf(serverAdminPerson))
             if(useDefaultPermissions) {
@@ -207,11 +186,9 @@ class ClientServerDataSourceTestBuilder internal constructor(
             xxStringHasher = stringHasher
         )
 
-        val (schoolDb, schoolDataSourceLocal, openEelDirectoryLocal) = newLocalSchoolDatabase(
+        val (schoolDb, openEelDirectoryLocal) = newLocalSchoolDatabase(
             clientDir, stringHasher, adminUserId
         )
-
-
 
         runBlocking {
             clientAppDataSource.schoolDirectoryEntryResource.updateLocal(
@@ -228,16 +205,6 @@ class ClientServerDataSourceTestBuilder internal constructor(
         )
 
         val token = "secret"
-        val schoolDataSourceRemote = SchoolDataSourceHttpClient(
-            schoolUrl = schoolUrl,
-            schoolDirectoryEntryResource = clientAppDataSource.schoolDirectoryEntryResource,
-            httpClient = httpClient,
-            tokenProvider =  { AuthToken(token, systemTimeInMillis(), 3600) },
-            validationHelper = clientValidationHelper,
-            defaultAppCatalogUrl = null,
-            json = json,
-        )
-
         val openEelDirectoryRemote = OpenEelDirectoryHttpClient(
             apiUrl = respectApiUrl,
             httpClient = httpClient,
@@ -262,13 +229,6 @@ class ClientServerDataSourceTestBuilder internal constructor(
 
         val clientScope = CoroutineScope(Dispatchers.Default + Job())
 
-        val clientDataSource = SchoolDataSourceRepository(
-            local = schoolDataSourceLocal,
-            remote = schoolDataSourceRemote ,
-            json = json,
-            xapiRemoteWriteQueue = mock {  },
-        )
-
         val clientDirectory = OpenEelDirectoryRepository(
             local = openEelDirectoryLocal,
             remote = openEelDirectoryRemote,
@@ -290,9 +250,6 @@ class ClientServerDataSourceTestBuilder internal constructor(
 
         DataSourceTestClient(
             schoolDb = schoolDb,
-            schoolDataSource = clientDataSource,
-            schoolDataSourceLocal = schoolDataSourceLocal,
-            schoolDataSourceRemote = schoolDataSourceRemote,
             openEelDirectory = clientDirectory,
             openEelDirectoryLocal = openEelDirectoryLocal,
             openEelDirectoryRemote = openEelDirectoryRemote,

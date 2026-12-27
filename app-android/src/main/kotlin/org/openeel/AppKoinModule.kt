@@ -67,13 +67,10 @@ import org.openeel.credentials.passkey.request.GetPasskeyProviderInfoUseCase
 import org.openeel.credentials.password.SavePasswordUseCaseAndroidImpl
 import org.openeel.datalayer.AuthTokenProvider
 import org.openeel.datalayer.AuthenticatedUserPrincipalId
-import org.openeel.datalayer.SchoolDataSource
-import org.openeel.datalayer.SchoolDataSourceLocal
 import org.openeel.datalayer.SchoolDirectoryDataSource
 import org.openeel.datalayer.UidNumberMapper
 import org.openeel.datalayer.db.APP_MIGRATION_8_9_CLIENT
 import org.openeel.datalayer.db.OpenEelDirectoryDb
-import org.openeel.datalayer.db.SchoolDataSourceDb
 import org.openeel.datalayer.db.SchoolDatabase
 import org.openeel.datalayer.db.SchoolDirectoryDataSourceDb
 import org.openeel.datalayer.db.SchoolDirectoryDatabase
@@ -91,7 +88,6 @@ import org.openeel.datalayer.db.school.xapi.XapiResourceDb
 import org.openeel.datalayer.db.school.xapi.writequeue.XapiRemoteWriteQueueDbImpl
 import org.openeel.datalayer.db.shared.PullSyncTrackerDbImpl
 import org.openeel.datalayer.ext.useTokenProvider
-import org.openeel.datalayer.http.SchoolDataSourceHttpClient
 import org.openeel.datalayer.http.SchoolDirectoryDataSourceHttp
 import org.openeel.datalayer.http.ext.schoolDirectoryEntryOrNull
 import org.openeel.datalayer.http.school.opds.OpdsFeedDataSourceHttpClient
@@ -99,7 +95,6 @@ import org.openeel.datalayer.http.school.opds.OpdsPublicationDataSourceHttpClien
 import org.openeel.datalayer.http.school.xapi.XapiResourceHttpClient
 import org.openeel.datalayer.networkvalidation.ExtendedDataSourceValidationHelper
 import org.openeel.datalayer.repository.OpenEelDirectoryRepository
-import org.openeel.datalayer.repository.SchoolDataSourceRepository
 import org.openeel.datalayer.repository.SchoolDirectoryResourceRepository
 import org.openeel.datalayer.repository.opds.OpdsFeedActivityProfileMediator
 import org.openeel.datalayer.repository.opds.OpdsFeedDataSourceRepository
@@ -1275,21 +1270,6 @@ val appKoinModule = module {
             )
         }
 
-        scoped<SchoolDataSourceLocal> {
-            val accountScopeId = UserAccountScopeId.parse(id)
-
-            SchoolDataSourceDb(
-                schoolDb = get(),
-                uidNumberMapper = get(),
-                authenticatedUser = AuthenticatedUserPrincipalId(
-                    requireNotNull(accountScopeId.accountPrincipalId).guid
-                ),
-                json = get(),
-                defaultAppCatalogUrl = BuildConfig.DEFAULT_APP_LIST,
-                schoolUrl = accountScopeId.schoolUrl,
-            )
-        }
-
         scoped<OpenEelDirectoryLocal> {
             val accountScopeId = UserAccountScopeId.parse(id)
 
@@ -1300,29 +1280,6 @@ val appKoinModule = module {
                     requireNotNull(accountScopeId.accountPrincipalId).guid
                 ),
                 checkPersonPermissionUseCase = get(),
-            )
-        }
-
-        scoped<SchoolDataSourceRepository> {
-            val schoolUrl = get<UserAccountSchoolScopeLink>()
-            val localDs = get<SchoolDataSourceLocal>()
-
-            SchoolDataSourceRepository(
-                local = localDs,
-                remote = SchoolDataSourceHttpClient(
-                    schoolUrl = schoolUrl.url,
-                    schoolDirectoryEntryResource = get<SchoolDirectoryDataSource>().schoolDirectoryEntryResource,
-                    httpClient = get(),
-                    tokenProvider = get(),
-                    validationHelper = get(),
-                    json = get(),
-                    defaultAppCatalogUrl = BuildConfig.DEFAULT_APP_LIST,
-                    opdsFeedValidationHelper = get<OpdsFeedDataSourceLocal>(),
-                    opdsPublicationValidationHelper = get<OpdsPublicationDataSourceLocal>()
-                        .publicationNetworkValidationHelper
-                ),
-                xapiRemoteWriteQueue = get(),
-                json = get(),
             )
         }
 
@@ -1413,10 +1370,6 @@ val appKoinModule = module {
 
         scoped<OpenEelDirectory> {
             get<OpenEelDirectoryRepository>()
-        }
-
-        scoped<SchoolDataSource> {
-            get<SchoolDataSourceRepository>()
         }
 
         scoped<ApproveOrDeclineInviteRequestUseCase> {

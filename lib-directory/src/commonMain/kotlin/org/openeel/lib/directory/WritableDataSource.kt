@@ -7,8 +7,8 @@ interface WritableDataSource<T: Any> {
 
     /**
      * The store function is used to store new or modified data and implemented on DataSources for
-     * models (e.g. Class, Person, Enrollment etc) that can be written. These data sources are (as
-     * documented on SchoolDataSource) tied a specific authenticated user for in a specific school.
+     * models (e.g. Class, Person, Enrollment etc) that can be written. These data sources are tied
+     * to a specific authenticated user in a specific school.
      *
      * It is generally implemented as follows:
      * - Database: checks permissions, if permissions are OK, then saves data to the
