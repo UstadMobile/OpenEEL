@@ -36,7 +36,7 @@ import org.openeel.datalayer.db.school.domain.AddDefaultSchoolPermissionGrantsUs
 import org.openeel.datalayer.db.school.writequeue.RemoteWriteQueueDbImpl
 import org.openeel.datalayer.ext.useTokenProvider
 import org.openeel.datalayer.http.SchoolDataSourceHttpClient
-import org.openeel.datalayer.http.OpenEelDirectoryHttpClient
+import org.openeel.lib.directory.openeel.http.OpenEelDirectoryHttpClient
 import org.openeel.datalayer.networkvalidation.ExtendedDataSourceValidationHelper
 import org.openeel.datalayer.repository.SchoolDataSourceRepository
 import org.openeel.datalayer.repository.OpenEelDirectoryRepository

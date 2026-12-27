@@ -392,12 +392,11 @@ class AppAccountManager(
             ?: throw IllegalStateException("require school url for active account: no account selected")
     }
 
-    fun getAccountByScope(
+    fun requireUserAccountByScopeId(
         userAccountScopeId: UserAccountScopeId
     ): UserAccount {
         return accounts.value.firstOrNull {
-            it.schoolUrl == userAccountScopeId.schoolUrl &&
-                    it.userGuid == userAccountScopeId.accountPrincipalId?.guid
+            it.scopeId == userAccountScopeId.scopeId
         } ?: throw IllegalArgumentException("Account not found $userAccountScopeId")
     }
 

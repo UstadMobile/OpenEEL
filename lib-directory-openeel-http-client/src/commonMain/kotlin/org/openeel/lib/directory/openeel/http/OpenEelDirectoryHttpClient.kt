@@ -1,16 +1,16 @@
-package org.openeel.datalayer.http
+package org.openeel.lib.directory.openeel.http
 
 import io.ktor.client.HttpClient
 import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.http.Url
-import org.openeel.datalayer.http.school.ClassDirectoryResourceHttpClient
-import org.openeel.datalayer.http.school.EnrollmentDirectoryResourceHttpClient
-import org.openeel.datalayer.http.school.InviteResourceHttpClient
-import org.openeel.datalayer.http.school.PersonDataSourceHttpClient
-import org.openeel.datalayer.http.school.PersonPasskeyResourceHttpClient
-import org.openeel.datalayer.http.school.PersonPasswordResourceHttpClient
-import org.openeel.datalayer.http.school.PersonQrBadgeResourceHttpClient
-import org.openeel.datalayer.http.school.SchoolPermissionGrantResourceHttpClient
+import org.openeel.lib.directory.openeel.http.resources.ClassDirectoryResourceHttpClient
+import org.openeel.lib.directory.openeel.http.resources.EnrollmentDirectoryResourceHttpClient
+import org.openeel.lib.directory.openeel.http.resources.InviteResourceHttpClient
+import org.openeel.lib.directory.openeel.http.resources.PersonDataSourceHttpClient
+import org.openeel.lib.directory.openeel.http.resources.PersonPasskeyResourceHttpClient
+import org.openeel.lib.directory.openeel.http.resources.PersonPasswordResourceHttpClient
+import org.openeel.lib.directory.openeel.http.resources.PersonQrBadgeResourceHttpClient
+import org.openeel.lib.directory.openeel.http.resources.SchoolPermissionGrantResourceHttpClient
 import org.openeel.lib.directory.OpenEelDirectory
 import org.openeel.lib.directory.resources.ClassDirectoryResource
 import org.openeel.lib.directory.resources.EnrollmentDirectoryResource

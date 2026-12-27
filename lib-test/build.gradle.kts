@@ -70,6 +70,7 @@ kotlin {
             implementation(projects.libDatalayerRepository)
             implementation(projects.libDatalayerDb)
             implementation(projects.libDatalayerHttpClient)
+            implementation(projects.libDirectoryOpeneelHttpClient)
             implementation(libs.koin.ktor)
             implementation(libs.ktor.server.core)
             implementation(libs.ktor.server.netty)
@@ -85,6 +86,7 @@ kotlin {
 
         commonTest.dependencies {
             implementation(kotlin("test"))
+            implementation(projects.libDirectoryOpeneelHttpClient)
         }
     }
 }

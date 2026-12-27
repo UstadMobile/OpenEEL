@@ -90,7 +90,7 @@ import org.openeel.datalayer.db.school.xapi.writequeue.XapiRemoteWriteQueueDbImp
 import org.openeel.datalayer.db.shared.PullSyncTrackerDbImpl
 import org.openeel.datalayer.http.SchoolDirectoryDataSourceHttp
 import org.openeel.datalayer.http.SchoolDataSourceHttpClient
-import org.openeel.datalayer.http.OpenEelDirectoryHttpClient
+import org.openeel.lib.directory.openeel.http.OpenEelDirectoryHttpClient
 import org.openeel.datalayer.networkvalidation.ExtendedDataSourceValidationHelper
 import org.openeel.datalayer.repository.SchoolDirectoryResourceRepository
 import org.openeel.datalayer.repository.SchoolDataSourceRepository
@@ -181,7 +181,9 @@ import org.openeel.datalayer.db.APP_MIGRATION_8_9_CLIENT
 import org.openeel.datalayer.db.school.auth.GetXapiAuthorityActorUseCaseDbImpl
 import org.openeel.datalayer.ext.useTokenProvider
 import org.openeel.datalayer.http.ext.schoolDirectoryEntryOrNull
+import org.openeel.datalayer.http.school.xapi.XapiResourceHttpClient
 import org.openeel.datalayer.repository.opds.OpdsFeedActivityProfileMediator
+import org.openeel.datalayer.repository.school.xapi.XapiResourceRepository
 import org.openeel.datalayer.school.opds.OpdsFeedDataSource
 import org.openeel.lib.xapi.auth.GetXapiAuthorityActorUseCase
 import org.openeel.shared.domain.activitycontextjobprocessor.EnqueueActivityContextJobUseCase
@@ -190,6 +192,8 @@ import org.openeel.lib.directory.keycloak.KeycloakPersonDirectoryResource
 import org.openeel.lib.directory.resources.PersonDirectoryResource
 import org.openeel.datalayer.respect.model.KeycloakDirectoryConfig
 import org.openeel.datalayer.respect.model.OpenEELDirectoryConfig
+import org.openeel.lib.xapi.resources.XapiResource
+import org.openeel.lib.xapi.resources.local.XapiResourceLocal
 import org.openeel.shared.domain.account.login.GoToLoginUseCase
 import org.openeel.shared.domain.account.authwithopenid.LaunchOpenIdAuthorizationUseCase
 import org.openeel.shared.domain.getdeviceinfo.GetDeviceInfoUseCase
@@ -1333,7 +1337,7 @@ val appKoinModule = module {
         }
 
         scoped<OpenEelDirectoryRepository> {
-            val userAccount = get<AppAccountManager>().getAccountByScope(
+            val userAccount = get<AppAccountManager>().requireUserAccountByScopeId(
                 UserAccountScopeId.parse(id)
             )
             val directoryConfig = userAccount.directoryConfig

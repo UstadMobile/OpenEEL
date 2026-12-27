@@ -1,4 +1,4 @@
-package org.openeel.datalayer.http.school
+package org.openeel.lib.directory.openeel.http.resources
 
 import io.github.aakira.napier.Napier
 import io.ktor.client.HttpClient

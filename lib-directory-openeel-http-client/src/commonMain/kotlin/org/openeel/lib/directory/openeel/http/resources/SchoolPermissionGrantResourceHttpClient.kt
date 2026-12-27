@@ -1,4 +1,4 @@
-package org.openeel.datalayer.http.school
+package org.openeel.lib.directory.openeel.http.resources
 
 import io.ktor.client.HttpClient
 import io.ktor.client.request.HttpRequestBuilder
@@ -14,53 +14,41 @@ import kotlinx.coroutines.flow.map
 import org.openeel.datalayer.ext.getAsDataLoadState
 import org.openeel.datalayer.ext.getDataLoadResultAsFlow
 import org.openeel.datalayer.http.ext.appendCommonListParams
-import org.openeel.datalayer.http.ext.appendIfNotNull
 import org.openeel.datalayer.http.shared.paging.OffsetLimitHttpPagingSource
 import org.openeel.lib.dataloadstate.DataLoadParams
 import org.openeel.lib.dataloadstate.DataLoadState
 import org.openeel.lib.dataloadstate.ext.firstOrNotFound
-import org.openeel.lib.directory.model.Invite2
+import org.openeel.lib.directory.model.SchoolPermissionGrant
 import org.openeel.lib.directory.paging.IPagingSourceFactory
 import org.openeel.lib.directory.params.GetListCommonParams
-import org.openeel.lib.directory.resources.InviteResource
+import org.openeel.lib.directory.resources.SchoolPermissionGrantResource
 import org.openeel.libutil.ext.appendEndpointSegments
 
-class InviteResourceHttpClient(
+/**
+ * @property configureRequest block that will apply request authentication etc as required
+ */
+class SchoolPermissionGrantResourceHttpClient(
     private val apiUrl: Url,
     private val httpClient: HttpClient,
     private val configureRequest: HttpRequestBuilder.() -> Unit,
-) : InviteResource {
+) : SchoolPermissionGrantResource {
 
-    private fun InviteResource.GetListParams.urlWithParams(): Url {
-        return URLBuilder(apiUrl.appendEndpointSegments(InviteResource.ENDPOINT_NAME))
+    private fun SchoolPermissionGrantResource.GetListParams.urlWithParams(): Url {
+        return URLBuilder(apiUrl.appendEndpointSegments(SchoolPermissionGrantResource.ENDPOINT_NAME))
             .apply {
                 parameters.appendCommonListParams(common)
-                parameters.appendIfNotNull(InviteResource.PARAM_NAME_INVITE_CODE, inviteCode)
             }
             .build()
     }
 
-    override suspend fun findByGuid(guid: String): DataLoadState<Invite2>{
-        return httpClient.getAsDataLoadState<List<Invite2>>(
-            InviteResource.GetListParams(
-                GetListCommonParams(guid = guid)
-            ).urlWithParams()
-        ) {
-            configureRequest()
-        }.firstOrNotFound()
-    }
-
-    override fun findByUidAsFlow(
-        uid: String,
-        loadParams: DataLoadParams
-    ): Flow<DataLoadState<Invite2>> {
-        return httpClient.getDataLoadResultAsFlow<List<Invite2>>(
+    override fun findByGuidAsFlow(guid: String): Flow<DataLoadState<SchoolPermissionGrant>> {
+        return httpClient.getDataLoadResultAsFlow<List<SchoolPermissionGrant>>(
             urlFn = {
-                InviteResource.GetListParams(
-                    GetListCommonParams(guid = uid)
+                SchoolPermissionGrantResource.GetListParams(
+                    GetListCommonParams(guid = guid)
                 ).urlWithParams()
             },
-            dataLoadParams = loadParams
+            dataLoadParams = DataLoadParams()
         ) {
             configureRequest()
         }.map {
@@ -68,15 +56,25 @@ class InviteResourceHttpClient(
         }
     }
 
+    override suspend fun findByGuid(params: DataLoadParams, guid: String): DataLoadState<SchoolPermissionGrant> {
+        return httpClient.getAsDataLoadState<List<SchoolPermissionGrant>>(
+            SchoolPermissionGrantResource.GetListParams(
+                GetListCommonParams(guid = guid)
+            ).urlWithParams()
+        ) {
+            configureRequest()
+        }.firstOrNotFound()
+    }
+
     override fun listAsPagingSource(
         loadParams: DataLoadParams,
-        params: InviteResource.GetListParams
-    ): IPagingSourceFactory<Int, Invite2> {
+        params: SchoolPermissionGrantResource.GetListParams,
+    ): IPagingSourceFactory<Int, SchoolPermissionGrant> {
         return IPagingSourceFactory {
             OffsetLimitHttpPagingSource(
                 baseUrlProvider = { params.urlWithParams() },
                 httpClient = httpClient,
-                typeInfo = typeInfo<List<Invite2>>(),
+                typeInfo = typeInfo<List<SchoolPermissionGrant>>(),
                 requestBuilder = {
                     configureRequest()
                 }
@@ -84,19 +82,20 @@ class InviteResourceHttpClient(
         }
     }
 
-    override suspend fun findByCode(code: String): DataLoadState<Invite2> {
-        return httpClient.getAsDataLoadState<List<Invite2>>(
-            InviteResource.GetListParams(
-                inviteCode = code
-            ).urlWithParams()
+    override suspend fun list(
+        loadParams: DataLoadParams,
+        params: SchoolPermissionGrantResource.GetListParams,
+    ): DataLoadState<List<SchoolPermissionGrant>> {
+        return httpClient.getAsDataLoadState(
+            url = params.urlWithParams()
         ) {
             configureRequest()
-        }.firstOrNotFound()
+        }
     }
 
-    override suspend fun store(list: List<Invite2>) {
+    override suspend fun store(list: List<SchoolPermissionGrant>) {
         httpClient.post(
-            url = apiUrl.appendEndpointSegments(InviteResource.ENDPOINT_NAME)
+            apiUrl.appendEndpointSegments(SchoolPermissionGrantResource.ENDPOINT_NAME)
         ) {
             configureRequest()
             contentType(ContentType.Application.Json)

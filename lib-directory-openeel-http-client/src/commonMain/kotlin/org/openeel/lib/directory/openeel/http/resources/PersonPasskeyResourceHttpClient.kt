@@ -1,4 +1,4 @@
-package org.openeel.datalayer.http.school
+package org.openeel.lib.directory.openeel.http.resources
 
 import io.ktor.client.HttpClient
 import io.ktor.client.request.HttpRequestBuilder
