@@ -2,25 +2,19 @@ package org.openeel.datalayer.repository.school
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.onEach
+import org.openeel.datalayer.ext.updateFromRemoteListIfNeeded
+import org.openeel.datalayer.networkvalidation.ExtendedDataSourceValidationHelper
+import org.openeel.datalayer.repository.ext.shouldMakeNetworkRequest
+import org.openeel.datalayer.school.writequeue.RemoteWriteQueue
+import org.openeel.datalayer.school.writequeue.WriteQueueItem
+import org.openeel.datalayer.shared.RepositoryModelDataSource
 import org.openeel.lib.dataloadstate.DataLoadParams
 import org.openeel.lib.dataloadstate.DataLoadState
 import org.openeel.lib.dataloadstate.DataReadyState
 import org.openeel.lib.dataloadstate.ext.combineWithRemote
-import org.openeel.datalayer.ext.updateFromRemoteListIfNeeded
-import org.openeel.datalayer.networkvalidation.ExtendedDataSourceValidationHelper
-import org.openeel.lib.directory.resources.PersonDirectoryResourceLocal
 import org.openeel.lib.directory.model.Person
-import org.openeel.datalayer.repository.ext.shouldMakeNetworkRequest
-import org.openeel.datalayer.repository.shared.paging.RepositoryPagingSourceFactory
-import org.openeel.datalayer.repository.shared.paging.loadAndUpdateLocal2
-import org.openeel.datalayer.school.PersonDataSource
-import org.openeel.datalayer.school.PersonDataSourceLocal
-import org.openeel.datalayer.school.model.Person
-import org.openeel.datalayer.school.model.composites.PersonListDetails
-import org.openeel.datalayer.school.writequeue.RemoteWriteQueue
-import org.openeel.datalayer.school.writequeue.WriteQueueItem
 import org.openeel.lib.directory.resources.PersonDirectoryResource
-import org.openeel.datalayer.shared.RepositoryModelDataSource
+import org.openeel.lib.directory.resources.PersonDirectoryResourceLocal
 import org.openeel.libutil.util.time.systemTimeInMillis
 
 class PersonDataSourceRepository(

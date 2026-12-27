@@ -149,7 +149,7 @@ fun AccountListScreen(
 
         items(
             items = uiState.visibleAccounts,
-            key = { "${it.session.account.userGuid}@${it.session.account.school.self}" },
+            key = { "${it.session.account.userGuid}@${it.session.account.schoolUrl}" },
         ) { account ->
             AccountListItem(
                 account = account,

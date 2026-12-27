@@ -72,7 +72,7 @@ class LoginSelectStudentViewModel(
         viewModelScope.launch {
             openEelDirectory.personDirectoryResource.listAsFlow(
                 loadParams = DataLoadParams(),
-                params = PersonDataSource.GetListParams(
+                params = PersonDirectoryResource.GetListParams(
                     filterByClazzUid = route.guid,
                     filterByEnrolmentRole = EnrollmentRoleEnum.STUDENT,
                     inClassOnDay = localDateInCurrentTimeZone()

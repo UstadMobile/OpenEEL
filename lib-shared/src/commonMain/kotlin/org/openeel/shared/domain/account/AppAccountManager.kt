@@ -22,26 +22,20 @@ import kotlinx.serialization.json.Json
 import org.koin.core.component.KoinComponent
 import org.koin.core.scope.Scope
 import org.openeel.credentials.passkey.OpenEelCredential
-import org.openeel.shared.domain.account.invite.RedeemInviteRequest
-import org.openeel.lib.dataloadstate.DataLoadParams
 import org.openeel.datalayer.SchoolDirectoryDataSource
-import org.openeel.lib.dataloadstate.ext.dataOrNull
-import org.openeel.datalayer.respect.model.SchoolDirectoryEntry
-import org.openeel.datalayer.school.PersonDataSource
-import org.openeel.datalayer.shared.params.GetListCommonParams
-import org.openeel.datalayer.school.SchoolPermissionGrantDataSource
-import org.openeel.datalayer.school.model.Person
-import org.openeel.datalayer.school.model.PersonRoleEnum
-import org.openeel.lib.dataloadstate.DataReadyState
 import org.openeel.datalayer.respect.model.OpenEELDirectoryConfig
-import org.openeel.lib.directory.resources.PersonDirectoryResource
-import org.openeel.lib.directory.resources.ext.findByGuid
-import org.openeel.lib.directory.resources.SchoolPermissionGrantResource
+import org.openeel.datalayer.respect.model.SchoolDirectoryEntry
+import org.openeel.lib.dataloadstate.DataLoadParams
+import org.openeel.lib.dataloadstate.DataReadyState
+import org.openeel.lib.dataloadstate.ext.dataOrNull
 import org.openeel.lib.directory.OpenEelDirectory
 import org.openeel.lib.directory.model.Person
 import org.openeel.lib.directory.model.PersonRoleEnum
+import org.openeel.lib.directory.resources.PersonDirectoryResource
+import org.openeel.lib.directory.resources.SchoolPermissionGrantResource
 import org.openeel.libutil.util.putDebugCrashCustomData
 import org.openeel.shared.domain.account.gettokenanduser.GetTokenAndUserProfileWithCredentialUseCase
+import org.openeel.shared.domain.account.invite.RedeemInviteRequest
 import org.openeel.shared.domain.account.invite.RedeemInviteUseCase
 import org.openeel.shared.domain.school.MakeSchoolPathDirUseCase
 import org.openeel.shared.util.di.SchoolDirectoryEntryScopeId
@@ -436,16 +430,16 @@ class AppAccountManager(
                     HttpHeaders.CacheControl to listOf("only-if-cached"),
                 )
             ),
-            params = PersonDataSource.GetListParams(
-                common = GetListCommonParams(guid = personUid)
+            params = PersonDirectoryResource.GetListParams(
+                filterByPersonGuid = personUid
             ),
         )
 
         if(personInDb !is DataReadyState) {
             val personLoaded = openEelDirectory.personDirectoryResource.list(
                 loadParams = DataLoadParams(),
-                params = PersonDataSource.GetListParams(
-                    common = GetListCommonParams(guid = personUid)
+                params = PersonDirectoryResource.GetListParams(
+                    filterByPersonGuid = personUid
                 ),
             )
 
