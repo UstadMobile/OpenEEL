@@ -24,20 +24,20 @@ import org.openeel.lib.xapi.resources.XapiAgentProfileResource
 import org.openeel.libutil.ext.appendEndpointSegments
 
 class XapiAgentProfileResourceHttpClient(
-    private val xapiUrl: suspend () -> Url,
+    private val xapiUrl: Url,
     private val httpClient: HttpClient,
     private val tokenProvider: AuthTokenProvider,
     private val json: Json,
 ): XapiAgentProfileResource {
 
     private suspend fun XapiAgentProfileResource.MultiDocParams.urlWithParams(): Url {
-        return URLBuilder(xapiUrl().appendEndpointSegments("agents/${XapiAgentProfileResource.ENDPOINT_NAME}")).also {
+        return URLBuilder(xapiUrl.appendEndpointSegments("agents/${XapiAgentProfileResource.ENDPOINT_NAME}")).also {
             it.parameters.appendAll(this.toParameters(json))
         }.build()
     }
 
     private suspend fun XapiAgentProfileResource.SingleDocumentParams.urlWithParams(): Url {
-        return URLBuilder(xapiUrl().appendEndpointSegments("agents/${XapiAgentProfileResource.ENDPOINT_NAME}")).also {
+        return URLBuilder(xapiUrl.appendEndpointSegments("agents/${XapiAgentProfileResource.ENDPOINT_NAME}")).also {
             it.parameters.appendAll(this.toParameters(json))
         }.build()
     }

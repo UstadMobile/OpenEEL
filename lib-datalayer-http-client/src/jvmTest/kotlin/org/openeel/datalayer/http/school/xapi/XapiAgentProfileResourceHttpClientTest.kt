@@ -49,7 +49,7 @@ class XapiAgentProfileResourceHttpClientTest : AbstractXapiAgentProfileResourceT
             }
         ) {
             val agentProfileResource = XapiAgentProfileResourceHttpClient(
-                xapiUrl = { this.schoolUrl },
+                xapiUrl = this.schoolUrl,
                 httpClient = httpClient,
                 tokenProvider = {
                     AuthToken("secret", systemTimeInMillis(), 3600)

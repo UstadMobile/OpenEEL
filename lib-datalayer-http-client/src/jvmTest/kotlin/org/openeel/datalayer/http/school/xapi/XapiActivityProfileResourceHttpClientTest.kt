@@ -48,7 +48,7 @@ class XapiActivityProfileResourceHttpClientTest : AbstractXapiActivityProfileRes
             }
         ) {
             val activityProfileResource = XapiActivityProfileResourceHttpClient(
-                xapiUrl = { this.schoolUrl },
+                xapiUrl = this.schoolUrl,
                 httpClient = httpClient,
                 tokenProvider = {
                     AuthToken("secret", systemTimeInMillis(), 3600)

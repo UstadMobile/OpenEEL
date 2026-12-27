@@ -129,7 +129,7 @@ suspend fun withEmbeddedServerAndRepositoryClients(
                     getAuthenticatedXapiAgentsUseCase = getAuthenticatedXapiAgentsUseCase,
                 ),
                 remoteDataSource = XapiResourceHttpClient(
-                    xapiUrl = { schoolUrlVal },
+                    xapiUrl = schoolUrlVal,
                     httpClient = httpClient,
                     tokenProvider = {
                         AuthToken("secret", systemTimeInMillis(), 3600)

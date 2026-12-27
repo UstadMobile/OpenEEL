@@ -24,19 +24,19 @@ import org.openeel.lib.xapi.resources.XapiActivityProfileResource
 import org.openeel.libutil.ext.appendEndpointSegments
 
 class XapiActivityProfileResourceHttpClient(
-    private val xapiUrl: suspend () -> Url,
+    private val xapiUrl: Url,
     private val httpClient: HttpClient,
     private val tokenProvider: AuthTokenProvider,
 ): XapiActivityProfileResource {
 
     private suspend fun XapiActivityProfileResource.MultiDocParams.urlWithParams(): Url {
-        return URLBuilder(xapiUrl().appendEndpointSegments("activities/${XapiActivityProfileResource.ENDPOINT_NAME}")).also {
+        return URLBuilder(xapiUrl.appendEndpointSegments("activities/${XapiActivityProfileResource.ENDPOINT_NAME}")).also {
             it.parameters.appendAll(this.toParameters())
         }.build()
     }
 
     private suspend fun XapiActivityProfileResource.SingleDocumentParams.urlWithParams(): Url {
-        return URLBuilder(xapiUrl().appendEndpointSegments("activities/${XapiActivityProfileResource.ENDPOINT_NAME}")).also {
+        return URLBuilder(xapiUrl.appendEndpointSegments("activities/${XapiActivityProfileResource.ENDPOINT_NAME}")).also {
             it.parameters.appendAll(this.toParameters(Json))
         }.build()
     }

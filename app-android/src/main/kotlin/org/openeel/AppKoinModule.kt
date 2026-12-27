@@ -1317,9 +1317,7 @@ val appKoinModule = module {
             )
 
             XapiResourceHttpClient(
-                xapiUrl = {
-                    userAccount.xapiConfig.apiUrl
-                },
+                xapiUrl = userAccount.xapiConfig.apiUrl,
                 httpClient = get(),
                 tokenProvider = get(),
                 json = get(),

@@ -13,7 +13,7 @@ import org.openeel.lib.xapi.resources.XapiStateResource
 import org.openeel.lib.xapi.resources.XapiStatementsResource
 
 class XapiResourceHttpClient(
-    private val xapiUrl: suspend () -> Url,
+    private val xapiUrl: Url,
     private val httpClient: HttpClient,
     private val tokenProvider: AuthTokenProvider,
     private val json: Json,

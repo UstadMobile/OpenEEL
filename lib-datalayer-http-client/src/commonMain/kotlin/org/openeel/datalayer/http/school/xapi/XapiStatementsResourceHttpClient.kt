@@ -30,20 +30,20 @@ import kotlin.uuid.Uuid
 
 class XapiStatementsResourceHttpClient(
     private val httpClient: HttpClient,
-    private val xapiUrl: suspend () -> Url,
+    private val xapiUrl: Url,
     private val tokenProvider: AuthTokenProvider,
     private val json: Json,
 ): XapiStatementsResource {
 
     private suspend fun GetStatementParams.urlWithParams(): Url {
-        return URLBuilder(xapiUrl().appendEndpointSegments(XapiStatementsResource.ENDPOINT_NAME)).also {
+        return URLBuilder(xapiUrl.appendEndpointSegments(XapiStatementsResource.ENDPOINT_NAME)).also {
             it.parameters.appendAll(this.toParameters(json))
         }.build()
     }
 
     override suspend fun post(list: List<XapiStatement>): DataLoadState<List<Uuid>> {
         return httpClient.post(
-            url = xapiUrl().appendEndpointSegments(XapiStatementsResource.ENDPOINT_NAME)
+            url = xapiUrl.appendEndpointSegments(XapiStatementsResource.ENDPOINT_NAME)
         ) {
             useTokenProvider(tokenProvider)
             useRetryOnExceptionOrServerErrors()

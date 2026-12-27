@@ -87,9 +87,7 @@ class TestLaunchableAppUseCaseImpl(
 
         val statementResource = XapiStatementsResourceHttpClient(
             httpClient = httpClient,
-            xapiUrl = {
-                request.serverUrl.appendEndpointSegments("api/school/xapi")
-            },
+            xapiUrl = request.serverUrl.appendEndpointSegments("api/school/xapi"),
             tokenProvider = { authResponse.token },
             json = json
         )

@@ -45,7 +45,7 @@ class XapiStatementResourceHttpClientTest: AbstractXapiStatementResourceTest() {
             }
         ) {
             val statementResource = XapiStatementsResourceHttpClient(
-                xapiUrl = { schoolUrl },
+                xapiUrl = schoolUrl,
                 httpClient = httpClient,
                 tokenProvider = {
                     AuthToken("secret", systemTimeInMillis(), 3600)

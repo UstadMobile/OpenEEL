@@ -50,7 +50,7 @@ class XapiStateResourceHttpClientTest : AbstractXapiStateResourceTest() {
             }
         ) {
             val stateResource = XapiStateResourceHttpClient(
-                xapiUrl = { this.schoolUrl },
+                xapiUrl = this.schoolUrl,
                 httpClient = httpClient,
                 tokenProvider = {
                     AuthToken("secret", systemTimeInMillis(), 3600)

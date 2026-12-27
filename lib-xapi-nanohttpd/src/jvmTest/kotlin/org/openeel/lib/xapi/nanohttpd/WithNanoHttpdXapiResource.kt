@@ -44,7 +44,7 @@ suspend fun withNanoHttpdXapiResource(
             val localUrl = app.localUrlForEndpoint(schoolUrl)
 
             val xapiResource = XapiResourceHttpClient(
-                xapiUrl = { localUrl },
+                xapiUrl = localUrl,
                 httpClient = httpClient,
                 tokenProvider = {
                     AuthToken("secret", systemTimeInMillis(), 3600)

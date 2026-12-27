@@ -24,20 +24,20 @@ import org.openeel.lib.xapi.resources.XapiStateResource
 import org.openeel.libutil.ext.appendEndpointSegments
 
 class XapiStateResourceHttpClient(
-    private val xapiUrl: suspend () -> Url,
+    private val xapiUrl: Url,
     private val httpClient: HttpClient,
     private val tokenProvider: AuthTokenProvider,
     private val json: Json,
 ): XapiStateResource {
 
     private suspend fun XapiStateResource.MultiDocParams.urlWithParams(): Url {
-        return URLBuilder(xapiUrl().appendEndpointSegments("activities/${XapiStateResource.ENDPOINT_NAME}")).also {
+        return URLBuilder(xapiUrl.appendEndpointSegments("activities/${XapiStateResource.ENDPOINT_NAME}")).also {
             it.parameters.appendAll(this.toParameters(json))
         }.build()
     }
 
     private suspend fun XapiStateResource.SingleDocumentParams.urlWithParams(): Url {
-        return URLBuilder(xapiUrl().appendEndpointSegments("activities/${XapiStateResource.ENDPOINT_NAME}")).also {
+        return URLBuilder(xapiUrl.appendEndpointSegments("activities/${XapiStateResource.ENDPOINT_NAME}")).also {
             it.parameters.appendAll(this.toParameters(json))
         }.build()
     }
