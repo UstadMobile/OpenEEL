@@ -139,6 +139,7 @@ kotlinx-date-time = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version
 openeel-common-serializers = { module = "org.openeel.commonserializers:openeel-common-serializers", version.ref = "openeel-common-serializers" }
 openeel-opds-model = { module = "org.openeel.opdsmodel:lib-opds-model", version.ref = "openeel-opds-model" }
 openeel-xapi-core = { module = "org.openeel.kotlinxapi:lib-xapi-core", version.ref = "openeel-kotlin-xapi" }
+openeel-xapi-test = { module = "org.openeel.kotlinxapi:lib-xapi-test", version.ref = "openeel-kotlin-xapi" }
 openeel-thriftyhttp-cache = { module = "org.openeel.thriftyhttp:lib-cache", version.ref = "openeel-thriftyhttp" }
 openeel-thriftyhttp-ihttp-core = { module = "org.openeel.thriftyhttp:lib-ihttp-core", version.ref = "openeel-thriftyhttp" }
 openeel-thriftyhttp-ihttp-iostreams = { module = "org.openeel.thriftyhttp:lib-ihttp-iostreams", version.ref = "openeel-thriftyhttp" }

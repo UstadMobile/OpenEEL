@@ -41,7 +41,7 @@ kotlin {
             implementation(projects.libDatalayerDb)
             implementation(projects.libTest)
             implementation(projects.libTestResources)
-            implementation(projects.libXapiTest)
+            implementation(libs.openeel.xapi.test)
 
             implementation(libs.androidx.sqlite.bundled)
             implementation(libs.ktor.server.content.negotiation)

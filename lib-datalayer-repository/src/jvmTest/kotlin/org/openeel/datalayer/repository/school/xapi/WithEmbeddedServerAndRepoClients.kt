@@ -14,13 +14,15 @@ import kotlinx.serialization.json.Json
 import org.openeel.datalayer.AuthenticatedUserPrincipalId
 import org.openeel.datalayer.ext.useTokenProvider
 import org.openeel.datalayer.db.SchoolDatabase
-import org.openeel.datalayer.db.school.xapi.writequeue.XapiRemoteWriteQueueDbImpl
+import org.openeel.lib.xapi.roomdb.XapiDatabase
+import org.openeel.lib.xapi.roomdb.writequeue.XapiRemoteWriteQueueDbImpl
 import org.openeel.datalayer.http.school.xapi.XapiResourceHttpClient
 import org.openeel.datalayer.repository.util.mkdirsIfNotExists
 import org.openeel.datalayer.school.model.AuthToken
 import org.openeel.lib.test.clientservertest.EmbeddedDataSourceServerContext
 import org.openeel.lib.test.clientservertest.insertAdminAndDefaultGrants
 import org.openeel.lib.test.clientservertest.newLocalSchoolDatabase
+import org.openeel.lib.test.clientservertest.newLocalXapiDatabase
 import org.openeel.lib.test.clientservertest.toXapiResource
 import org.openeel.lib.test.clientservertest.withEmbeddedDataSourceServer
 import org.openeel.lib.xapi.auth.GetAuthenticatedXapiAgentsUseCase
@@ -35,6 +37,7 @@ import io.ktor.client.plugins.contentnegotiation.ContentNegotiation as ContentNe
 class RepositoryTestClient(
     val dir: File,
     val schoolDb: SchoolDatabase,
+    val xapiDb: XapiDatabase,
     val localDataSource: XapiResourceLocal,
     val remoteDataSource: XapiResource,
     val authenticatedUser: AuthenticatedUserPrincipalId,
@@ -48,7 +51,7 @@ class RepositoryTestClient(
     }
 
     val xapiRemoteWriteQueue = XapiRemoteWriteQueueDbImpl(
-        schoolDb = schoolDb,
+        xapiDb = xapiDb,
         account = authenticatedUser,
         enqueueDrainRemoteWriteQueueUseCase = enqueueDrainRemoteWriteQueueUseCase,
     )
@@ -80,6 +83,7 @@ class RepositoryTestClient(
 
     fun close() {
         clientScope.cancel()
+        xapiDb.close()
     }
 
 }
@@ -119,16 +123,14 @@ suspend fun withEmbeddedServerAndRepositoryClients(
                 dir = clientDir,
                 localAuthenticatedUser = localAuthenticatedUser,
             )
+            val xapiDb = newLocalXapiDatabase(clientDir)
             openEelDirectory.insertAdminAndDefaultGrants(schoolDb = schoolDb)
 
             RepositoryTestClient(
                 dir = clientDir,
                 schoolDb = schoolDb,
-                localDataSource = schoolDb.toXapiResource(
-                    schoolUrl = schoolUrlVal,
-                    localAuthenticatedUser = localAuthenticatedUser,
-                    getAuthenticatedXapiAgentsUseCase = getAuthenticatedXapiAgentsUseCase,
-                ),
+                xapiDb = xapiDb,
+                localDataSource = xapiDb.toXapiResource(json = json),
                 remoteDataSource = XapiResourceHttpClient(
                     xapiUrl = schoolUrlVal,
                     httpClient = httpClient,

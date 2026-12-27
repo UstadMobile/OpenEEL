@@ -175,6 +175,7 @@ dependencies {
     implementation(libs.ktor.serialization.kotlinx.json)
     implementation(libs.compose.material3.window.size.clazz)
     implementation(projects.libDatalayerDb)
+    implementation(projects.libXapiRoomdb)
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.sqlite.bundled)
     implementation(libs.androidx.webkit)

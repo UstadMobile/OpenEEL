@@ -77,15 +77,15 @@ import org.openeel.datalayer.db.SchoolDirectoryDatabase
 import org.openeel.datalayer.db.addCommonMigrations
 import org.openeel.datalayer.db.networkvalidation.ExtendedDataSourceValidationHelperImpl
 import org.openeel.datalayer.db.school.auth.GetAuthenticatedPersonUseCase
-import org.openeel.datalayer.db.school.auth.GetAuthenticatedXapiAgentsUseCaseDbImpl
 import org.openeel.datalayer.db.school.auth.GetXapiAuthorityActorUseCaseDbImpl
 import org.openeel.datalayer.db.school.domain.CheckPersonPermissionUseCaseDbImpl
 import org.openeel.datalayer.db.school.opds.OpdsFeedDataSourceDb
 import org.openeel.datalayer.db.school.opds.OpdsPublicationDataSourceDb
 import org.openeel.datalayer.db.school.opds.crawlpublications.CrawlPublicationQueueDbImpl
 import org.openeel.datalayer.db.school.writequeue.RemoteWriteQueueDbImpl
-import org.openeel.datalayer.db.school.xapi.XapiResourceDb
-import org.openeel.datalayer.db.school.xapi.writequeue.XapiRemoteWriteQueueDbImpl
+import org.openeel.lib.xapi.roomdb.XapiDatabase
+import org.openeel.lib.xapi.roomdb.XapiResourceDb
+import org.openeel.lib.xapi.roomdb.writequeue.XapiRemoteWriteQueueDbImpl
 import org.openeel.datalayer.db.shared.PullSyncTrackerDbImpl
 import org.openeel.datalayer.ext.useTokenProvider
 import org.openeel.datalayer.http.SchoolDirectoryDataSourceHttp
@@ -135,7 +135,6 @@ import org.openeel.lib.directory.openeel.http.OpenEelDirectoryHttpClient
 import org.openeel.lib.directory.resources.PersonDirectoryResource
 import org.openeel.lib.primarykeygen.PrimaryKeyGenerator
 import org.openeel.lib.xapi.XapiResourceProvider
-import org.openeel.lib.xapi.auth.GetAuthenticatedXapiAgentsUseCase
 import org.openeel.lib.xapi.auth.GetXapiAuthorityActorUseCase
 import org.openeel.lib.xapi.nanohttpd.XapiNanoHttpdApp
 import org.openeel.lib.xapi.remotewritequeue.DrainXapiRemoteWriteQueueUseCase
@@ -1014,6 +1013,13 @@ val appKoinModule = module {
                 .build()
         }
 
+        scoped<XapiDatabase> {
+            Room.databaseBuilder<XapiDatabase>(
+                androidContext(),
+                "${get<SchoolDbPath>().filename}_xapi"
+            ).build()
+        }
+
         scoped<CrawlPublicationQueue> {
             CrawlPublicationQueueDbImpl(schoolDb = get())
         }
@@ -1178,7 +1184,7 @@ val appKoinModule = module {
             val accountScopeId = UserAccountScopeId.parse(id)
 
             XapiRemoteWriteQueueDbImpl(
-                schoolDb = get(),
+                xapiDb = get(),
                 account = AuthenticatedUserPrincipalId(requireNotNull(accountScopeId.accountPrincipalId).guid),
                 enqueueDrainRemoteWriteQueueUseCase = get(),
             )
@@ -1283,29 +1289,13 @@ val appKoinModule = module {
             )
         }
 
-        scoped<GetAuthenticatedXapiAgentsUseCase> {
-            GetAuthenticatedXapiAgentsUseCaseDbImpl(
-                getAuthenticatedPersonUseCase = get(),
-                schoolUrl = UserAccountScopeId.parse(id).schoolUrl
-            )
-        }
-
         scoped<XapiResourceLocal> {
             get<UserAccountSchoolScopeLink>()
 
-            val userAccount = get<AppAccountManager>().requireUserAccountByScopeId(
-                UserAccountScopeId.parse(id)
-            )
-
             XapiResourceDb(
-                schoolDb = get(),
+                xapiDb = get(),
                 uidNumberMapper = get(),
-                authenticatedUser = AuthenticatedUserPrincipalId(
-                    userAccount.userGuid
-                ),
                 json = get(),
-                schoolUrl = userAccount.schoolUrl,
-                getAuthenticatedXapiAgentsUseCase = get(),
             )
         }
 
@@ -1494,7 +1484,7 @@ val appKoinModule = module {
                 authenticatedUser = requireNotNull(requireNotNull(accountScopeId.accountPrincipalId)),
                 accountManager = get(),
                 uidNumberMapper = get(),
-                schoolDb = get(),
+                xapiDb = get(),
             )
         }
 

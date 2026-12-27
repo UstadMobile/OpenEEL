@@ -59,7 +59,7 @@ kotlin {
         jvmTest.dependencies {
             implementation(projects.libDatalayerDb)
             implementation(projects.libTestResources)
-            implementation(projects.libXapiTest)
+            implementation(libs.openeel.xapi.test)
             implementation(libs.junit)
             implementation(libs.mockito.kotlin)
             implementation(libs.androidx.room.runtime)

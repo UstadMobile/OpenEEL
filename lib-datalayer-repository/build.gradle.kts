@@ -45,6 +45,7 @@ kotlin {
         }
 
         jvmTest.dependencies {
+            implementation(projects.libXapiRoomdb)
             implementation(projects.libTest)
             implementation(kotlin("test"))
             implementation(projects.appServer)
@@ -52,7 +53,7 @@ kotlin {
             implementation(projects.libPrimarykeygen)
             implementation(libs.openeel.thriftyhttp.xxhash)
             implementation(projects.libTestResources)
-            implementation(projects.libXapiTest)
+            implementation(libs.openeel.xapi.test)
 
             implementation(libs.turbine)
             implementation(projects.libDatalayerHttpClient)

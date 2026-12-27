@@ -26,7 +26,6 @@ suspend fun withNanoHttpdXapiResource(
 
     withSchoolDbDataSource(
         dbDir = dbDir,
-        schoolUrl = schoolUrl,
         getAuthenticatedXapiAgentsUseCase = authenticatedXapiAgents,
     ) {
         directory.insertAdminAndDefaultGrants(db)

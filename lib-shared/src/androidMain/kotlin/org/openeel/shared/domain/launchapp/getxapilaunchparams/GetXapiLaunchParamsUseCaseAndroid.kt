@@ -5,9 +5,9 @@ import io.ktor.util.encodeBase64
 import kotlinx.coroutines.flow.first
 import org.openeel.datalayer.AuthenticatedUserPrincipalId
 import org.openeel.datalayer.UidNumberMapper
-import org.openeel.datalayer.db.SchoolDatabase
-import org.openeel.datalayer.db.school.xapi.adapters.identifierHash
-import org.openeel.datalayer.db.school.xapi.entities.XapiSessionEntity
+import org.openeel.lib.xapi.roomdb.XapiDatabase
+import org.openeel.lib.xapi.roomdb.adapters.identifierHash
+import org.openeel.lib.xapi.roomdb.entities.XapiSessionEntity
 import org.openeel.lib.xapi.nanohttpd.XapiNanoHttpdApp
 import org.openeel.libutil.ext.appendAssignmentXapiSegment
 import org.openeel.libutil.ext.randomString
@@ -20,7 +20,7 @@ class GetXapiLaunchParamsUseCaseAndroid(
     private val authenticatedUser: AuthenticatedUserPrincipalId,
     private val accountManager: AppAccountManager,
     private val uidNumberMapper: UidNumberMapper,
-    private val schoolDb: SchoolDatabase,
+    private val xapiDb: XapiDatabase,
 ) : GetXapiLaunchParamsUseCase {
 
     override suspend fun invoke(
@@ -37,7 +37,7 @@ class GetXapiLaunchParamsUseCaseAndroid(
             xseStartTime = System.currentTimeMillis(),
             xseAuth = randomString(10),
         )
-        val xseUid = schoolDb.getXapiSessionEntityDao().insertAsync(xapiSessionEntity)
+        val xseUid = xapiDb.getXapiSessionEntityDao().insertAsync(xapiSessionEntity)
         val basicAuth = "${xseUid}:${xapiSessionEntity.xseAuth}".encodeBase64()
 
         val baseEndpoint = if(type == GetXapiLaunchUrlUseCase.LaunchType.WEBVIEW) {
