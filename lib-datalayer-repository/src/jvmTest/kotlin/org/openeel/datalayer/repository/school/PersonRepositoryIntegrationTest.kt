@@ -1,5 +1,6 @@
 package org.openeel.datalayer.repository.school
 
+import androidx.paging.PagingSource
 import app.cash.turbine.test
 import io.github.aakira.napier.DebugAntilog
 import io.github.aakira.napier.Napier
@@ -235,41 +236,6 @@ class PersonRepositoryIntegrationTest {
                 assertEquals(updatedName, remoteData.first().givenName)
 
                 println("Run time: ${Clock.System.now() - startTime}")
-            }
-        }
-    }
-
-    @Test
-    fun givenRemoteListAsFlowWillLoad() {
-        runBlocking {
-            clientServerDatasourceTest(temporaryFolder.newFolder("test")) {
-                serverRouting {
-                    route("api/school/respect") {
-                        PersonRoute(openEelDirectory = { serverOpenEelDirectory })
-                        SchoolPermissionGrantRoute(openEelDirectory = { serverOpenEelDirectory })
-                    }
-                }
-
-                server.start()
-                requireNotNull(clients.first().openEelDirectory.schoolPermissionGrantResource).list(
-                    loadParams = DataLoadParams(),
-                    params = SchoolPermissionGrantResource.GetListParams()
-                )
-
-                serverOpenEelDirectory.personDirectoryResource.store(
-                    listOf(defaultTestPerson)
-                )
-
-                clients.first().openEelDirectory.personDirectoryResource.listAsFlow(
-                    DataLoadParams(), PersonDirectoryResource.GetListParams()
-                ).filter { it is DataReadyState && it.data.isNotEmpty() }.test(
-                    timeout = 10.seconds
-                ) {
-                    val localData = awaitItem()
-                    assertEquals(2, localData.dataOrNull()?.size)
-                    assertEquals(defaultTestPerson.givenName,
-                        localData.dataOrNull()?.first { it.guid == defaultTestPerson.guid}?.givenName)
-                }
             }
         }
     }

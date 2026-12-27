@@ -2,7 +2,9 @@ package org.openeel.shared.domain.account
 
 import com.russhwolf.settings.Settings
 import com.russhwolf.settings.set
+import io.ktor.http.HttpHeaders
 import io.ktor.http.Url
+import io.ktor.http.headersOf
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -25,6 +27,12 @@ import org.openeel.lib.dataloadstate.DataLoadParams
 import org.openeel.datalayer.SchoolDirectoryDataSource
 import org.openeel.lib.dataloadstate.ext.dataOrNull
 import org.openeel.datalayer.respect.model.SchoolDirectoryEntry
+import org.openeel.datalayer.school.PersonDataSource
+import org.openeel.datalayer.shared.params.GetListCommonParams
+import org.openeel.datalayer.school.SchoolPermissionGrantDataSource
+import org.openeel.datalayer.school.model.Person
+import org.openeel.datalayer.school.model.PersonRoleEnum
+import org.openeel.lib.dataloadstate.DataReadyState
 import org.openeel.datalayer.respect.model.OpenEELDirectoryConfig
 import org.openeel.lib.directory.resources.PersonDirectoryResource
 import org.openeel.lib.directory.resources.ext.findByGuid
@@ -421,11 +429,29 @@ class AppAccountManager(
 
         val accountScope = getOrCreateAccountScope(currentSession.account)
         val openEelDirectory: OpenEelDirectory = accountScope.get()
-        openEelDirectory.personDirectoryResource.findByGuid(
-            DataLoadParams(),
-            personUid
+
+        val personInDb = openEelDirectory.personDirectoryResource.list(
+            loadParams = DataLoadParams(
+                requestHeaders = headersOf(
+                    HttpHeaders.CacheControl to listOf("only-if-cached"),
+                )
+            ),
+            params = PersonDataSource.GetListParams(
+                common = GetListCommonParams(guid = personUid)
+            ),
         )
 
+        if(personInDb !is DataReadyState) {
+            val personLoaded = openEelDirectory.personDirectoryResource.list(
+                loadParams = DataLoadParams(),
+                params = PersonDataSource.GetListParams(
+                    common = GetListCommonParams(guid = personUid)
+                ),
+            )
+
+            if(personLoaded !is DataReadyState)
+                throw IllegalStateException("SwitchProfile: could not load personUid $personUid into local db")
+        }
 
         val newSession = currentSession.copy(
             profilePersonUid = personUid,

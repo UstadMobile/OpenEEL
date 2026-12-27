@@ -10,6 +10,13 @@ import org.openeel.datalayer.ext.updateFromRemoteListIfNeeded
 import org.openeel.datalayer.networkvalidation.ExtendedDataSourceValidationHelper
 import org.openeel.lib.directory.resources.PersonDirectoryResourceLocal
 import org.openeel.lib.directory.model.Person
+import org.openeel.datalayer.repository.ext.shouldMakeNetworkRequest
+import org.openeel.datalayer.repository.shared.paging.RepositoryPagingSourceFactory
+import org.openeel.datalayer.repository.shared.paging.loadAndUpdateLocal2
+import org.openeel.datalayer.school.PersonDataSource
+import org.openeel.datalayer.school.PersonDataSourceLocal
+import org.openeel.datalayer.school.model.Person
+import org.openeel.datalayer.school.model.composites.PersonListDetails
 import org.openeel.datalayer.school.writequeue.RemoteWriteQueue
 import org.openeel.datalayer.school.writequeue.WriteQueueItem
 import org.openeel.lib.directory.resources.PersonDirectoryResource
@@ -42,17 +49,17 @@ class PersonDataSourceRepository(
         loadParams: DataLoadParams,
         params: PersonDirectoryResource.GetListParams,
     ): DataLoadState<List<Person>> {
-        if(loadParams.onlyIfCached) {
-            return local.list(loadParams, params)
-        }
+        return if(loadParams.shouldMakeNetworkRequest()) {
+            val remote = remote.list(loadParams, params)
+            if(remote is DataReadyState) {
+                local.updateLocal(remote.data)
+                validationHelper.updateValidationInfo(remote.metaInfo)
+            }
 
-        val remote = remote.list(loadParams, params)
-        if(remote is DataReadyState) {
-            local.updateLocal(remote.data)
-            validationHelper.updateValidationInfo(remote.metaInfo)
+            local.list(loadParams, params).combineWithRemote(remote)
+        }else {
+            local.list(loadParams, params)
         }
-
-        return local.list(loadParams, params).combineWithRemote(remote)
     }
 
     override suspend fun store(list: List<Person>) {

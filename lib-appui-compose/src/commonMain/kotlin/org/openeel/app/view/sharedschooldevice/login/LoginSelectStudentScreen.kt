@@ -15,6 +15,9 @@ import org.openeel.app.components.OpenEelPersonAvatar
 import org.openeel.datalayer.db.school.ext.fullName
 import org.openeel.lib.directory.model.Person
 import org.openeel.lib.dataloadstate.ext.dataOrNull
+import org.openeel.datalayer.school.PersonDataSource
+import org.openeel.datalayer.school.model.Person
+import org.openeel.lib.dataloadstate.ext.dataOrNull
 import org.openeel.shared.viewmodel.sharedschooldevice.login.LoginSelectStudentUiState
 import org.openeel.shared.viewmodel.sharedschooldevice.login.LoginSelectStudentViewModel
 
@@ -37,8 +40,11 @@ fun LoginSelectStudentScreen(
     val students = uiState.students.dataOrNull().orEmpty()
 
     LazyColumn(modifier = Modifier.fillMaxSize()) {
-
-        items(items = students, key = { it.guid }) { student ->
+        items(
+            items = students,
+            key = { it.guid },
+            contentType = { PersonDataSource.ENDPOINT_NAME },
+        ) { student ->
             ListItem(
                 modifier = Modifier
                     .fillMaxWidth()
