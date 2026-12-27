@@ -1,7 +1,6 @@
 package org.openeel.datalayer
 
 import org.openeel.datalayer.school.opds.OpdsPublicationDataSourceLocal
-import org.openeel.datalayer.school.ReportDataSourceLocal
 import org.openeel.datalayer.school.opds.OpdsFeedDataSourceLocal
 import org.openeel.lib.xapi.resources.local.XapiResourceLocal
 
@@ -11,8 +10,6 @@ import org.openeel.lib.xapi.resources.local.XapiResourceLocal
  * checks (to run an offline-first cache).
  */
 interface SchoolDataSourceLocal: SchoolDataSource {
-
-    override val reportDataSource: ReportDataSourceLocal
 
     override val opdsPublicationDataSource: OpdsPublicationDataSourceLocal
 

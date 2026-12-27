@@ -11,8 +11,6 @@ import org.openeel.datalayer.http.school.opds.OpdsPublicationDataSourceHttpClien
 import org.openeel.datalayer.http.school.xapi.XapiResourceHttpClient
 import org.openeel.datalayer.networkvalidation.BaseDataSourceValidationHelper
 import org.openeel.datalayer.networkvalidation.ExtendedDataSourceValidationHelper
-import org.openeel.datalayer.school.IndicatorDataSource
-import org.openeel.datalayer.school.ReportDataSource
 import org.openeel.datalayer.school.opds.OpdsFeedDataSource
 import org.openeel.datalayer.school.opds.OpdsPublicationDataSource
 import org.openeel.datalayer.schooldirectory.SchoolDirectoryEntryResource
@@ -29,13 +27,6 @@ class SchoolDataSourceHttpClient(
     private val opdsFeedValidationHelper: BaseDataSourceValidationHelper? = null,
     private val opdsPublicationValidationHelper: BaseDataSourceValidationHelper? = null,
 ) : SchoolDataSource {
-
-
-    override val reportDataSource: ReportDataSource
-        get() = TODO("Not yet implemented")
-
-    override val indicatorDataSource: IndicatorDataSource
-        get() = TODO("Not yet implemented")
 
 
     override val opdsPublicationDataSource: OpdsPublicationDataSource by lazy {

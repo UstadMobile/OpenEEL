@@ -5,15 +5,11 @@ import kotlinx.serialization.json.Json
 import org.openeel.datalayer.AuthenticatedUserPrincipalId
 import org.openeel.datalayer.SchoolDataSourceLocal
 import org.openeel.datalayer.UidNumberMapper
-import org.openeel.datalayer.db.school.IndicatorDataSourceDb
-import org.openeel.datalayer.db.school.ReportDataSourceDb
 import org.openeel.datalayer.db.school.auth.GetAuthenticatedPersonUseCase
 import org.openeel.datalayer.db.school.auth.GetAuthenticatedXapiAgentsUseCaseDbImpl
 import org.openeel.datalayer.db.school.opds.OpdsFeedDataSourceDb
 import org.openeel.datalayer.db.school.opds.OpdsPublicationDataSourceDb
 import org.openeel.datalayer.db.school.xapi.XapiResourceDb
-import org.openeel.datalayer.school.IndicatorDataSource
-import org.openeel.datalayer.school.ReportDataSourceLocal
 import org.openeel.datalayer.school.domain.CheckPersonPermissionUseCase
 import org.openeel.datalayer.school.opds.OpdsFeedDataSourceLocal
 import org.openeel.datalayer.school.opds.OpdsPublicationDataSourceLocal
@@ -52,15 +48,6 @@ class SchoolDataSourceDb(
 
     private val getAuthenticatedXapiAgentsUseCase = authenticatedXapiAgentsUseCase ?:
         GetAuthenticatedXapiAgentsUseCaseDbImpl(getAuthenticatedPersonUseCase, schoolUrl)
-
-
-    override val reportDataSource: ReportDataSourceLocal by lazy {
-        ReportDataSourceDb(schoolDb)
-    }
-
-    override val indicatorDataSource: IndicatorDataSource by lazy {
-        IndicatorDataSourceDb(schoolDb)
-    }
 
 
     override val opdsPublicationDataSource: OpdsPublicationDataSourceLocal by lazy {

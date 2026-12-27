@@ -57,14 +57,6 @@ import org.openeel.app.view.catalog.opdsfeededit.OpdsFeedEditScreen
 import org.openeel.app.view.catalog.opdsfeedlist.OpdsFeedListScreen
 import org.openeel.app.view.catalog.opdsfeedlistpinusinglink.OpdsFeedListPinUsingLinkScreen
 import org.openeel.app.view.manageuser.learningspace.CreateNewLearningSpaceScreen
-import org.openeel.app.view.report.detail.ReportDetailScreen
-import org.openeel.app.view.report.edit.ReportEditScreen
-import org.openeel.app.view.report.filteredit.ReportFilterEditScreen
-import org.openeel.app.view.report.indicator.detail.IndicatorDetailScreen
-import org.openeel.app.view.report.indicator.edit.IndictorEditScreen
-import org.openeel.app.view.report.indicator.list.IndicatorListScreen
-import org.openeel.app.view.report.list.ReportListScreen
-import org.openeel.app.view.report.list.ReportTemplateListScreen
 import org.openeel.app.view.scanqrcode.ScanQRCodeScreen
 import org.openeel.app.view.schooldirectory.edit.SchoolDirectoryEditScreen
 import org.openeel.app.view.schooldirectory.list.SchoolDirectoryListScreen
@@ -102,9 +94,6 @@ import org.openeel.shared.navigation.EnterLink
 import org.openeel.shared.navigation.EnterPasswordSignup
 import org.openeel.shared.navigation.GetStartedScreen
 import org.openeel.shared.navigation.HowPasskeyWorks
-import org.openeel.shared.navigation.IndicatorDetail
-import org.openeel.shared.navigation.IndicatorList
-import org.openeel.shared.navigation.IndictorEdit
 import org.openeel.shared.navigation.InvitePerson
 import org.openeel.shared.navigation.EnterInviteCode
 import org.openeel.shared.navigation.OpdsFeedEditAddLink
@@ -125,11 +114,6 @@ import org.openeel.shared.navigation.OpdsFeedListPinUsingLink
 import org.openeel.shared.navigation.OpdsFeedList
 import org.openeel.shared.navigation.QrCode
 import org.openeel.shared.navigation.RawStatement
-import org.openeel.shared.navigation.Report
-import org.openeel.shared.navigation.ReportDetail
-import org.openeel.shared.navigation.ReportEdit
-import org.openeel.shared.navigation.ReportEditFilter
-import org.openeel.shared.navigation.ReportTemplateList
 import org.openeel.shared.navigation.OpenEelAppLauncher
 import org.openeel.shared.navigation.OpenEelAppList
 import org.openeel.shared.navigation.OpenEelComposeNavController
@@ -173,14 +157,6 @@ import org.openeel.shared.viewmodel.manageuser.signup.CreateAccountViewModel
 import org.openeel.shared.viewmodel.manageuser.termsandcondition.TermsAndConditionViewModel
 import org.openeel.shared.viewmodel.manageuser.waitingforapproval.WaitingForApprovalViewModel
 import org.openeel.shared.viewmodel.onboarding.OnboardingViewModel
-import org.openeel.shared.viewmodel.report.detail.ReportDetailViewModel
-import org.openeel.shared.viewmodel.report.edit.ReportEditViewModel
-import org.openeel.shared.viewmodel.report.filteredit.ReportFilterEditViewModel
-import org.openeel.shared.viewmodel.report.indictor.detail.IndicatorDetailViewModel
-import org.openeel.shared.viewmodel.report.indictor.edit.IndicatorEditViewModel
-import org.openeel.shared.viewmodel.report.indictor.list.IndicatorListViewModel
-import org.openeel.shared.viewmodel.report.list.ReportListViewModel
-import org.openeel.shared.viewmodel.report.list.ReportTemplateListViewModel
 import org.openeel.shared.viewmodel.schooldirectory.edit.SchoolDirectoryEditViewModel
 import org.openeel.shared.viewmodel.schooldirectory.list.SchoolDirectoryListViewModel
 import org.openeel.shared.viewmodel.settings.main.SettingsViewModel
@@ -353,70 +329,6 @@ fun AppNavHost(
                 navController = respectNavController
             )
             EnrollmentEditScreen(viewModel = viewModel)
-        }
-
-        composable<ReportDetail> {
-            val viewModel: ReportDetailViewModel = openEelViewModel(
-                onSetAppUiState = onSetAppUiState,
-                navController = respectNavController
-            )
-            ReportDetailScreen(navController = navController, viewModel = viewModel)
-        }
-
-        composable<ReportEdit> {
-            val viewModel: ReportEditViewModel = openEelViewModel(
-                onSetAppUiState = onSetAppUiState,
-                navController = respectNavController
-            )
-            ReportEditScreen(viewModel = viewModel)
-        }
-
-        composable<Report> {
-            val viewModel: ReportListViewModel = openEelViewModel(
-                onSetAppUiState = onSetAppUiState,
-                navController = respectNavController
-            )
-            ReportListScreen(viewModel = viewModel)
-        }
-
-        composable<ReportTemplateList> {
-            val viewModel: ReportTemplateListViewModel = openEelViewModel(
-                onSetAppUiState = onSetAppUiState,
-                navController = respectNavController
-            )
-            ReportTemplateListScreen(viewModel = viewModel)
-        }
-
-        composable<IndictorEdit> {
-            val viewModel: IndicatorEditViewModel = openEelViewModel(
-                onSetAppUiState = onSetAppUiState,
-                navController = respectNavController
-            )
-            IndictorEditScreen(viewModel = viewModel)
-        }
-
-        composable<ReportEditFilter> {
-            val viewModel: ReportFilterEditViewModel = openEelViewModel(
-                onSetAppUiState = onSetAppUiState,
-                navController = respectNavController
-            )
-            ReportFilterEditScreen(navController = navController, viewModel = viewModel)
-        }
-
-        composable<IndicatorList> {
-            val viewModel: IndicatorListViewModel = openEelViewModel(
-                onSetAppUiState = onSetAppUiState,
-                navController = respectNavController
-            )
-            IndicatorListScreen(viewModel = viewModel)
-        }
-
-        composable<IndicatorDetail> {
-            val viewModel: IndicatorDetailViewModel = openEelViewModel(
-                onSetAppUiState = onSetAppUiState,
-                navController = respectNavController
-            )
-            IndicatorDetailScreen(navController = navController, viewModel = viewModel)
         }
 
         composable<HowPasskeyWorks> {

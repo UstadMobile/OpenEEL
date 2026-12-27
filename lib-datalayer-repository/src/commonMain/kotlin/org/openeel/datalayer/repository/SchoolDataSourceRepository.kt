@@ -6,8 +6,6 @@ import org.openeel.datalayer.SchoolDataSourceLocal
 import org.openeel.datalayer.repository.opds.OpdsFeedDataSourceRepository
 import org.openeel.datalayer.repository.opds.OpdsPublicationDataSourceRepository
 import org.openeel.datalayer.repository.school.xapi.XapiResourceRepository
-import org.openeel.datalayer.school.IndicatorDataSource
-import org.openeel.datalayer.school.ReportDataSource
 import org.openeel.datalayer.school.opds.OpdsPublicationDataSource
 import org.openeel.lib.xapi.remotewritequeue.XapiRemoteWriteQueue
 import org.openeel.lib.xapi.resources.XapiResource
@@ -18,14 +16,6 @@ class SchoolDataSourceRepository(
     private val xapiRemoteWriteQueue: XapiRemoteWriteQueue,
     private val json: Json,
 ) : SchoolDataSource {
-
-    override val reportDataSource: ReportDataSource by lazy {
-        local.reportDataSource
-    }
-
-    override val indicatorDataSource: IndicatorDataSource by lazy {
-        local.indicatorDataSource
-    }
 
 
     override val opdsPublicationDataSource: OpdsPublicationDataSource by lazy {
