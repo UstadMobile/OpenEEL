@@ -315,6 +315,8 @@ import org.openeel.shared.viewmodel.catalog.opdsfeedshare.OpdsFeedShareViewModel
 import org.openeel.shared.viewmodel.schooldirectory.edit.SchoolDirectoryEditViewModel
 import org.openeel.shared.viewmodel.schooldirectory.list.SchoolDirectoryListViewModel
 import org.openeel.shared.domain.sharelink.LaunchSendEmailUseCase
+import org.openeel.shared.domain.diagnostics.ShareDiagnosticsUseCase
+import org.openeel.shared.domain.diagnostics.ShareDiagnosticsUseCaseAndroid
 import org.openeel.shared.domain.sharelink.LaunchShareLinkUseCase
 import org.openeel.shared.domain.sharelink.LaunchSendSmsUseCase
 import org.openeel.shared.domain.sendinvite.LaunchSendSmsAndroid
@@ -369,6 +371,9 @@ val appKoinModule = module {
     }
     single<LaunchSendEmailUseCase> {
         LaunchSendEmailAndroid(androidContext())
+    }
+    single<ShareDiagnosticsUseCase> {
+        ShareDiagnosticsUseCaseAndroid(androidContext())
     }
 
     single<GetDeferredDeepLinkUseCase>(createdAtStart = true) {

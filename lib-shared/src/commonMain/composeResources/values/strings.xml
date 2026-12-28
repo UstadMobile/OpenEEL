@@ -290,6 +290,7 @@
     <string name="message_on_whatsapp">Message the developers on WhatsApp</string>
     <string name="email_the_developers">Email the developers</string>
     <string name="public_forum">Public forum</string>
+    <string name="share_diagnostic_information">Share diagnostic information</string>
     <string name="category">Category</string>
     <string name="your_feedback">Your feedback</string>
     <string name="describe_feedback_placeholder">Describe your issue or feedback in detail</string>
