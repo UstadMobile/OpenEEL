@@ -8,9 +8,4 @@ interface ShareDiagnosticsUseCase {
 
     suspend operator fun invoke()
 
-    companion object {
-        const val ZIP_FILENAME_PREFIX = "openeel-diagnostics"
-
-        const val LOGCAT_ENTRY_COUNT = 1000
-    }
 }
