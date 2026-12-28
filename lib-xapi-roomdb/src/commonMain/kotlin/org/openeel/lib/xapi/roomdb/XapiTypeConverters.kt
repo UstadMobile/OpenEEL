@@ -1,7 +1,6 @@
 package org.openeel.lib.xapi.roomdb
 
 import androidx.room.TypeConverter
-import org.openeel.lib.directory.model.StatusEnum
 import org.openeel.lib.xapi.model.XapiInteractionTypeEnum
 import org.openeel.lib.xapi.remotewritequeue.XapiRemoteWriteQueueItem
 import org.openeel.lib.xapi.roomdb.entities.XapiActivityInteractionEntityPropEnum
@@ -33,12 +32,6 @@ class XapiTypeConverters {
 
     @TypeConverter
     fun toUuid(value: String?): Uuid? = value?.let { Uuid.parse(it) }
-
-    @TypeConverter
-    fun fromStatusEnum(value: StatusEnum): Int = value.flag
-
-    @TypeConverter
-    fun toStatusEnum(value: Int): StatusEnum = StatusEnum.fromFlag(value)
 
     @TypeConverter
     fun fromStatementEntityObjectTypeEnum(value: XapiStatementEntityObjectTypeEnum): Int = value.flag

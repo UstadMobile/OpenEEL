@@ -3,10 +3,9 @@ package org.openeel.lib.xapi.roomdb.writequeue
 import kotlinx.coroutines.runBlocking
 import org.junit.Rule
 import org.junit.rules.TemporaryFolder
-import org.openeel.datalayer.AuthenticatedUserPrincipalId
-import org.openeel.lib.xapi.roomdb.testXapiDb
 import org.openeel.lib.xapi.remotewritequeue.EnqueueDrainXapiRemoteWriteQueueUseCase
 import org.openeel.lib.xapi.remotewritequeue.XapiRemoteWriteQueueItem
+import org.openeel.lib.xapi.roomdb.testXapiDb
 import kotlin.test.Test
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
@@ -20,12 +19,12 @@ class XapiRemoteWriteQueueDbTest {
     @Test
     fun givenItemQueued_whenIsPendingCalled_thenResultMatches() = runBlocking {
         testXapiDb(temporaryFolder.newFolder()) { db ->
-            val account = AuthenticatedUserPrincipalId("user-1")
+            val accountGuid = "user-1"
             val noopEnqueue: EnqueueDrainXapiRemoteWriteQueueUseCase = {}
 
             val queue = XapiRemoteWriteQueueDbImpl(
                 xapiDb = db,
-                account = account,
+                accountGuid = accountGuid,
                 enqueueDrainRemoteWriteQueueUseCase = noopEnqueue,
             )
 

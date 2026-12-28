@@ -3,7 +3,6 @@ package org.openeel.lib.xapi.roomdb.entities
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import kotlinx.serialization.Serializable
-import org.openeel.datalayer.ext.EPOCH
 import org.openeel.lib.xapi.model.XapiInteractionTypeEnum
 import kotlin.time.Clock
 import kotlin.time.Instant
@@ -44,9 +43,9 @@ data class XapiActivityEntity(
 
     val actCorrectResponsePatterns: String? = null,
 
-    val actNonSignificantLastModified: Instant = EPOCH,
+    val actNonSignificantLastModified: Instant = Instant.DISTANT_PAST,
 
-    val actSignificantLastModified: Instant = EPOCH,
+    val actSignificantLastModified: Instant = Instant.DISTANT_PAST,
 
     val actStored: Instant = Clock.System.now(),
 

@@ -4,7 +4,6 @@ import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
 import kotlinx.serialization.Serializable
-import org.openeel.datalayer.ext.EPOCH
 import kotlin.time.Clock
 import kotlin.time.Instant
 
@@ -69,7 +68,7 @@ data class XapiActorEntity(
 
     val actorLastModified: Instant = Clock.System.now(),
 
-    val actorGroupMembersLastUpdated: Instant = EPOCH,
+    val actorGroupMembersLastUpdated: Instant = Instant.DISTANT_PAST,
 
     val actorIsAnonGroup: Boolean = false,
 

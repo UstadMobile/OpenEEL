@@ -14,7 +14,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonPrimitive
-import org.openeel.datalayer.UidNumberMapper
+import org.openeel.lib.xapi.roomdb.ext.distinctMerged
 import org.openeel.lib.xapi.roomdb.ext.toLongPair
 import org.openeel.lib.xapi.roomdb.adapters.ActorEntities
 import org.openeel.lib.xapi.roomdb.adapters.StatementEntities
@@ -29,23 +29,15 @@ import org.openeel.lib.xapi.roomdb.daos.XapiStatementEntityDao
 import org.openeel.lib.xapi.resources.local.XapiActivitiesResourceLocal
 import org.openeel.lib.xapi.resources.XapiStatementsResource
 import org.openeel.lib.xapi.resources.local.XapiStatementsResourceLocal
-import org.openeel.datalayer.school.xapi.ext.allDefinedActivities
 import org.openeel.lib.xapi.model.XapiStatement
 import kotlin.time.Clock
 import kotlin.uuid.Uuid
 import org.openeel.lib.xapi.roomdb.entities.XapiStatementEntityObjectTypeEnum
 import org.openeel.lib.xapi.roomdb.ext.allActivityUids
 import org.openeel.lib.xapi.roomdb.ext.allActorUids
-import org.openeel.datalayer.ext.appendIfNotNull
 import org.openeel.lib.dataloadstate.ext.dataOrNull
 import org.openeel.lib.xapi.resources.local.XapiAgentsResourceLocal
-import org.openeel.datalayer.school.xapi.ext.allActivities
-import org.openeel.datalayer.school.xapi.ext.allActors
-import org.openeel.datalayer.school.xapi.ext.allDefinedVerbs
-import org.openeel.datalayer.school.xapi.ext.allVerbs
 import org.openeel.lib.xapi.ext.distinctMerged
-import org.openeel.datalayer.school.xapi.ext.copyWithIdIfNotSet
-import org.openeel.datalayer.school.xapi.ext.distinctMerged
 import org.openeel.lib.dataloadstate.DataErrorResult
 import org.openeel.lib.dataloadstate.DataLoadMetaInfo
 import org.openeel.lib.dataloadstate.DataLoadParams
@@ -60,6 +52,12 @@ import org.openeel.lib.xapi.composites.AssignmentAndProgress
 import org.openeel.lib.xapi.composites.XapiActorAndAssignmentProgress
 import org.openeel.lib.xapi.composites.XapiAssignmentTaskProgress
 import org.openeel.lib.xapi.exceptions.XapiException
+import org.openeel.lib.xapi.ext.allActivities
+import org.openeel.lib.xapi.ext.allActors
+import org.openeel.lib.xapi.ext.allDefinedActivities
+import org.openeel.lib.xapi.ext.allDefinedVerbs
+import org.openeel.lib.xapi.ext.allVerbs
+import org.openeel.lib.xapi.ext.copyWithIdIfNotSet
 import org.openeel.lib.xapi.ext.distinctByMostRecentTimestampForActivityId
 import org.openeel.lib.xapi.ext.lastModifiedGMTStringForRetrievedStatements
 import org.openeel.lib.xapi.ext.mostRecentByTimestampOrNull
@@ -74,11 +72,12 @@ import org.openeel.lib.xapi.model.XapiStatementResult
 import org.openeel.lib.xapi.model.XapiStatementTransformingSerializer
 import org.openeel.lib.xapi.model.XapiVerb
 import org.openeel.lib.xapi.resources.XapiStatementsResource.GetStatementParams
+import org.openeel.lib.xapi.roomdb.ext.appendIfNotNull
 import kotlin.time.Instant
 
 class XapiStatementsResourceDb(
     private val xapiDb: XapiDatabase,
-    private val uidNumberMapper: UidNumberMapper,
+    private val uidNumberMapper: (String) -> Long,
     private val json: Json,
     private val xapiActivitiesResourceLocal: XapiActivitiesResourceLocal,
     private val xapiAgentsResourceLocal: XapiAgentsResourceLocal,

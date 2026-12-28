@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "72186bc97a5e255f22499d053352e81a",
+    "identityHash": "cd8309d7d9dc3cecf6d2a27175921cb5",
     "entities": [
       {
         "tableName": "XapiActivityEntity",
@@ -746,7 +746,7 @@
       },
       {
         "tableName": "XapiVerbEntity",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`verbUid` INTEGER NOT NULL, `verbUrlId` TEXT NOT NULL, `verbStatus` INTEGER NOT NULL, `verbLct` INTEGER NOT NULL, PRIMARY KEY(`verbUid`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`verbUid` INTEGER NOT NULL, `verbUrlId` TEXT NOT NULL, `verbLct` INTEGER NOT NULL, PRIMARY KEY(`verbUid`))",
         "fields": [
           {
             "fieldPath": "verbUid",
@@ -758,12 +758,6 @@
             "fieldPath": "verbUrlId",
             "columnName": "verbUrlId",
             "affinity": "TEXT",
-            "notNull": true
-          },
-          {
-            "fieldPath": "verbStatus",
-            "columnName": "verbStatus",
-            "affinity": "INTEGER",
             "notNull": true
           },
           {
@@ -1179,7 +1173,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '72186bc97a5e255f22499d053352e81a')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'cd8309d7d9dc3cecf6d2a27175921cb5')"
     ]
   }
 }

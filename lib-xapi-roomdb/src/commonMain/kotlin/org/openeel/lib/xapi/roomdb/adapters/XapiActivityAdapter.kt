@@ -6,7 +6,6 @@ import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
-import org.openeel.datalayer.UidNumberMapper
 import org.openeel.lib.xapi.roomdb.entities.XapiActivityEntity
 import org.openeel.lib.xapi.roomdb.entities.XapiActivityExtensionEntity
 import org.openeel.lib.xapi.roomdb.entities.XapiActivityInteractionEntity
@@ -17,12 +16,12 @@ import org.openeel.lib.xapi.roomdb.entities.XapiStatementContextActivityJoin
 import org.openeel.lib.xapi.roomdb.entities.XapiStatementContextActivityJoinTypeEnum
 import org.openeel.lib.xapi.roomdb.ext.langMapPropEnum
 import org.openeel.lib.xapi.roomdb.ext.toLangMap
-import org.openeel.datalayer.school.xapi.ext.flagsOf
-import org.openeel.datalayer.school.xapi.ext.hasFlag
-import org.openeel.datalayer.school.xapi.ext.takeIfNotEmpty
+import org.openeel.lib.xapi.roomdb.ext.flagsOf
 import org.openeel.lib.xapi.model.XapiActivity
 import org.openeel.lib.xapi.model.XapiActivityDefinition
 import org.openeel.lib.xapi.model.XapiObjectType
+import org.openeel.lib.xapi.roomdb.ext.hasFlag
+import org.openeel.lib.xapi.roomdb.ext.takeIfNotEmpty
 import org.openeel.libutil.ext.toEmptyIfNull
 import kotlin.collections.component1
 import kotlin.collections.component2
@@ -54,7 +53,7 @@ data class XapiActivityEntities(
 
 
 fun XapiActivity.toEntities(
-    uidNumberMapper: UidNumberMapper,
+    uidNumberMapper: (String) -> Long,
     json: Json,
     lastModified: Instant,
 ): XapiActivityEntities? {
@@ -227,7 +226,7 @@ fun XapiActivityEntities.toModel(
 
 fun XapiActivity.toContextActivityJoinEntity(
     type: XapiStatementContextActivityJoinTypeEnum,
-    uidNumberMapper: UidNumberMapper,
+    uidNumberMapper: (String) -> Long,
     statementUuidHi: Long,
     statementUuidLo: Long,
 ) : XapiStatementContextActivityJoin {

@@ -3,7 +3,6 @@ package org.openeel.lib.xapi.roomdb.entities
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import kotlinx.serialization.Serializable
-import org.openeel.lib.directory.model.StatusEnum
 
 @Serializable
 @Entity
@@ -21,11 +20,9 @@ data class XapiVerbEntity(
     @PrimaryKey
     val verbUid: Long,
     val verbUrlId: String,
-    val verbStatus: StatusEnum = StatusEnum.ACTIVE,
     val verbLct: Long = 0,
 ) {
     companion object {
-        const val TABLE_ID = 62
 
     }
 }

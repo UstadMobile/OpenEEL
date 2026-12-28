@@ -36,7 +36,7 @@ fun XapiDatabase.toXapiResource(
 ): XapiResourceLocal {
     return XapiResourceDb(
         xapiDb = this,
-        uidNumberMapper = uidMapper,
+        uidNumberMapper = { uidMapper(it) },
         json = json,
     )
 }

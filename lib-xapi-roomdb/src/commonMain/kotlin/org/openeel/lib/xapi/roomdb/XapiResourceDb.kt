@@ -1,7 +1,6 @@
 package org.openeel.lib.xapi.roomdb
 
 import kotlinx.serialization.json.Json
-import org.openeel.datalayer.UidNumberMapper
 import org.openeel.lib.xapi.resources.local.XapiActivitiesResourceLocal
 import org.openeel.lib.xapi.resources.local.XapiActivityProfileResourceLocal
 import org.openeel.lib.xapi.resources.local.XapiAgentProfileResourceLocal
@@ -12,7 +11,7 @@ import org.openeel.lib.xapi.resources.local.XapiStatementsResourceLocal
 
 class XapiResourceDb(
     private val xapiDb: XapiDatabase,
-    private val uidNumberMapper: UidNumberMapper,
+    private val uidNumberMapper: (String) -> Long,
     private val json: Json,
 ): XapiResourceLocal {
 

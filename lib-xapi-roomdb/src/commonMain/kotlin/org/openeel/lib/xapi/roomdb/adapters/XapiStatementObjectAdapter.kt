@@ -1,12 +1,10 @@
 package org.openeel.lib.xapi.roomdb.adapters
 
 import kotlinx.serialization.json.Json
-import org.openeel.datalayer.UidNumberMapper
 import org.openeel.lib.xapi.roomdb.entities.XapiStatementEntityObjectTypeEnum
 import org.openeel.lib.xapi.model.XapiActivity
 import org.openeel.lib.xapi.model.XapiObjectType
 import kotlin.time.Instant
-import kotlin.uuid.ExperimentalUuidApi
 
 val XapiObjectType.entityObjectTypeEnum: XapiStatementEntityObjectTypeEnum
     get() = when(this) {
@@ -23,9 +21,9 @@ val XapiObjectType.entityObjectTypeEnum: XapiStatementEntityObjectTypeEnum
     }
 
 
-@OptIn(ExperimentalUuidApi::class)
+
 fun List<XapiActivity>.toEntities(
-    uidNumberMapper: UidNumberMapper,
+    uidNumberMapper: (String) -> Long,
     json: Json,
     lastModified: Instant,
 ) : List<XapiActivityEntities> {

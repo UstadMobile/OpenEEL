@@ -32,7 +32,7 @@ class GetXapiLaunchParamsUseCaseAndroid(
             ?: throw IllegalStateException("Cannot launch when there is no active person")
 
         val xapiSessionEntity = XapiSessionEntity(
-            xseActorUid = activeSession.xapiAgent.identifierHash(uidNumberMapper),
+            xseActorUid = activeSession.xapiAgent.identifierHash { uidNumberMapper(it) },
             xseAccountPersonUid = authenticatedUser.guid,
             xseStartTime = System.currentTimeMillis(),
             xseAuth = randomString(10),

@@ -1,8 +1,6 @@
 package org.openeel.lib.xapi.roomdb
 
-import org.openeel.datalayer.UidNumberMapper
 import org.openeel.lib.xapi.roomdb.adapters.toEntities
-import org.openeel.datalayer.ext.EPOCH
 import org.openeel.lib.xapi.resources.local.XapiAgentsResourceLocal
 import org.openeel.lib.xapi.XapiRequestHeaders
 import org.openeel.lib.xapi.model.XapiActor
@@ -11,7 +9,7 @@ import kotlin.time.Instant
 
 class XapiAgentsResourceDb(
     private val xapiDb: XapiDatabase,
-    private val uidNumberMapper: UidNumberMapper,
+    private val uidNumberMapper: (String) -> Long,
 ) : XapiAgentsResourceLocal{
 
     override suspend fun updateLocal(
@@ -37,7 +35,7 @@ class XapiAgentsResourceDb(
                     ?.findByUidAsync(entities.actor.actorUid)
 
                 val updateMembers = members != null &&
-                    (timestamp > (existingEntityInDb?.actorGroupMembersLastUpdated ?: EPOCH))
+                    (timestamp > (existingEntityInDb?.actorGroupMembersLastUpdated ?: Instant.DISTANT_PAST))
 
                 if(updateMembers) {
                     //If this is an identified group, we need to delete previous group member joins

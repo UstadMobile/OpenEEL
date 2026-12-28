@@ -1,6 +1,5 @@
 package org.openeel.lib.xapi.roomdb.adapters
 
-import org.openeel.datalayer.UidNumberMapper
 import org.openeel.lib.xapi.roomdb.entities.XapiVerbEntity
 import org.openeel.lib.xapi.roomdb.entities.XapiVerbLangMapEntry
 import org.openeel.lib.xapi.model.XapiVerb
@@ -11,7 +10,7 @@ data class VerbEntities(
 )
 
 fun XapiVerb.toVerbEntities(
-    uidNumberMapper: UidNumberMapper,
+    uidNumberMapper: (String) -> Long,
 ): VerbEntities {
     val verbIri = id
     val verbUid = uidNumberMapper(verbIri)

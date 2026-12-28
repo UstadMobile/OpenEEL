@@ -3,7 +3,6 @@ package org.openeel.lib.xapi.roomdb.entities
 import androidx.room.Entity
 import androidx.room.Index
 import kotlinx.serialization.Serializable
-import org.openeel.datalayer.UidNumberMapper
 import kotlin.time.Clock
 import kotlin.time.Instant
 
@@ -54,10 +53,9 @@ data class XapiActivityLangMapEntry(
     val almeLastModified: Instant = Clock.System.now(),
 ) {
     companion object {
-        const val TABLE_ID = 6442
 
         fun keyHashFor(
-            uidNumberMapper: UidNumberMapper,
+            uidNumberMapper: (String) -> Long,
             property: XapiActivityLangMapEntryPropEnum,
             almeInteractionId: String?,
             almeLangCode: String,

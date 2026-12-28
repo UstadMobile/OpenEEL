@@ -1,7 +1,6 @@
 package org.openeel.lib.xapi.roomdb.adapters
 
 import kotlinx.serialization.json.Json
-import org.openeel.datalayer.UidNumberMapper
 import org.openeel.lib.xapi.roomdb.ext.toLongPair
 import org.openeel.lib.xapi.roomdb.entities.XapiStatementContextActivityJoin
 import org.openeel.lib.xapi.roomdb.entities.XapiStatementContextActivityJoinTypeEnum
@@ -14,9 +13,9 @@ import org.openeel.lib.xapi.roomdb.ext.hasResultScore
 import org.openeel.lib.xapi.roomdb.ext.uuidForSubstatement
 import org.openeel.lib.xapi.roomdb.xapiExtensionsSerializer
 import org.openeel.lib.xapi.roomdb.ext.takeIfNotEmpty
-import org.openeel.datalayer.school.xapi.ext.isCompletionOrProgress
-import org.openeel.datalayer.school.xapi.ext.resultProgressExtension
 import org.openeel.lib.xapi.exceptions.XapiException
+import org.openeel.lib.xapi.ext.isCompletionOrProgress
+import org.openeel.lib.xapi.ext.resultProgressExtension
 import org.openeel.lib.xapi.model.XapiActivity
 import org.openeel.lib.xapi.model.XapiActor
 import org.openeel.lib.xapi.model.XapiAgent
@@ -31,7 +30,6 @@ import org.openeel.lib.xapi.model.XapiStatementRef
 import org.openeel.lib.xapi.model.XapiStatementTransformingSerializer
 import org.openeel.lib.xapi.model.XapiVerb
 import kotlin.time.Duration.Companion.milliseconds
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
 /**
@@ -52,9 +50,8 @@ data class StatementEntities(
 val XapiStatementObject.objectTypeEnum: XapiStatementEntityObjectTypeEnum
     get() = objectType?.entityObjectTypeEnum ?: XapiStatementEntityObjectTypeEnum.ACTIVITY
 
-@OptIn(ExperimentalUuidApi::class)
 fun XapiStatementObject.objectForeignKeys(
-    uidNumberMapper: UidNumberMapper,
+    uidNumberMapper: (String) -> Long,
     statementUuid: Uuid,
 ): Pair<Long, Long> {
     return when(this) {
@@ -92,9 +89,8 @@ fun XapiStatementObject.objectForeignKeys(
  * @return list of two statement entities - the statement itself, and the entities of the object (
  * which could be a substatement, agent, group, or statementref)
  */
-@OptIn(ExperimentalUuidApi::class)
 fun XapiStatement.toEntities(
-    uidNumberMapper: UidNumberMapper,
+    uidNumberMapper: (String) -> Long,
     json: Json,
     isSubStatement: Boolean = false,
 ): StatementEntities {
@@ -213,7 +209,7 @@ fun StatementEntities.toModel(
     json: Json,
     statementIdHi: Long,
     statementIdLo: Long,
-    uidNumberMapper: UidNumberMapper,
+    uidNumberMapper: (String) -> Long,
     actors: List<XapiActor>,
     activities: List<XapiActivity>,
     verbs: List<XapiVerb>,

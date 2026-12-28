@@ -52,7 +52,7 @@ class RepositoryTestClient(
 
     val xapiRemoteWriteQueue = XapiRemoteWriteQueueDbImpl(
         xapiDb = xapiDb,
-        account = authenticatedUser,
+        accountGuid = authenticatedUser.guid,
         enqueueDrainRemoteWriteQueueUseCase = enqueueDrainRemoteWriteQueueUseCase,
     )
 

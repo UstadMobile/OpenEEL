@@ -1,6 +1,5 @@
 package org.openeel.lib.xapi.roomdb.adapters
 
-import org.openeel.datalayer.UidNumberMapper
 import org.openeel.lib.xapi.roomdb.entities.XapiActorEntity
 import org.openeel.lib.xapi.roomdb.entities.XapiActorEntityTypeEnum
 import org.openeel.lib.xapi.roomdb.entities.XapiGroupMemberActorJoin
@@ -22,13 +21,13 @@ data class ActorEntities(
 
 
 
-fun XapiActor.identifierHash(uidNumberMapper: UidNumberMapper): Long {
+fun XapiActor.identifierHash(uidNumberMapper: (String) -> Long): Long {
     return idStr?.let { uidNumberMapper(it) } ?: 0
 }
 
 
 fun XapiActor.toEntities(
-    uidNumberMapper: UidNumberMapper,
+    uidNumberMapper: (String) -> Long,
     lastModified: Instant,
 ): ActorEntities {
     return when(this) {
@@ -42,7 +41,7 @@ fun XapiActor.toEntities(
 }
 
 fun XapiAgent.toActorEntity(
-    uidNumberMapper: UidNumberMapper,
+    uidNumberMapper: (String) -> Long,
     lastModified: Instant,
 ) : XapiActorEntity {
     val uid = identifierHash(uidNumberMapper)
@@ -83,7 +82,7 @@ fun XapiAgent.toActorEntity(
  *   by matching the ActorEntity.actorLct and GroupMemberActorJoin.gmajLastMod.
  */
 fun XapiGroup.toGroupEntities(
-    uidNumberMapper: UidNumberMapper,
+    uidNumberMapper: (String) -> Long,
     lastModified: Instant,
 ) : ActorEntities {
 

@@ -1,9 +1,8 @@
-package org.openeel.datalayer.school.xapi.ext
+package org.openeel.lib.xapi.roomdb.ext
 
 import org.openeel.lib.xapi.model.XapiActivity
 import org.openeel.lib.xapi.model.XapiActivityDefinition
 import org.openeel.lib.xapi.model.XapiObjectType
-
 
 
 /**

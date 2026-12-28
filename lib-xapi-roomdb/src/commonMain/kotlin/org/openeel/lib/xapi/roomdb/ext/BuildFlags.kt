@@ -1,4 +1,4 @@
-package org.openeel.datalayer.school.xapi.ext
+package org.openeel.lib.xapi.roomdb.ext
 
 
 class IntFlagBuilder internal constructor(

@@ -1185,7 +1185,7 @@ val appKoinModule = module {
 
             XapiRemoteWriteQueueDbImpl(
                 xapiDb = get(),
-                account = AuthenticatedUserPrincipalId(requireNotNull(accountScopeId.accountPrincipalId).guid),
+                accountGuid = requireNotNull(accountScopeId.accountPrincipalId).guid,
                 enqueueDrainRemoteWriteQueueUseCase = get(),
             )
         }

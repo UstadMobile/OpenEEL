@@ -1,9 +1,9 @@
-package org.openeel.datalayer.school.xapi.ext
+package org.openeel.lib.xapi.roomdb.ext
 
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
-import org.openeel.datalayer.school.ext.putAll
+import org.openeel.lib.xapi.ext.putAll
 import kotlin.uuid.Uuid
 
 

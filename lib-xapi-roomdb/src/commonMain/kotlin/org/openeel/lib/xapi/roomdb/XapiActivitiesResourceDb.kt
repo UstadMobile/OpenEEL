@@ -5,7 +5,6 @@ import androidx.room.useWriterConnection
 import kotlinx.serialization.json.Json
 import org.openeel.lib.dataloadstate.DataLoadState
 import org.openeel.lib.dataloadstate.DataReadyState
-import org.openeel.datalayer.UidNumberMapper
 import org.openeel.lib.xapi.roomdb.adapters.toEntities
 import org.openeel.lib.xapi.roomdb.adapters.toModel
 import org.openeel.lib.xapi.roomdb.entities.XapiActivityLangMapEntry
@@ -17,7 +16,7 @@ import kotlin.time.Instant
 
 class XapiActivitiesResourceDb(
     private val xapiDb: XapiDatabase,
-    private val uidNumberMapper: UidNumberMapper,
+    private val uidNumberMapper: (String) -> Long,
     private val json: Json,
 ) : XapiActivitiesResourceLocal{
 

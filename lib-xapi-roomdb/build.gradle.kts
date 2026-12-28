@@ -23,7 +23,6 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            api(projects.libDatalayer)
             api(libs.openeel.xapi.core)
             api(libs.androidx.room.runtime)
             api(libs.kotlinx.date.time)
