@@ -279,8 +279,6 @@ class AppAccountManager(
         val mkDirUseCase: MakeSchoolPathDirUseCase? = schoolScope.getOrNull()
         mkDirUseCase?.invoke()
 
-        _activeSession.value = session
-
         if(!_storedAccounts.value.any { it.isSameAccount(session.account) }) {
             val newValue = _storedAccounts.updateAndGet { prev ->
                 listOf(session.account) + prev
@@ -289,6 +287,7 @@ class AppAccountManager(
             settings[SETTINGS_KEY_STORED_ACCOUNTS] = json.encodeToString(newValue)
         }
 
+        _activeSession.value = session
         settings[SETTINGS_KEY_ACTIVE_SESSION] = json.encodeToString(session)
 
         putDebugCrashCustomData("SelectedAccount", activeAccount.toString())
