@@ -9,8 +9,7 @@ import io.ktor.server.routing.post
 import org.openeel.server.util.ext.HttpStatusException
 import org.openeel.shared.domain.e2eartifactupload.E2EArtifactUploadUseCase
 import java.io.File
-import java.sql.DriverManager
-import org.openeel.shared.domain.school.SchoolDbPath
+import java.util.zip.ZipFile
 
 
 @Suppress("FunctionName")
@@ -29,24 +28,21 @@ fun Route.ReceiveE2EArtifactUploadRoute(e2eUploadsDir: File) {
         val tempFile = File(e2eUploadsDir, "$artifactName.tmp")
         tempFile.writeBytes(call.receive<ByteArray>())
 
-        if (!tempFile.isValidSQLiteDb()) {
+        if (!tempFile.isValidZip()) {
             tempFile.delete()
-            call.respond(HttpStatusCode.BadRequest, "corrupt SQLite database")
+            call.respond(HttpStatusCode.BadRequest, "corrupt zip file")
             return@post
         }
 
-        val dbFile = File(e2eUploadsDir, "$artifactName${SchoolDbPath.DB_EXTENSION}")
-        tempFile.renameTo(dbFile)
-        Napier.i(tag = E2EArtifactUploadUseCase.LOGTAG, message = "Received: $artifactName saved to ${dbFile.absolutePath}")
+        val zipFile = File(e2eUploadsDir, "$artifactName.zip")
+        tempFile.renameTo(zipFile)
+        Napier.i(tag = E2EArtifactUploadUseCase.LOGTAG, message = "Received: $artifactName saved to ${zipFile.absolutePath}")
         call.respond(HttpStatusCode.OK)
     }
 }
 
-private fun File.isValidSQLiteDb(): Boolean = try {
-    DriverManager.getConnection("jdbc:sqlite:$absolutePath").use { conn ->
-        conn.createStatement().use { it.execute("PRAGMA integrity_check") }
-    }
-    true
+private fun File.isValidZip(): Boolean = try {
+    ZipFile(this).use { true }
 } catch (_: Exception) {
     false
 }

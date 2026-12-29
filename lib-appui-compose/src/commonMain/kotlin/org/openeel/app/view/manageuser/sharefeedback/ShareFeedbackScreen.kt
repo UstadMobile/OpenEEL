@@ -11,15 +11,19 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material.icons.outlined.People
 import androidx.compose.material.icons.outlined.Whatsapp
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.Text
 import androidx.compose.ui.Modifier
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+import org.openeel.shared.generated.resources.ic_stethoscope
 import org.openeel.shared.generated.resources.Res
 import org.openeel.shared.generated.resources.email_the_developers
 import org.openeel.shared.generated.resources.public_forum
 import org.openeel.shared.generated.resources.message_on_whatsapp
+import org.openeel.shared.generated.resources.share_diagnostic_information
 
 @Composable
 fun ShareFeedbackScreen(
@@ -28,7 +32,8 @@ fun ShareFeedbackScreen(
     ShareFeedbackScreen(
         onClickWhatsApp = viewModel::onClickWhatsApp,
         onClickEmail = viewModel::onClickEmail,
-        onClickPublicForum = viewModel::onClickPublicForum
+        onClickPublicForum = viewModel::onClickPublicForum,
+        onClickShareDiagnostics = viewModel::onClickShareDiagnostics,
     )
 }
 
@@ -37,6 +42,7 @@ fun ShareFeedbackScreen(
     onClickWhatsApp: () -> Unit,
     onClickEmail: () -> Unit,
     onClickPublicForum: () -> Unit,
+    onClickShareDiagnostics: () -> Unit,
 ) {
     Column(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())
@@ -69,6 +75,18 @@ fun ShareFeedbackScreen(
             headlineContent = { Text(stringResource(Res.string.public_forum)) },
             leadingContent = {
                 Icon(imageVector = Icons.Outlined.People, contentDescription = null)
+            }
+        )
+
+        HorizontalDivider()
+
+        ListItem(
+            modifier = Modifier.clickable {
+                onClickShareDiagnostics()
+            },
+            headlineContent = { Text(stringResource(Res.string.share_diagnostic_information)) },
+            leadingContent = {
+                Icon(painter = painterResource(Res.drawable.ic_stethoscope), contentDescription = null)
             }
         )
     }

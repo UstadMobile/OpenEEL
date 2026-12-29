@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import io.ktor.http.Url
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import org.openeel.shared.domain.diagnostics.ShareDiagnosticsUseCase
 import org.openeel.shared.domain.openexternallink.OpenExternalLinkUseCase
 import org.openeel.shared.domain.launchers.LaunchSendWhatsAppUseCase
 import org.openeel.shared.domain.sharelink.LaunchSendEmailUseCase
@@ -18,6 +19,7 @@ class ShareFeedbackViewModel(
     private val launchSendWhatsAppUseCase: LaunchSendWhatsAppUseCase,
     private val launchSendEmailUseCase: LaunchSendEmailUseCase,
     private val openExternalLinkUseCase: OpenExternalLinkUseCase,
+    private val shareDiagnosticsUseCase: ShareDiagnosticsUseCase,
 ) : OpenEelViewModel(savedStateHandle) {
 
     init {
@@ -51,6 +53,12 @@ class ShareFeedbackViewModel(
     fun onClickPublicForum() {
         viewModelScope.launch {
             openExternalLinkUseCase(Url(FORUM_URL))
+        }
+    }
+
+    fun onClickShareDiagnostics() {
+        viewModelScope.launch {
+            shareDiagnosticsUseCase()
         }
     }
 

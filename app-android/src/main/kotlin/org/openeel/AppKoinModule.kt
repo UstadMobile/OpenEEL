@@ -171,7 +171,6 @@ import org.openeel.shared.domain.devmode.GetDevModeEnabledUseCase
 import org.openeel.shared.domain.devmode.SetDevModeEnabledUseCase
 import org.openeel.shared.domain.school.LaunchCustomTabUseCaseAndroid
 import org.openeel.shared.domain.school.LaunchSchoolSelfRegistrationUseCase
-import org.openeel.app.domain.e2eartifactupload.GetDbFilesForE2EArtifactUploadUseCaseAndroid
 import org.openeel.datalayer.db.APP_MIGRATION_8_9_CLIENT
 import org.openeel.datalayer.db.school.auth.GetXapiAuthorityActorUseCaseDbImpl
 import org.openeel.datalayer.http.ext.schoolDirectoryEntryOrNull
@@ -181,7 +180,6 @@ import org.openeel.lib.xapi.auth.GetXapiAuthorityActorUseCase
 import org.openeel.shared.domain.activitycontextjobprocessor.EnqueueActivityContextJobUseCase
 import org.openeel.shared.domain.getdeviceinfo.GetDeviceInfoUseCase
 import org.openeel.shared.domain.getdeviceinfo.GetDeviceInfoUseCaseAndroid
-import org.openeel.shared.domain.e2eartifactupload.GetDbFilesForE2EArtifactUploadUseCase
 import org.openeel.shared.domain.e2eartifactupload.E2EArtifactUploadUseCase
 import org.openeel.shared.domain.e2eartifactupload.E2EArtifactUploadUseCaseClient
 import org.openeel.shared.domain.getwarnings.GetWarningsUseCase
@@ -315,6 +313,10 @@ import org.openeel.shared.viewmodel.catalog.opdsfeedshare.OpdsFeedShareViewModel
 import org.openeel.shared.viewmodel.schooldirectory.edit.SchoolDirectoryEditViewModel
 import org.openeel.shared.viewmodel.schooldirectory.list.SchoolDirectoryListViewModel
 import org.openeel.shared.domain.sharelink.LaunchSendEmailUseCase
+import org.openeel.shared.domain.diagnostics.GenerateDiagnosticZipUseCase
+import org.openeel.shared.domain.diagnostics.GenerateDiagnosticZipUseCaseAndroid
+import org.openeel.shared.domain.diagnostics.ShareDiagnosticsUseCase
+import org.openeel.shared.domain.diagnostics.ShareDiagnosticsUseCaseAndroid
 import org.openeel.shared.domain.sharelink.LaunchShareLinkUseCase
 import org.openeel.shared.domain.sharelink.LaunchSendSmsUseCase
 import org.openeel.shared.domain.sendinvite.LaunchSendSmsAndroid
@@ -369,6 +371,15 @@ val appKoinModule = module {
     }
     single<LaunchSendEmailUseCase> {
         LaunchSendEmailAndroid(androidContext())
+    }
+    single<GenerateDiagnosticZipUseCase> {
+        GenerateDiagnosticZipUseCaseAndroid(androidContext())
+    }
+    single<ShareDiagnosticsUseCase> {
+        ShareDiagnosticsUseCaseAndroid(
+            context = androidContext(),
+            generateDiagnosticZipUseCase = get(),
+        )
     }
 
     single<GetDeferredDeepLinkUseCase>(createdAtStart = true) {
@@ -732,17 +743,12 @@ val appKoinModule = module {
         GetDeviceInfoUseCaseAndroid(androidContext())
     }
 
-    single<GetDbFilesForE2EArtifactUploadUseCase> {
-        GetDbFilesForE2EArtifactUploadUseCaseAndroid(
-            context = androidContext(),
-        )
-    }
-
     single<E2EArtifactUploadUseCase> {
         E2EArtifactUploadUseCaseClient(
             httpClient = get(),
-            getDbFilesForE2EArtifactUploadUseCase = get(),
+            generateDiagnosticZipUseCase = get(),
             connectivityMonitor = get(),
+            tempDir = Path(androidContext().cacheDir.absolutePath),
         )
     }
 
