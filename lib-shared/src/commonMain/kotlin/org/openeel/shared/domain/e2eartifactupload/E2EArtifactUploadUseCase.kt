@@ -3,8 +3,8 @@ package org.openeel.shared.domain.e2eartifactupload
 import io.ktor.http.Url
 
 /**
- * Use case that will upload artifacts to the serve (mainly the client database) during end-to-end
- * testing such that rare/edge cases can be debugged.
+ * Use case that will upload artifacts to the server (the diagnostic zip: logcat and client
+ * databases) during end-to-end testing such that rare/edge cases can be debugged.
  */
 interface E2EArtifactUploadUseCase {
 

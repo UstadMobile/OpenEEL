@@ -80,12 +80,19 @@ function create_test_artifact_zip() {
 }
 
 function check_databases() {
-    while read -r db; do
-        if [ "$(sqlite3 "$db" "PRAGMA integrity_check;")" != "ok" ]; then
-            echo "ci-run-e2e-tests: FAIL - database does not pass integrity check: $db"
-            exit 1
-        fi
-    done < <(find "$TESTSERVERCONTROLLER_BASEDIR" -path "*/e2e-client-artifacts/*.db")
+    while read -r zipfile; do
+        local extract_dir
+        extract_dir=$(mktemp -d)
+        unzip -q -o "$zipfile" "databases/*" -d "$extract_dir"
+        while read -r db; do
+            if [ "$(sqlite3 "$db" "PRAGMA integrity_check;")" != "ok" ]; then
+                echo "ci-run-e2e-tests: FAIL - database does not pass integrity check: $db (from $zipfile)"
+                rm -rf "$extract_dir"
+                exit 1
+            fi
+        done < <(find "$extract_dir" -name "*.db")
+        rm -rf "$extract_dir"
+    done < <(find "$TESTSERVERCONTROLLER_BASEDIR" -path "*/e2e-client-artifacts/*.zip")
 }
 
 function cleanup() {

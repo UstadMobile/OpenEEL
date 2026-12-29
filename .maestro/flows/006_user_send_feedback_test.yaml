@@ -29,4 +29,12 @@ onFlowComplete:
 - assertVisible: "Message the developers on WhatsApp"
 - assertVisible: "Email the developers"
 - assertVisible: "Public forum"
+- tapOn: "Share diagnostic information"
+- extendedWaitUntil:
+    visible: "openeel-diagnostics-.*\\.zip"
+    timeout: 10000
+- back
+- assertVisible:
+    id: "app_title"
+    text: "Send feedback"
 
