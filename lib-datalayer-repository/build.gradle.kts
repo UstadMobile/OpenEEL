@@ -45,7 +45,7 @@ kotlin {
         }
 
         jvmTest.dependencies {
-            implementation(projects.libXapiRoomdb)
+            implementation(libs.openeel.xapi.roomdb)
             implementation(projects.libTest)
             implementation(kotlin("test"))
             implementation(projects.appServer)

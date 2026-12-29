@@ -12,6 +12,15 @@ import org.openeel.lib.xapi.resources.XapiResource
 import org.openeel.lib.xapi.resources.XapiStateResource
 import org.openeel.lib.xapi.resources.XapiStatementsResource
 
+/**
+ * An KTOR HTTP Client implementation of [XapiResource].
+ *
+ * @param xapiUrl the URL of the xAPI endpoint to connect to e.g. https://example.org/xapi
+ * @param httpClient KTOR [HttpClient] to use to send requests
+ * @param configureRequest function block used to provide authentication / adjust a request.
+ * @param json [Json] instance to use for serialization/deserialization
+ *
+ */
 class XapiResourceHttpClient(
     private val xapiUrl: Url,
     private val httpClient: HttpClient,

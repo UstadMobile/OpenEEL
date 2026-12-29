@@ -50,7 +50,7 @@ dependencies {
     testImplementation(libs.junit)
     androidTestImplementation(projects.libXapiIpcClient)
     androidTestImplementation(projects.libDatalayerDb)
-    androidTestImplementation(projects.libXapiRoomdb)
+    androidTestImplementation(libs.openeel.xapi.roomdb)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(projects.libTestResources)
     androidTestImplementation(libs.openeel.xapi.test)

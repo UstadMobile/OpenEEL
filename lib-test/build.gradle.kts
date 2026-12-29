@@ -65,7 +65,7 @@ kotlin {
         }
 
         jvmMain.dependencies {
-            implementation(projects.libXapiRoomdb)
+            implementation(libs.openeel.xapi.roomdb)
             implementation(projects.appServer)
             implementation(projects.libShared)
             implementation(projects.libDatalayerRepository)
