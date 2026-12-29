@@ -5,7 +5,7 @@ import kotlinx.serialization.json.Json
 import org.junit.Rule
 import org.junit.rules.TemporaryFolder
 import org.openeel.libxapi.test.AbstractXapiAgentProfileResourceTest
-import org.openeel.datalayer.http.server.XapiAgentProfileResourceRoute
+import org.openeel.lib.xapi.ktorserver.XapiAgentProfileResourceRoute
 import org.openeel.lib.xapi.auth.GetAuthenticatedXapiAgentsUseCase
 import org.openeel.lib.xapi.resources.XapiAgentProfileResource
 

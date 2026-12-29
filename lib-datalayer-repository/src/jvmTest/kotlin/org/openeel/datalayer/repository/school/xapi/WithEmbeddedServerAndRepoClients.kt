@@ -16,7 +16,6 @@ import org.openeel.datalayer.ext.useTokenProvider
 import org.openeel.datalayer.db.SchoolDatabase
 import org.openeel.lib.xapi.roomdb.XapiDatabase
 import org.openeel.lib.xapi.roomdb.writequeue.XapiRemoteWriteQueueDbImpl
-import org.openeel.datalayer.http.school.xapi.XapiResourceHttpClient
 import org.openeel.datalayer.repository.util.mkdirsIfNotExists
 import org.openeel.datalayer.school.model.AuthToken
 import org.openeel.lib.test.clientservertest.EmbeddedDataSourceServerContext
@@ -26,6 +25,7 @@ import org.openeel.lib.test.clientservertest.newLocalXapiDatabase
 import org.openeel.lib.test.clientservertest.toXapiResource
 import org.openeel.lib.test.clientservertest.withEmbeddedDataSourceServer
 import org.openeel.lib.xapi.auth.GetAuthenticatedXapiAgentsUseCase
+import org.openeel.lib.xapi.httpclient.XapiResourceHttpClient
 import org.openeel.lib.xapi.remotewritequeue.DrainXapiRemoteWriteQueueUseCase
 import org.openeel.lib.xapi.remotewritequeue.EnqueueDrainXapiRemoteWriteQueueUseCase
 import org.openeel.lib.xapi.resources.XapiResource

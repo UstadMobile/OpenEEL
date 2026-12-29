@@ -3,7 +3,7 @@ package org.openeel.datalayer.repository.school.xapi
 import org.junit.Rule
 import org.junit.rules.TemporaryFolder
 import org.openeel.libxapi.test.AbstractXapiActivityProfileResourceTest
-import org.openeel.datalayer.http.server.XapiActivityProfileResourceRoute
+import org.openeel.lib.xapi.ktorserver.XapiActivityProfileResourceRoute
 import org.openeel.lib.xapi.auth.GetAuthenticatedXapiAgentsUseCase
 import org.openeel.lib.xapi.resources.XapiActivityProfileResource
 

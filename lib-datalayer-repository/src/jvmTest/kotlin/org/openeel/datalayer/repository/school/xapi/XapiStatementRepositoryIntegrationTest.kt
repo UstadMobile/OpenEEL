@@ -9,7 +9,7 @@ import kotlinx.serialization.json.decodeFromJsonElement
 import org.junit.Rule
 import org.junit.rules.TemporaryFolder
 import org.openeel.libxapi.test.res.xapiSampleStatements
-import org.openeel.datalayer.http.server.XapiStatementsResourceRoute
+import org.openeel.lib.xapi.ktorserver.XapiStatementsResourceRoute
 import org.openeel.lib.dataloadstate.DataLoadParams
 import org.openeel.lib.dataloadstate.ext.dataOrNull
 import org.openeel.lib.xapi.model.XapiStatement

@@ -8,10 +8,10 @@ import kotlinx.serialization.json.Json
 import org.openeel.clitools.util.SysPathUtil
 import org.openeel.credentials.passkey.OpenEelPasswordCredential
 import org.openeel.datalayer.ext.useTokenProvider
-import org.openeel.datalayer.http.school.xapi.XapiStatementsResourceHttpClient
 import org.openeel.lib.opds.model.Publication
 import org.openeel.lib.opds.model.findCollection
 import org.openeel.lib.xapi.ext.objectActivityOrNull
+import org.openeel.lib.xapi.httpclient.XapiStatementsResourceHttpClient
 import org.openeel.lib.xapi.model.XapiStatementResult
 import org.openeel.lib.xapi.model.XapiVerb
 import org.openeel.libutil.ext.appendEndpointSegments

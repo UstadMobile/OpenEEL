@@ -3,7 +3,7 @@ package org.openeel.datalayer.repository.school.xapi
 import io.ktor.server.routing.route
 import kotlinx.serialization.json.Json
 import org.openeel.libxapi.test.XapiAgentProfileTestParams
-import org.openeel.datalayer.http.server.XapiAgentProfileResourceRoute
+import org.openeel.lib.xapi.ktorserver.XapiAgentProfileResourceRoute
 import org.openeel.lib.xapi.auth.GetAuthenticatedXapiAgentsUseCase
 import org.openeel.lib.xapi.resources.XapiAgentProfileResource
 import org.openeel.lib.xapi.resources.XapiResource

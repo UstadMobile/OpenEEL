@@ -92,7 +92,7 @@ import org.openeel.datalayer.http.SchoolDirectoryDataSourceHttp
 import org.openeel.datalayer.http.ext.schoolDirectoryEntryOrNull
 import org.openeel.datalayer.http.school.opds.OpdsFeedDataSourceHttpClient
 import org.openeel.datalayer.http.school.opds.OpdsPublicationDataSourceHttpClient
-import org.openeel.datalayer.http.school.xapi.XapiResourceHttpClient
+import org.openeel.lib.xapi.httpclient.XapiResourceHttpClient
 import org.openeel.datalayer.networkvalidation.ExtendedDataSourceValidationHelper
 import org.openeel.datalayer.repository.OpenEelDirectoryRepository
 import org.openeel.datalayer.repository.SchoolDirectoryResourceRepository

@@ -36,24 +36,6 @@ kotlin {
 
         }
 
-        jvmTest.dependencies {
-            implementation(projects.libDatalayerHttpServer)
-            implementation(projects.libDatalayerDb)
-            implementation(projects.libTest)
-            implementation(projects.libTestResources)
-            implementation(libs.openeel.xapi.test)
-
-            implementation(libs.androidx.sqlite.bundled)
-            implementation(libs.ktor.server.content.negotiation)
-            implementation(libs.ktor.server.netty)
-            implementation(libs.ktor.serialization.kotlinx.json)
-            implementation(libs.ktor.client.json)
-            implementation(libs.ktor.client.content.negotiation)
-
-            implementation(libs.okhttp)
-            implementation(libs.ktor.client.okhttp)
-        }
-
         commonTest.dependencies {
             implementation(kotlin("test"))
         }

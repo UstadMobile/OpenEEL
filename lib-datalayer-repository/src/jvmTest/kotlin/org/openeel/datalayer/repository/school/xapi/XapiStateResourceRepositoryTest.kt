@@ -5,7 +5,7 @@ import kotlinx.serialization.json.Json
 import org.junit.Rule
 import org.junit.rules.TemporaryFolder
 import org.openeel.libxapi.test.AbstractXapiStateResourceTest
-import org.openeel.datalayer.http.server.XapiStateResourceRoute
+import org.openeel.lib.xapi.ktorserver.XapiStateResourceRoute
 import org.openeel.lib.xapi.auth.GetAuthenticatedXapiAgentsUseCase
 import org.openeel.lib.xapi.resources.XapiStateResource
 import kotlin.test.Test

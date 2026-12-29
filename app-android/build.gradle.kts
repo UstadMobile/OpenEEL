@@ -147,6 +147,7 @@ dependencies {
     implementation(projects.libSharedSe)
     implementation(projects.libXapiIpcServer)
     implementation(projects.libDatalayerRepository)
+    implementation(libs.openeel.xapi.http.client)
     implementation(projects.libDirectoryKeycloak)
     implementation(projects.libDirectoryOpeneelHttpClient)
     implementation(projects.libPrimarykeygen)
