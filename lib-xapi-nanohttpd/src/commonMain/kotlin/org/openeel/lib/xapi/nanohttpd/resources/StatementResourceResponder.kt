@@ -9,7 +9,7 @@ import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
 import net.thauvin.erik.urlencoder.UrlEncoderUtil
 import org.openeel.lib.xapi.OpenEelXapiConstants.ASSIGNMENT_XAPI_SEGMENT
-import org.openeel.lib.xapi.XapiResourceProvider
+import org.openeel.lib.xapi.XapiResourceFactory
 import org.openeel.lib.xapi.ext.asAssignmentRecipeStmtIfIdNotNull
 import org.openeel.lib.xapi.ext.put
 import org.openeel.lib.xapi.model.XapiSingleItemToListSerializer
@@ -27,7 +27,7 @@ import java.io.ByteArrayInputStream
 import kotlin.uuid.Uuid
 
 class StatementResourceResponder(
-    private val resourceProvider: XapiResourceProvider,
+    private val resourceFactory: XapiResourceFactory,
     private val json: Json,
 ): NanoHttpdXapiResponder {
 
@@ -35,7 +35,7 @@ class StatementResourceResponder(
         session: ParsedIHTTPSession,
         pathSegments: List<String>
     ): Response {
-        val xapiResource = resourceProvider.provideXapiResourceForSession(session)
+        val xapiResource = resourceFactory.provideXapiResourceForSession(session)
 
         val nextSegment = pathSegments[ENDPOINT_SEGMENT_INDEX + 1]
 

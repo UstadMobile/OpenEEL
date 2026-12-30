@@ -11,9 +11,9 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
-import org.openeel.lib.ipc.messagebridge.IpcMessageBridgeWhatFlags
 import org.openeel.lib.dataloadstate.ext.toPrettyString
-import org.openeel.lib.xapi.XapiResourceProvider
+import org.openeel.lib.ipc.messagebridge.IpcMessageBridgeWhatFlags
+import org.openeel.lib.xapi.XapiResourceFactory
 import org.openeel.lib.xapi.resources.ISingleDocumentParams
 import org.openeel.lib.xapi.resources.XapiDocumentResource
 import org.openeel.lib.xapi.resources.XapiResource
@@ -34,7 +34,7 @@ abstract class AbstractDocumentResourceIncomingHandler<
         SingleDocParams: ISingleDocumentParams,
         T: XapiDocumentResource<MultiDocParams, SingleDocParams>
 >(
-    private val xapiResourceProvider: XapiResourceProvider,
+    private val xapiResourceFactory: XapiResourceFactory,
     protected val json: Json,
     private val scope: CoroutineScope,
     private val executor: ExecutorService,
@@ -60,7 +60,7 @@ abstract class AbstractDocumentResourceIncomingHandler<
         val method = XapiIpcResourceAndMethod.fromArg2Int(msg.arg2).method
 
         val xapiResource = runBlocking {
-            xapiResourceProvider.provideResource(requestBundle)
+            xapiResourceFactory.provideResource(requestBundle)
         }
 
         val docResource = xapiResource.documentResource()

@@ -148,6 +148,7 @@ dependencies {
     implementation(projects.libXapiIpcServer)
     implementation(projects.libDatalayerRepository)
     implementation(libs.openeel.xapi.http.client)
+    implementation(libs.openeel.xapi.repository)
     implementation(projects.libDirectoryKeycloak)
     implementation(projects.libDirectoryOpeneelHttpClient)
     implementation(projects.libPrimarykeygen)

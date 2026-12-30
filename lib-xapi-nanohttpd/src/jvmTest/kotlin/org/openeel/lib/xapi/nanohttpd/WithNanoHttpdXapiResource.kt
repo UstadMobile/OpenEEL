@@ -33,7 +33,7 @@ suspend fun withNanoHttpdXapiResource(
         val app = XapiNanoHttpdApp(
             port = port,
             json = json,
-            xapiResourceProvider = { _, _ ->
+            xapiResourceFactory = { _, _ ->
                 xapiResource
             },
         ).also {

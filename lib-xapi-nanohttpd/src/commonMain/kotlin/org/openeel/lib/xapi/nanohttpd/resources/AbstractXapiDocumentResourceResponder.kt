@@ -7,7 +7,7 @@ import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
 import org.openeel.lib.dataloadstate.DataLoadParams
-import org.openeel.lib.xapi.XapiResourceProvider
+import org.openeel.lib.xapi.XapiResourceFactory
 import org.openeel.lib.xapi.nanohttpd.NanoHttpdXapiResponder
 import org.openeel.lib.xapi.nanohttpd.ext.addXapiCORSHeaders
 import org.openeel.lib.xapi.nanohttpd.ext.bodyAsXapiDocument
@@ -27,7 +27,7 @@ abstract class AbstractXapiDocumentResourceResponder<
         T: XapiDocumentResource<MultiDocParams, SingleDocParams>
 >
 (
-    private val resourceProvider: XapiResourceProvider,
+    private val resourceFactory: XapiResourceFactory,
     private val json: Json,
 ): NanoHttpdXapiResponder {
 
@@ -43,7 +43,7 @@ abstract class AbstractXapiDocumentResourceResponder<
         session: ParsedIHTTPSession,
         pathSegments: List<String>
     ): Response {
-        val xapiResource = resourceProvider.provideXapiResourceForSession(session)
+        val xapiResource = resourceFactory.provideXapiResourceForSession(session)
 
         val response = when(session.method) {
             NanoHTTPD.Method.GET -> {
@@ -98,7 +98,7 @@ abstract class AbstractXapiDocumentResourceResponder<
 
             else -> {
                 newFixedLengthResponse(
-                    NanoHTTPD.Response.Status.METHOD_NOT_ALLOWED,
+                    Response.Status.METHOD_NOT_ALLOWED,
                     NanoHTTPD.MIME_PLAINTEXT,
                     "Method not allowed"
                 )

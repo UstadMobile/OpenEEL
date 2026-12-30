@@ -25,7 +25,7 @@ uri-kmp = "0.0.21"
 kotlinx-date-time = "0.8.0"
 openeel-common-serializers = "1.0.0"
 openeel-opds-model = "1.0.0"
-openeel-kotlin-xapi = "0.1.4"
+openeel-kotlin-xapi = "0.1.7b"
 openeel-thriftyhttp = "0.1.0"
 okhttp = "5.4.0"
 jsoup = "1.23.1"
@@ -143,6 +143,7 @@ openeel-xapi-http-client = { module = "org.openeel.kotlinxapi:lib-xapi-http-clie
 openeel-xapi-ktor-server = { module = "org.openeel.kotlinxapi:lib-xapi-ktor-server", version.ref = "openeel-kotlin-xapi" }
 openeel-xapi-test = { module = "org.openeel.kotlinxapi:lib-xapi-test", version.ref = "openeel-kotlin-xapi" }
 openeel-xapi-roomdb = { module = "org.openeel.kotlinxapi:lib-xapi-roomdb", version.ref = "openeel-kotlin-xapi" }
+openeel-xapi-repository = { module = "org.openeel.kotlinxapi:lib-xapi-repository", version.ref = "openeel-kotlin-xapi" }
 openeel-thriftyhttp-cache = { module = "org.openeel.thriftyhttp:lib-cache", version.ref = "openeel-thriftyhttp" }
 openeel-thriftyhttp-ihttp-core = { module = "org.openeel.thriftyhttp:lib-ihttp-core", version.ref = "openeel-thriftyhttp" }
 openeel-thriftyhttp-ihttp-iostreams = { module = "org.openeel.thriftyhttp:lib-ihttp-iostreams", version.ref = "openeel-thriftyhttp" }

@@ -14,10 +14,9 @@ import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
 import net.thauvin.erik.urlencoder.UrlEncoderUtil
 import org.openeel.lib.ipc.messagebridge.IpcMessageBridgeWhatFlags
-import org.openeel.lib.dataloadstate.DataLoadParams
 import org.openeel.lib.dataloadstate.ext.toPrettyString
 import org.openeel.lib.xapi.OpenEelXapiConstants
-import org.openeel.lib.xapi.XapiResourceProvider
+import org.openeel.lib.xapi.XapiResourceFactory
 import org.openeel.lib.xapi.exceptions.XapiException
 import org.openeel.lib.xapi.ext.asAssignmentRecipeStmtIfIdNotNull
 import org.openeel.lib.xapi.model.XapiStatement
@@ -40,7 +39,7 @@ import kotlin.collections.set
 import kotlin.uuid.Uuid
 
 class StatementsResourceIncomingHandler(
-    private val xapiResourceProvider: XapiResourceProvider,
+    private val resourceFactory: XapiResourceFactory,
     private val json: Json,
     private val scope: CoroutineScope,
 ): XapiIpcResourceIncomingHandler {
@@ -90,7 +89,7 @@ class StatementsResourceIncomingHandler(
         val incomingMessageId = msg.arg1
 
         val xapiResource = runBlocking {
-            xapiResourceProvider.provideResource(
+            resourceFactory.provideResource(
                 bundle = dataBundle,
                 endpoint = scopeEndpoint,
             )

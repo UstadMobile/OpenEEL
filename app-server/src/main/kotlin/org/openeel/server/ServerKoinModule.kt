@@ -489,10 +489,12 @@ fun serverKoinModule(
         }
 
         factory<XapiResource> {
+            val numberMapper = get<UidNumberMapper>()
+
             XapiResourcePermissionManager(
                 resource = XapiResourceDb(
                     xapiDb = get(),
-                    uidNumberMapper = get(),
+                    uidNumberMapper = { numberMapper(it) },
                     json = get(),
                 ),
                 policy = get(),

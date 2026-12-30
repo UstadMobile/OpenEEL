@@ -4,16 +4,20 @@ import io.ktor.http.Url
 import io.ktor.util.decodeBase64String
 import org.koin.core.component.KoinComponent
 import org.openeel.datalayer.AuthenticatedUserPrincipalId
+import org.openeel.lib.xapi.XapiResourceFactory
 import org.openeel.lib.xapi.roomdb.XapiDatabase
-import org.openeel.lib.xapi.XapiResourceProvider
 import org.openeel.lib.xapi.exceptions.XapiException
 import org.openeel.lib.xapi.resources.XapiResource
 import org.openeel.shared.util.di.UserAccountScopeId
 import org.openeel.shared.util.di.SchoolDirectoryEntryScopeId
 
-class XapiResourceProviderAndroid: XapiResourceProvider, KoinComponent {
+/**
+ * [XapiResourceFactory] used to provide XapiResource for the XapiNanoHttpd server and
+ * XapiIpcService for compatible apps (which use basic authorization).
+ */
+class ExternalAppsXapiResourceFactory: XapiResourceFactory, KoinComponent {
 
-    override suspend fun provideXapiResource(
+    override suspend fun getXapiResource(
         endpoint: Url,
         authentication: String?,
     ): XapiResource {

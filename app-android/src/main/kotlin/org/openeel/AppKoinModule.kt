@@ -106,8 +106,7 @@ import org.openeel.datalayer.repository.school.qrbadge.EnqueueSavePersonQrBadgeU
 import org.openeel.datalayer.repository.school.qrbadge.SavePersonQrBadgeUseCase
 import org.openeel.datalayer.repository.school.writequeue.DrainRemoteWriteQueueUseCase
 import org.openeel.datalayer.repository.school.writequeue.EnqueueDrainRemoteWriteQueueUseCaseAndroidImpl
-import org.openeel.datalayer.repository.school.writequeue.EnqueueDrainXapiRemoteWriteQueueUseCaseAndroidImpl
-import org.openeel.datalayer.repository.school.xapi.XapiResourceRepository
+import org.openeel.lib.xapi.repository.XapiResourceRepository
 import org.openeel.datalayer.respect.model.KeycloakDirectoryConfig
 import org.openeel.datalayer.respect.model.OpenEELDirectoryConfig
 import org.openeel.datalayer.respect.model.SchoolDirectoryEntry
@@ -134,12 +133,12 @@ import org.openeel.lib.directory.keycloak.KeycloakPersonDirectoryResource
 import org.openeel.lib.directory.openeel.http.OpenEelDirectoryHttpClient
 import org.openeel.lib.directory.resources.PersonDirectoryResource
 import org.openeel.lib.primarykeygen.PrimaryKeyGenerator
-import org.openeel.lib.xapi.XapiResourceProvider
 import org.openeel.lib.xapi.auth.GetXapiAuthorityActorUseCase
 import org.openeel.lib.xapi.nanohttpd.XapiNanoHttpdApp
 import org.openeel.lib.xapi.remotewritequeue.DrainXapiRemoteWriteQueueUseCase
 import org.openeel.lib.xapi.remotewritequeue.EnqueueDrainXapiRemoteWriteQueueUseCase
 import org.openeel.lib.xapi.remotewritequeue.XapiRemoteWriteQueue
+import org.openeel.lib.xapi.repository.writequeue.EnqueueDrainXapiRemoteWriteQueueUseCaseAndroidImpl
 import org.openeel.lib.xapi.resources.XapiResource
 import org.openeel.lib.xapi.resources.local.XapiResourceLocal
 import org.openeel.libutil.ext.sanitizedForFilename
@@ -281,7 +280,7 @@ import org.openeel.shared.domain.usagereporting.GetUsageReportingEnabledUseCaseA
 import org.openeel.shared.domain.usagereporting.SetUsageReportingEnabledUseCase
 import org.openeel.shared.domain.usagereporting.SetUsageReportingEnabledUseCaseAndroid
 import org.openeel.shared.domain.validateemail.ValidateEmailUseCase
-import org.openeel.shared.domain.xapi.xapinanohttpd.XapiResourceProviderAndroid
+import org.openeel.shared.domain.xapi.xapinanohttpd.ExternalAppsXapiResourceFactory
 import org.openeel.shared.navigation.NavResultReturner
 import org.openeel.shared.navigation.NavResultReturnerImpl
 import org.openeel.shared.util.di.SchoolDirectoryEntryScopeId
@@ -883,7 +882,7 @@ val appKoinModule = module {
         XapiNanoHttpdApp(
             port = 0,
             json = get(),
-            xapiResourceProvider = get(),
+            xapiResourceFactory = get<ExternalAppsXapiResourceFactory>(),
         ).also { nanoHttpdApp ->
             GlobalScope.launch(Dispatchers.IO) {
                 nanoHttpdApp.start()
@@ -892,8 +891,8 @@ val appKoinModule = module {
         }
     }
 
-    single<XapiResourceProvider> {
-        XapiResourceProviderAndroid()
+    single<ExternalAppsXapiResourceFactory> {
+        ExternalAppsXapiResourceFactory()
     }
 
     single<GetXapiActivityForPublicationUseCase> {
@@ -1254,10 +1253,14 @@ val appKoinModule = module {
         }
 
         scoped<EnqueueDrainXapiRemoteWriteQueueUseCase> {
+            get<UserAccountSchoolScopeLink>()
+            val accountScopeId = UserAccountScopeId.parse(id)
+
             EnqueueDrainXapiRemoteWriteQueueUseCaseAndroidImpl(
                 context = androidContext().applicationContext,
-                scopeId = id,
-                scopeClass = UserAccount::class,
+                endpointUrl = accountScopeId.schoolUrl,
+                accountUid = accountScopeId.accountPrincipalId?.guid ?: "anonymous",
+                authorization = { id },
             )
         }
 
@@ -1291,10 +1294,11 @@ val appKoinModule = module {
 
         scoped<XapiResourceLocal> {
             get<UserAccountSchoolScopeLink>()
+            val numberMapper = get<UidNumberMapper>()
 
             XapiResourceDb(
                 xapiDb = get(),
-                uidNumberMapper = get(),
+                uidNumberMapper = { numberMapper(it) },
                 json = get(),
             )
         }

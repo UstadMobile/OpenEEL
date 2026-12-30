@@ -9,7 +9,6 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.http.etag
 import io.ktor.http.fromHttpToGmtDate
 import io.ktor.http.isSuccess
-import io.ktor.http.lastModified
 import io.ktor.util.reflect.TypeInfo
 import org.openeel.lib.dataloadstate.DataErrorResult
 import org.openeel.lib.dataloadstate.DataLoadMetaInfo
@@ -17,11 +16,8 @@ import org.openeel.lib.dataloadstate.DataLoadState
 import org.openeel.lib.dataloadstate.DataReadyState
 import org.openeel.lib.dataloadstate.NoDataLoadedState
 import org.openeel.lib.dataloadstate.throwable.HttpErrorResponseException
-import org.openeel.lib.dataloadstate.throwable.withHttpStatus
-import org.openeel.lib.xapi.exceptions.XapiException
 import org.openeel.lib.xapi.model.XapiDocument
 import org.openeel.lib.xapi.model.XapiDocumentByteArrayImpl
-import kotlin.time.Instant
 
 fun HttpResponse.dataLoadMetaInfo(
     validationInfoKey: Long = 0
