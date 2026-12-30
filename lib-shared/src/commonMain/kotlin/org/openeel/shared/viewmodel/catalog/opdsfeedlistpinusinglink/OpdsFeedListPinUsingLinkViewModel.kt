@@ -10,7 +10,7 @@ import org.koin.core.component.inject
 import org.koin.core.scope.Scope
 import org.openeel.lib.dataloadstate.DataLoadParams
 import org.openeel.lib.dataloadstate.DataReadyState
-import org.openeel.datalayer.school.opds.OpdsFeedDataSource
+import org.openeel.lib.webpub.resources.OpdsFeedDataSource
 import org.openeel.lib.xapi.OpenEelXapiConstants
 import org.openeel.shared.domain.account.AppAccountManager
 import org.openeel.shared.domain.catalog.PinOpdsFeedUseCase

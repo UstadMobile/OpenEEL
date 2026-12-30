@@ -22,7 +22,7 @@ import org.koin.core.component.KoinScopeComponent
 import org.koin.core.component.inject
 import org.koin.core.scope.Scope
 import org.openeel.datalayer.db.school.ext.isAdminOrTeacher
-import org.openeel.datalayer.school.opds.OpdsPublicationDataSource
+import org.openeel.lib.webpub.resources.OpdsPublicationDataSource
 import org.openeel.lib.dataloadstate.DataLoadParams
 import org.openeel.lib.dataloadstate.DataLoadState
 import org.openeel.lib.dataloadstate.DataLoadingState
@@ -62,7 +62,7 @@ import org.openeel.shared.viewmodel.catalog.PublicationsSelection
 
 /**
  * @property url the url where [Publication] data is actually loaded from. When displaying the
- *           "preview" [Publication] as per [org.openeel.datalayer.school.opds.OpdsPublicationDataSource.getByUrl]
+ *           "preview" [Publication] as per [org.openeel.lib.webpub.resources.OpdsPublicationDataSource.getByUrl]
  *           the url could be the Url of the OpdsFeed the user navigated from.
  */
 data class PublicationDetailUiState(

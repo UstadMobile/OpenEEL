@@ -4,7 +4,7 @@ import io.ktor.http.Url
 import kotlinx.coroutines.flow.Flow
 import org.openeel.lib.dataloadstate.ext.copyToValidateOnRemote
 import org.openeel.lib.dataloadstate.ext.asRepoFlow
-import org.openeel.datalayer.school.opds.OpdsFeedDataSource
+import org.openeel.lib.webpub.resources.OpdsFeedDataSource
 import org.openeel.datalayer.school.opds.OpdsFeedDataSourceLocal
 import org.openeel.lib.dataloadstate.DataLoadParams
 import org.openeel.lib.dataloadstate.DataLoadState

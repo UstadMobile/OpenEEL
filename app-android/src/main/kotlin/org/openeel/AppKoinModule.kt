@@ -113,9 +113,9 @@ import org.openeel.datalayer.respect.model.SchoolDirectoryEntry
 import org.openeel.datalayer.school.domain.CheckPersonPermissionUseCase
 import org.openeel.datalayer.school.domain.GetWritableRolesListUseCase
 import org.openeel.datalayer.school.domain.GetWritableRolesListUseCaseImpl
-import org.openeel.datalayer.school.opds.OpdsFeedDataSource
+import org.openeel.lib.webpub.resources.OpdsFeedDataSource
 import org.openeel.datalayer.school.opds.OpdsFeedDataSourceLocal
-import org.openeel.datalayer.school.opds.OpdsPublicationDataSource
+import org.openeel.lib.webpub.resources.OpdsPublicationDataSource
 import org.openeel.datalayer.school.opds.OpdsPublicationDataSourceLocal
 import org.openeel.datalayer.school.opds.crawlpublications.CrawlPublicationCollectionsUseCase
 import org.openeel.datalayer.school.opds.crawlpublications.CrawlPublicationQueue

@@ -6,7 +6,7 @@ import kotlinx.coroutines.flow.Flow
 import org.openeel.datalayer.ext.getAsDataLoadState
 import org.openeel.datalayer.ext.getDataLoadResultAsFlow
 import org.openeel.datalayer.http.ext.useRetryOnExceptionOrServerErrors
-import org.openeel.datalayer.school.opds.OpdsFeedDataSource
+import org.openeel.lib.webpub.resources.OpdsFeedDataSource
 import org.openeel.lib.dataloadstate.DataLoadParams
 import org.openeel.lib.dataloadstate.DataLoadState
 import org.openeel.lib.opds.model.OpdsFeed

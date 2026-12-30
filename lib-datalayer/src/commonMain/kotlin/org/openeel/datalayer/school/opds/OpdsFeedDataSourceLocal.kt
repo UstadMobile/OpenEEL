@@ -6,6 +6,7 @@ import org.openeel.lib.dataloadstate.DataReadyState
 import org.openeel.datalayer.networkvalidation.BaseDataSourceValidationHelper
 import org.openeel.datalayer.school.model.composites.OpdsSearchResult
 import org.openeel.lib.opds.model.OpdsFeed
+import org.openeel.lib.webpub.resources.OpdsFeedDataSource
 
 interface OpdsFeedDataSourceLocal: OpdsFeedDataSource, BaseDataSourceValidationHelper {
 

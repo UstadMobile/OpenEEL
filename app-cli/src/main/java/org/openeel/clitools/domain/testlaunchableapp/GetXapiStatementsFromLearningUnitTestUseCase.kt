@@ -1,7 +1,7 @@
 package org.openeel.clitools.domain.testlaunchableapp
 
 import io.ktor.http.Url
-import org.openeel.datalayer.school.opds.OpdsPublicationDataSource
+import org.openeel.lib.webpub.resources.OpdsPublicationDataSource
 import org.openeel.lib.dataloadstate.DataLoadParams
 import org.openeel.lib.dataloadstate.ext.dataOrNull
 import org.openeel.lib.xapi.model.XapiStatementResult

@@ -19,7 +19,7 @@ import org.mockito.kotlin.verifyBlocking
 import org.mockito.kotlin.verifyNoMoreInteractions
 import org.openeel.datalayer.db.SchoolDatabase
 import org.openeel.datalayer.db.school.opds.crawlpublications.CrawlPublicationQueueDbImpl
-import org.openeel.datalayer.school.opds.OpdsFeedDataSource
+import org.openeel.lib.webpub.resources.OpdsFeedDataSource
 import org.openeel.lib.dataloadstate.DataErrorResult
 import org.openeel.lib.dataloadstate.DataReadyState
 import org.openeel.lib.dataloadstate.NoDataLoadedState
@@ -45,7 +45,7 @@ import kotlin.time.Duration.Companion.seconds
  * Test [CrawlPublicationCollectionsUseCase]. Use a real CrawlPublicationQueueDbImpl for the
  * CrawlPublicationQueue because its easier to use the real one than mocking it.
  *
- * Use a mock [org.openeel.datalayer.school.opds.OpdsFeedDataSource] to simulate different scenarios.
+ * Use a mock [org.openeel.lib.webpub.resources.OpdsFeedDataSource] to simulate different scenarios.
  */
 class CrawlPublicationCollectionsUseCaseTest {
 
@@ -54,7 +54,7 @@ class CrawlPublicationCollectionsUseCaseTest {
     val temporaryFolder: TemporaryFolder = TemporaryFolder()
 
     /**
-     * Using a Mock [org.openeel.datalayer.school.opds.OpdsFeedDataSource] that simulates a situation
+     * Using a Mock [org.openeel.lib.webpub.resources.OpdsFeedDataSource] that simulates a situation
      * where:
      * baseUrl/collection.json returns an OpdsFeed with a list of 10 subfeeds baseUrl/(gradeNum)/index.json
      *

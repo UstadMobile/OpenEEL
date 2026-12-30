@@ -29,7 +29,7 @@ import org.openeel.lib.dataloadstate.ext.isReadyAndSettled
 import org.openeel.lib.dataloadstate.ext.map
 import org.openeel.lib.directory.OpenEelDirectory
 import org.openeel.lib.opds.model.Publication
-import org.openeel.datalayer.school.opds.OpdsPublicationDataSource
+import org.openeel.lib.webpub.resources.OpdsPublicationDataSource
 import org.openeel.lib.xapi.ext.addActivitiesToContextActivitiesGrouping
 import org.openeel.lib.xapi.ext.mostRecentByTimestampOrNull
 import org.openeel.lib.xapi.ext.objectActivityNameOrNull

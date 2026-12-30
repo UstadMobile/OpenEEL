@@ -92,9 +92,9 @@ class OpenEelApp : Application(), SingletonImageLoader.Factory,
 
     override fun getWorkerXapiResource(
         endpoint: Url,
-        auth: String?
+        authentication: String?
     ): XapiResource {
-        return auth?.let { auth ->
+        return authentication?.let { auth ->
             getKoin().getOrCreateScope<UserAccount>(auth).get()
         } ?: throw IllegalArgumentException("Auth required for scopeId")
     }

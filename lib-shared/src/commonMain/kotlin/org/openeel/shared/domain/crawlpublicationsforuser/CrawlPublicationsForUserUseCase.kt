@@ -2,7 +2,7 @@ package org.openeel.shared.domain.crawlpublicationsforuser
 
 import io.github.aakira.napier.Napier
 import io.ktor.http.Url
-import org.openeel.datalayer.school.opds.OpdsPublicationDataSource
+import org.openeel.lib.webpub.resources.OpdsPublicationDataSource
 import org.openeel.datalayer.school.opds.crawlpublications.EnqueueCrawlPublicationCollectionUseCase
 import org.openeel.lib.dataloadstate.DataLoadParams
 import org.openeel.lib.dataloadstate.ext.dataOrNull
