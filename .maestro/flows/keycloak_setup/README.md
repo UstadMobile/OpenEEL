@@ -33,7 +33,6 @@ quay.io/keycloak/keycloak:26.8.2 start-dev
 ```
 
 Where admin/secret are the Keycloak admin username/password.
-Wait until `http://192.168.0.167:8160` opens in a browser.
 
 **2. Run maestro test command to set realm and client**
 
