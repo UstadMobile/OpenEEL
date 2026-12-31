@@ -49,7 +49,7 @@ kotlin {
         }
 
         jvmTest.dependencies {
-            implementation(projects.libXapiTest)
+            implementation(libs.openeel.xapi.test)
             implementation(libs.androidx.sqlite.bundled)
             implementation(projects.libTestResources)
         }

@@ -1,7 +1,6 @@
 package org.openeel.shared.domain.bookmark
 
 import io.ktor.http.Url
-import org.openeel.datalayer.SchoolDataSource
 import org.openeel.lib.opds.model.LangMap
 import org.openeel.lib.opds.model.toStringMap
 import org.openeel.lib.xapi.OpenEelXapiConstants
@@ -12,6 +11,7 @@ import org.openeel.lib.xapi.model.XapiContext
 import org.openeel.lib.xapi.model.XapiContextActivities
 import org.openeel.lib.xapi.model.XapiStatement
 import org.openeel.lib.xapi.model.XapiVerb
+import org.openeel.lib.xapi.resources.XapiResource
 
 /**
  * Add a bookmark for a learning unit (Opds Publication) or collection (OpdsFeed - not yet in use).
@@ -22,7 +22,7 @@ import org.openeel.lib.xapi.model.XapiVerb
  * feed).
  */
 class AddBookmarkUseCase(
-    private val schoolDataSource: SchoolDataSource,
+    private val xapiResource: XapiResource,
 ) {
 
     /**
@@ -35,7 +35,7 @@ class AddBookmarkUseCase(
         url: Url,
         title: LangMap? = null,
     ) {
-        schoolDataSource.xapiResource.statements.post(
+        xapiResource.statements.post(
             listOf(
                 XapiStatement(
                     actor = agent,

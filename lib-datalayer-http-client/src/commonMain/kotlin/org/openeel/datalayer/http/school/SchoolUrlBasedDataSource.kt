@@ -4,7 +4,7 @@ import io.ktor.http.Url
 import org.openeel.datalayer.schooldirectory.SchoolDirectoryEntryResource
 
 /**
- * Interface for http SchoolDataSources. This is used by various school-scope HTTP datasources.
+ * Interface for school-scope HTTP data sources.
  *
  * Getting the URL for a particular endpoint (e.g. Respect extensions, xAPI, etc) is itself
  * asynchronous because this requires loading the SchoolDirectoryEntry from the database and/or

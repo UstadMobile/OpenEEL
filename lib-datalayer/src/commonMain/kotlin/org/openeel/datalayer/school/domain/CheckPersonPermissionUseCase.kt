@@ -4,8 +4,7 @@ import org.openeel.lib.directory.model.PermissionFlags
 import org.openeel.lib.directory.model.PersonRoleEnum
 
 /**
- * The CheckPersonUseCase is bound (scoped) to a specified authenticated person (the same as the
- * SchoolDataSource itself).
+ * The CheckPersonUseCase is bound (scoped) to a specified authenticated person.
  */
 interface CheckPersonPermissionUseCase {
 

@@ -14,17 +14,18 @@ import kotlinx.coroutines.launch
 import org.koin.core.component.KoinScopeComponent
 import org.koin.core.component.inject
 import org.koin.core.scope.Scope
-import org.openeel.datalayer.SchoolDataSource
 import org.openeel.datalayer.db.school.ext.fullName
 import org.openeel.datalayer.db.school.ext.isAdminOrTeacher
 import org.openeel.datalayer.db.school.ext.isStudent
 import org.openeel.datalayer.school.ext.asXapiAgent
+import org.openeel.lib.webpub.resources.OpdsPublicationDataSource
 import org.openeel.lib.dataloadstate.DataLoadParams
 import org.openeel.lib.dataloadstate.DataLoadState
 import org.openeel.lib.dataloadstate.DataLoadingState
 import org.openeel.lib.dataloadstate.ext.dataOrNull
 import org.openeel.lib.opds.model.Publication
 import org.openeel.lib.xapi.model.AssignmentSummary
+import org.openeel.lib.xapi.resources.XapiResource
 import org.openeel.shared.domain.account.AppAccountManager
 import org.openeel.shared.generated.resources.Res
 import org.openeel.shared.generated.resources.assignment
@@ -70,7 +71,8 @@ class AssignmentListViewModel(
 
     override val scope: Scope = accountManager.requireActiveAccountScope()
 
-    private val schoolDataSource: SchoolDataSource by inject()
+    private val opdsPublicationDataSource: OpdsPublicationDataSource by inject()
+    private val xapiResource: XapiResource by inject()
 
     private val _uiState = MutableStateFlow(AssignmentListUiState())
 
@@ -114,7 +116,7 @@ class AssignmentListViewModel(
                 }
 
                 val selectedStudent = selectedAcct?.person?.takeIf { it.isStudent() }
-                schoolDataSource.xapiResource.statements.getAssignmentListAsFlow(
+                xapiResource.statements.getAssignmentListAsFlow(
                     dataLoadParams = DataLoadParams(),
                     studentAgent = selectedStudent?.asXapiAgent(schoolUrl)
                 ).collectLatest { assignmentSummaries ->
@@ -153,7 +155,7 @@ class AssignmentListViewModel(
     }
 
     fun learningUnitInfoFlowFor(url: Url): Flow<DataLoadState<Publication>> {
-        return schoolDataSource.opdsPublicationDataSource.getByUrlAsFlow(
+        return opdsPublicationDataSource.getByUrlAsFlow(
             url = url, params = DataLoadParams(), null, null
         )
     }

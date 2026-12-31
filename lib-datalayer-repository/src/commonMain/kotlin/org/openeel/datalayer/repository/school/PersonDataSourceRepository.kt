@@ -2,18 +2,19 @@ package org.openeel.datalayer.repository.school
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.onEach
+import org.openeel.datalayer.ext.updateFromRemoteListIfNeeded
+import org.openeel.datalayer.networkvalidation.ExtendedDataSourceValidationHelper
+import org.openeel.datalayer.repository.ext.shouldMakeNetworkRequest
+import org.openeel.datalayer.school.writequeue.RemoteWriteQueue
+import org.openeel.datalayer.school.writequeue.WriteQueueItem
+import org.openeel.datalayer.shared.RepositoryModelDataSource
 import org.openeel.lib.dataloadstate.DataLoadParams
 import org.openeel.lib.dataloadstate.DataLoadState
 import org.openeel.lib.dataloadstate.DataReadyState
 import org.openeel.lib.dataloadstate.ext.combineWithRemote
-import org.openeel.datalayer.ext.updateFromRemoteListIfNeeded
-import org.openeel.datalayer.networkvalidation.ExtendedDataSourceValidationHelper
-import org.openeel.lib.directory.resources.PersonDirectoryResourceLocal
 import org.openeel.lib.directory.model.Person
-import org.openeel.datalayer.school.writequeue.RemoteWriteQueue
-import org.openeel.datalayer.school.writequeue.WriteQueueItem
 import org.openeel.lib.directory.resources.PersonDirectoryResource
-import org.openeel.datalayer.shared.RepositoryModelDataSource
+import org.openeel.lib.directory.resources.PersonDirectoryResourceLocal
 import org.openeel.libutil.util.time.systemTimeInMillis
 
 class PersonDataSourceRepository(
@@ -42,17 +43,17 @@ class PersonDataSourceRepository(
         loadParams: DataLoadParams,
         params: PersonDirectoryResource.GetListParams,
     ): DataLoadState<List<Person>> {
-        if(loadParams.onlyIfCached) {
-            return local.list(loadParams, params)
-        }
+        return if(loadParams.shouldMakeNetworkRequest()) {
+            val remote = remote.list(loadParams, params)
+            if(remote is DataReadyState) {
+                local.updateLocal(remote.data)
+                validationHelper.updateValidationInfo(remote.metaInfo)
+            }
 
-        val remote = remote.list(loadParams, params)
-        if(remote is DataReadyState) {
-            local.updateLocal(remote.data)
-            validationHelper.updateValidationInfo(remote.metaInfo)
+            local.list(loadParams, params).combineWithRemote(remote)
+        }else {
+            local.list(loadParams, params)
         }
-
-        return local.list(loadParams, params).combineWithRemote(remote)
     }
 
     override suspend fun store(list: List<Person>) {

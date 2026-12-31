@@ -8,9 +8,9 @@ import kotlinx.coroutines.flow.update
 import org.koin.core.component.KoinScopeComponent
 import org.koin.core.component.inject
 import org.koin.core.scope.Scope
-import org.openeel.datalayer.SchoolDataSource
 import org.openeel.lib.dataloadstate.DataLoadParams
 import org.openeel.lib.dataloadstate.DataReadyState
+import org.openeel.lib.webpub.resources.OpdsFeedDataSource
 import org.openeel.lib.xapi.OpenEelXapiConstants
 import org.openeel.shared.domain.account.AppAccountManager
 import org.openeel.shared.domain.catalog.PinOpdsFeedUseCase
@@ -41,7 +41,7 @@ class OpdsFeedListPinUsingLinkViewModel(
 
     private val pinOpdsFeedUseCase: PinOpdsFeedUseCase by inject()
 
-    private val schoolDataSource: SchoolDataSource by inject()
+    private val opdsFeedDataSource: OpdsFeedDataSource by inject()
 
     private val _uiState = MutableStateFlow(OpdsFeedListPinUsingLinkUiState())
 
@@ -80,7 +80,7 @@ class OpdsFeedListPinUsingLinkViewModel(
             }
         ) {
             val url = Url(linkUrlStr)
-            val feedResult = schoolDataSource.opdsFeedDataSource.getByUrl(
+            val feedResult = opdsFeedDataSource.getByUrl(
                 url = url,
                 params = DataLoadParams(),
             )

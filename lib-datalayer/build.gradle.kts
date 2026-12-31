@@ -29,6 +29,7 @@ kotlin {
             api(libs.openeel.thriftyhttp.xxhash)
             api(projects.libCredentials)
             api(libs.openeel.opds.model)
+            api(libs.openeel.webpub.resources)
             api(libs.openeel.xapi.core)
             api(libs.openeel.common.serializers)
             api(projects.libUtil)
@@ -59,7 +60,7 @@ kotlin {
         jvmTest.dependencies {
             implementation(projects.libDatalayerDb)
             implementation(projects.libTestResources)
-            implementation(projects.libXapiTest)
+            implementation(libs.openeel.xapi.test)
             implementation(libs.junit)
             implementation(libs.mockito.kotlin)
             implementation(libs.androidx.room.runtime)

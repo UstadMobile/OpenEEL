@@ -2,19 +2,19 @@ package org.openeel.lib.xapi.nanohttpd.resources
 
 import fi.iki.elonen.NanoHTTPD
 import kotlinx.serialization.json.Json
-import org.openeel.lib.xapi.XapiResourceProvider
+import org.openeel.lib.xapi.XapiResourceFactory
 import org.openeel.lib.xapi.nanohttpd.ext.parametersAsKtorParams
 import org.openeel.lib.xapi.resources.XapiAgentProfileResource
 import org.openeel.lib.xapi.resources.XapiResource
 
 class XapiAgentProfileResourceResponder(
-    resourceProvider: XapiResourceProvider,
+    resourceFactory: XapiResourceFactory,
     private val json: Json,
 ) : AbstractXapiDocumentResourceResponder<
     XapiAgentProfileResource.MultiDocParams,
     XapiAgentProfileResource.SingleDocumentParams,
     XapiAgentProfileResource
->(resourceProvider, json) {
+>(resourceFactory, json) {
 
     override fun XapiResource.documentResource(): XapiAgentProfileResource = this.agentProfile
 

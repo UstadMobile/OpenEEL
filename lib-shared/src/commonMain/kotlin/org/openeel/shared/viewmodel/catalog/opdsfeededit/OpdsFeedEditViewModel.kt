@@ -14,7 +14,7 @@ import org.jetbrains.compose.resources.getString
 import org.koin.core.component.KoinScopeComponent
 import org.koin.core.component.inject
 import org.koin.core.scope.Scope
-import org.openeel.datalayer.SchoolDataSource
+import org.openeel.lib.webpub.resources.OpdsFeedDataSource
 import org.openeel.lib.dataloadstate.DataLoadParams
 import org.openeel.shared.domain.catalog.adaptfeedforcollections.MakePlaylistOpdsFeedUseCase
 import org.openeel.lib.dataloadstate.ext.dataOrNull
@@ -169,7 +169,7 @@ class OpdsFeedEditViewModel(
 
     override val scope: Scope = accountManager.requireActiveAccountScope()
 
-    private val schoolDataSource: SchoolDataSource by inject()
+    private val opdsFeedDataSource: OpdsFeedDataSource by inject()
     private val makePlaylistOpdsFeedUseCase: MakePlaylistOpdsFeedUseCase by inject()
 
     private val route: OpdsFeedEdit = savedStateHandle.toRoute()
@@ -220,7 +220,7 @@ class OpdsFeedEditViewModel(
                     json = json,
                     serializer = OpdsFeed.serializer(),
                     loadFn = { params ->
-                        schoolDataSource.opdsFeedDataSource.getByUrl(
+                        opdsFeedDataSource.getByUrl(
                             url = feedUrl,
                             params = params,
                         )
@@ -236,7 +236,7 @@ class OpdsFeedEditViewModel(
             }else {
                 val newFeed = makePlaylistOpdsFeedUseCase(
                     base = route.remixUrl?.let { remixUrl ->
-                        schoolDataSource.opdsFeedDataSource.getByUrl(
+                        opdsFeedDataSource.getByUrl(
                             url = remixUrl,
                             params = DataLoadParams()
                         ).dataOrNull()?.resolve(remixUrl)?.let { remixedFeed ->

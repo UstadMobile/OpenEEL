@@ -1,4 +1,4 @@
-# RESPECT lib-datalayer-repository guide
+# lib-datalayer-repository guide
 
 This file provides guidance for AI agents working with code in this
 module. Always follow the repository guidelines in [../AGENTS.md](../AGENTS.md).

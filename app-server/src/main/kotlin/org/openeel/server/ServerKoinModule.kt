@@ -20,8 +20,6 @@ import org.koin.dsl.module
 import org.openeel.credentials.passkey.request.DecodeUserHandleUseCase
 import org.openeel.credentials.passkey.request.GetPasskeyProviderInfoUseCase
 import org.openeel.datalayer.SchoolDirectoryDataSource
-import org.openeel.datalayer.SchoolDataSource
-import org.openeel.datalayer.SchoolDataSourceLocal
 import org.openeel.datalayer.SchoolDirectoryDataSourceLocal
 import org.openeel.datalayer.UidNumberMapper
 import org.openeel.lib.directory.OpenEelDirectory
@@ -30,13 +28,13 @@ import org.openeel.datalayer.db.APP_MIGRATION_8_9_SERVER
 import org.openeel.datalayer.db.SchoolDirectoryDataSourceDb
 import org.openeel.datalayer.db.SchoolDirectoryDatabase
 import org.openeel.datalayer.db.SchoolDatabase
-import org.openeel.datalayer.db.SchoolDataSourceDb
 import org.openeel.datalayer.db.OpenEelDirectoryDb
 import org.openeel.datalayer.db.addCommonMigrations
 import org.openeel.datalayer.db.school.domain.AddDefaultSchoolPermissionGrantsUseCase
 import org.openeel.datalayer.db.school.domain.CheckPersonPermissionUseCaseDbImpl
 import org.openeel.datalayer.db.school.domain.GetPermissionLastModifiedUseCaseDbImpl
-import org.openeel.datalayer.db.school.xapi.XapiResourceDb
+import org.openeel.lib.xapi.roomdb.XapiDatabase
+import org.openeel.lib.xapi.roomdb.XapiResourceDb
 import org.openeel.datalayer.db.schooldirectory.SchoolDirectoryResourceDb
 import org.openeel.datalayer.respect.model.SchoolDirectoryEntry
 import org.openeel.datalayer.school.domain.CheckPersonPermissionUseCase
@@ -44,8 +42,6 @@ import org.openeel.datalayer.school.domain.GetPermissionLastModifiedUseCase
 import org.openeel.datalayer.schooldirectory.SchoolDirectoryResourceLocal
 import org.openeel.datalayer.shared.XXHashUidNumberMapper
 import org.openeel.lib.primarykeygen.PrimaryKeyGenerator
-import org.openeel.lib.xapi.model.XapiAccount
-import org.openeel.lib.xapi.model.XapiAgent
 import org.openeel.lib.xapi.permissionmanager.XapiResourcePermissionManager
 import org.openeel.lib.xapi.permissionmanager.policy.XapiPolicy
 import org.openeel.lib.xapi.resources.XapiResource
@@ -315,6 +311,24 @@ fun serverKoinModule(
                 .build()
         }
 
+        scoped<XapiDatabase> {
+            val schoolPath: SchoolPath = get()
+            val appDb: SchoolDirectoryDatabase = get()
+            val xxHasher: XXStringHasher = get()
+
+            val schoolConfig = runBlocking {
+                appDb.getSchoolConfigEntityDao().findByUid(xxHasher.hash(schoolUrl().toString()))
+            } ?: throw IllegalStateException("School config not found for $id")
+
+            val schoolConfigFile = File(schoolPath.path.toString())
+            val schoolDbFile = schoolConfigFile.resolve(schoolConfig.dbUrl)
+            val xapiDbFile = File("${schoolDbFile.absolutePath}_xapi")
+
+            Room.databaseBuilder<XapiDatabase>(xapiDbFile.absolutePath)
+                .setDriver(BundledSQLiteDriver())
+                .build()
+        }
+
         scoped<ValidateAuthorizationUseCase> {
             ValidateAuthorizationUseCaseDbImpl(schoolDb = get())
         }
@@ -390,7 +404,7 @@ fun serverKoinModule(
                 schoolUrl = schoolScopeId.schoolUrl,
                 schoolPrimaryKeyGenerator = get(),
                 getTokenAndUserProfileUseCase = get(),
-                schoolDataSourceLocalProvider = { _, user ->
+                xapiResourceProvider = { _, user ->
                     accountScopeManager.getOrCreateAccountScope(user).get()
                 },
                 openEelDirectoryLocalProvider = { _, user ->
@@ -432,7 +446,7 @@ fun serverKoinModule(
      * AccountScope: as per the client, the Account Scope is linked to a parent School scope.
      *
      * All server-side dependencies in the account scope are "cheap" wrappers e.g. the
-     * SchoolDataSource wrapper (which is tied to a specific account guid) is kept in the
+     * XapiResource wrapper (which is tied to a specific account guid) is kept in the
      * [UserAccount] scope, but the SchoolDatabase which has the actual DB connection is kept
      * in the school scope.
      *
@@ -451,25 +465,6 @@ fun serverKoinModule(
                 schoolDb = get(),
                 uidNumberMapper = get(),
             )
-        }
-
-        factory<SchoolDataSourceLocal> {
-            val accountScopeId = UserAccountScopeId.parse(id)
-
-            SchoolDataSourceDb(
-                schoolDb = get(),
-                uidNumberMapper = get(),
-                authenticatedUser = accountScopeId.accountPrincipalId,
-                checkPersonPermissionUseCase = get(),
-                json = get(),
-                primaryKeyGenerator = get<SchoolPrimaryKeyGenerator>().primaryKeyGenerator,
-                defaultAppCatalogUrl = OpenEelServerBuildConfig.DEFAULT_APPLIST,
-                schoolUrl = accountScopeId.schoolUrl,
-            )
-        }
-
-        factory<SchoolDataSource> {
-            get<SchoolDataSourceLocal>()
         }
 
         factory<OpenEelDirectoryLocal> {
@@ -494,28 +489,13 @@ fun serverKoinModule(
         }
 
         factory<XapiResource> {
-            val accountScopeId = UserAccountScopeId.parse(id)
+            val numberMapper = get<UidNumberMapper>()
 
             XapiResourcePermissionManager(
                 resource = XapiResourceDb(
-                    schoolDb = get(),
-                    uidNumberMapper = get(),
+                    xapiDb = get(),
+                    uidNumberMapper = { numberMapper(it) },
                     json = get(),
-                    authenticatedUser = accountScopeId.accountPrincipalId,
-                    schoolUrl = accountScopeId.schoolUrl,
-                    getAuthenticatedXapiAgentsUseCase = {
-                        accountScopeId.accountPrincipalId?.let {
-                            listOf(
-                                XapiAgent(
-                                    name = it.guid,
-                                    account = XapiAccount(
-                                        homePage = accountScopeId.schoolUrl.toString(),
-                                        name = it.guid,
-                                    )
-                                )
-                            )
-                        }.orEmpty()
-                    }
                 ),
                 policy = get(),
             )
@@ -546,7 +526,7 @@ fun serverKoinModule(
 
             UpdateClazzStudentXapiGroupUseCase(
                 openEelDirectory = get(),
-                schoolDataSource = get(),
+                xapiResource = get(),
                 authenticatedUserPrincipalId = requireNotNull(accountScopeId.accountPrincipalId),
                 schoolUrl = accountScopeId.schoolUrl,
             )

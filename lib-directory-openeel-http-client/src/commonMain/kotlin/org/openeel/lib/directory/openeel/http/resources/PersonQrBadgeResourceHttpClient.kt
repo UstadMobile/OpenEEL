@@ -1,0 +1,88 @@
+package org.openeel.lib.directory.openeel.http.resources
+
+import io.ktor.client.HttpClient
+import io.ktor.client.request.HttpRequestBuilder
+import io.ktor.client.request.post
+import io.ktor.client.request.setBody
+import io.ktor.http.ContentType
+import io.ktor.http.URLBuilder
+import io.ktor.http.Url
+import io.ktor.http.contentType
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+import org.openeel.datalayer.ext.getAsDataLoadState
+import org.openeel.datalayer.ext.getDataLoadResultAsFlow
+import org.openeel.datalayer.http.ext.appendCommonListParams
+import org.openeel.datalayer.http.ext.appendIfNotNull
+import org.openeel.lib.dataloadstate.DataLoadParams
+import org.openeel.lib.dataloadstate.DataLoadState
+import org.openeel.lib.dataloadstate.ext.firstOrNotFound
+import org.openeel.lib.directory.model.PersonQrBadge
+import org.openeel.lib.directory.params.GetListCommonParams
+import org.openeel.lib.directory.resources.PersonQrBadgeResource
+import org.openeel.libutil.ext.appendEndpointSegments
+
+class PersonQrBadgeResourceHttpClient(
+    private val apiUrl: Url,
+    private val httpClient: HttpClient,
+    private val configureRequest: HttpRequestBuilder.() -> Unit,
+) : PersonQrBadgeResource {
+
+    private fun PersonQrBadgeResource.GetListParams.urlWithParams(): Url {
+        return URLBuilder(apiUrl.appendEndpointSegments(PersonQrBadgeResource.ENDPOINT_NAME)).apply {
+            parameters.appendCommonListParams(common)
+            parameters.appendIfNotNull(PersonQrBadgeResource.PARAM_QRCODE_URL, qrCodeUrl?.toString())
+        }.build()
+    }
+
+    override suspend fun listAll(
+        loadParams: DataLoadParams,
+        listParams: PersonQrBadgeResource.GetListParams
+    ): DataLoadState<List<PersonQrBadge>> {
+        return httpClient.getAsDataLoadState(
+            url = listParams.urlWithParams(),
+        ) {
+            configureRequest()
+        }
+    }
+
+    override fun listAllAsFlow(
+        loadParams: DataLoadParams,
+        listParams: PersonQrBadgeResource.GetListParams
+    ): Flow<DataLoadState<List<PersonQrBadge>>> {
+        return httpClient.getDataLoadResultAsFlow(
+            urlFn = { listParams.urlWithParams() },
+            dataLoadParams = loadParams,
+        ) {
+            configureRequest()
+        }
+    }
+
+    override fun findByGuidAsFlow(
+        loadParams: DataLoadParams,
+        guid: String
+    ): Flow<DataLoadState<PersonQrBadge>> {
+        return httpClient.getDataLoadResultAsFlow<List<PersonQrBadge>>(
+            urlFn = {
+                PersonQrBadgeResource.GetListParams(
+                    GetListCommonParams(guid = guid)
+                ).urlWithParams()
+            },
+            dataLoadParams = DataLoadParams()
+        ) {
+            configureRequest()
+        }.map {
+            it.firstOrNotFound()
+        }
+    }
+
+    override suspend fun store(list: List<PersonQrBadge>) {
+        httpClient.post(
+            apiUrl.appendEndpointSegments(PersonQrBadgeResource.ENDPOINT_NAME)
+        ) {
+            configureRequest()
+            contentType(ContentType.Application.Json)
+            setBody(list)
+        }
+    }
+}

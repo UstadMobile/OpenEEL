@@ -5,6 +5,9 @@ import io.ktor.client.request.bearerAuth
 import io.ktor.client.request.get
 import io.ktor.http.URLBuilder
 import io.ktor.http.appendPathSegments
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonPrimitive
 import org.openeel.lib.directory.keycloak.KeycloakPersonDirectoryResource
 import org.openeel.lib.directory.keycloak.adapters.toPerson
 import org.openeel.lib.directory.keycloak.model.KeycloakUserRepresentation
@@ -28,10 +31,10 @@ suspend fun KeycloakPersonDirectoryResource.toPersonWithRoles(
         }.build()
     ) {
         bearerAuth(tokenProvider.provideToken().accessToken)
-    }.body<List<String>>()
+    }.body<List<JsonObject>>()
 
     return user.toPerson(
-        roles = roles.map { it },
+        roles = roles.mapNotNull { it["name"]?.jsonPrimitive?.contentOrNull },
         roleMappings = config.roleMappings,
         defaultRole = config.defaultRole,
     )

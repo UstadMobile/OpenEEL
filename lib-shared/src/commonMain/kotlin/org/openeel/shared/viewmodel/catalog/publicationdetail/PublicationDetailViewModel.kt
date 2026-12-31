@@ -21,8 +21,8 @@ import kotlinx.coroutines.launch
 import org.koin.core.component.KoinScopeComponent
 import org.koin.core.component.inject
 import org.koin.core.scope.Scope
-import org.openeel.datalayer.SchoolDataSource
 import org.openeel.datalayer.db.school.ext.isAdminOrTeacher
+import org.openeel.lib.webpub.resources.OpdsPublicationDataSource
 import org.openeel.lib.dataloadstate.DataLoadParams
 import org.openeel.lib.dataloadstate.DataLoadState
 import org.openeel.lib.dataloadstate.DataLoadingState
@@ -37,6 +37,7 @@ import org.openeel.lib.opds.model.findLaunchableAppLink
 import org.openeel.lib.opds.model.findLicenseLink
 import org.openeel.lib.xapi.model.XapiStatementResult
 import org.openeel.lib.xapi.model.XapiVerb
+import org.openeel.lib.xapi.resources.XapiResource
 import org.openeel.lib.xapi.resources.XapiStatementsResource
 import org.openeel.libutil.ext.resolve
 import org.openeel.shared.domain.account.AppAccountManager
@@ -61,7 +62,7 @@ import org.openeel.shared.viewmodel.catalog.PublicationsSelection
 
 /**
  * @property url the url where [Publication] data is actually loaded from. When displaying the
- *           "preview" [Publication] as per [org.openeel.datalayer.school.opds.OpdsPublicationDataSource.getByUrl]
+ *           "preview" [Publication] as per [org.openeel.lib.webpub.resources.OpdsPublicationDataSource.getByUrl]
  *           the url could be the Url of the OpdsFeed the user navigated from.
  */
 data class PublicationDetailUiState(
@@ -104,7 +105,8 @@ class PublicationDetailViewModel(
 
     val uiState = _uiState.asStateFlow()
 
-    private val schoolDataSource: SchoolDataSource by inject()
+    private val opdsPublicationDataSource: OpdsPublicationDataSource by inject()
+    private val xapiResource: XapiResource by inject()
 
     private val openPublicationUseCase: OpenPublicationUseCase by inject()
 
@@ -127,7 +129,7 @@ class PublicationDetailViewModel(
             )
         }
 
-        val learningUnitFlow = schoolDataSource.opdsPublicationDataSource.getByUrlAsFlow(
+        val learningUnitFlow = opdsPublicationDataSource.getByUrlAsFlow(
             url = route.learningUnitManifestUrl,
             params = DataLoadParams(),
             referrerUrl = route.refererUrl,
@@ -159,7 +161,7 @@ class PublicationDetailViewModel(
                 if(appManifestHref != null) {
                     val appManifestUrl = route.learningUnitManifestUrl.resolve(appManifestHref)
 
-                    schoolDataSource.opdsPublicationDataSource.getByUrlAsFlow(
+                    opdsPublicationDataSource.getByUrlAsFlow(
                         url = appManifestUrl,
                         params = DataLoadParams(),
                         referrerUrl = null,
@@ -209,7 +211,7 @@ class PublicationDetailViewModel(
         }
 
         viewModelScope.launch {
-            schoolDataSource.xapiResource.statements.getAsFlow(
+            xapiResource.statements.getAsFlow(
                 dataLoadParams = DataLoadParams(),
                 listParams = XapiStatementsResource.GetStatementParams(
                     agent = accountManager.selectedAccountAndPersonFlow.filterNotNull()

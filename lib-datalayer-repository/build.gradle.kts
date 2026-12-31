@@ -48,11 +48,9 @@ kotlin {
             implementation(projects.libTest)
             implementation(kotlin("test"))
             implementation(projects.appServer)
-            implementation(projects.libDatalayerHttpServer)
             implementation(projects.libPrimarykeygen)
             implementation(libs.openeel.thriftyhttp.xxhash)
             implementation(projects.libTestResources)
-            implementation(projects.libXapiTest)
 
             implementation(libs.turbine)
             implementation(projects.libDatalayerHttpClient)
@@ -65,7 +63,6 @@ kotlin {
 
 
             implementation(libs.ktor.serialization.kotlinx.json)
-            implementation(libs.ktor.client.json)
             implementation(libs.ktor.client.content.negotiation)
 
             implementation(libs.ktor.server.core)
@@ -75,9 +72,6 @@ kotlin {
             implementation(libs.ktor.server.call.logging)
             implementation(libs.logback)
 
-            implementation(project.dependencies.platform(libs.koin.bom))
-            implementation(libs.koin.core)
-            implementation(libs.koin.ktor)
             implementation(libs.mockito.kotlin)
         }
     }

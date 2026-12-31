@@ -73,6 +73,7 @@ kotlin {
 
         androidMain.dependencies {
             api(projects.libXapiNanohttpd)
+            implementation(libs.openeel.xapi.roomdb)
             implementation(libs.androidx.preference)
             implementation(libs.androidx.preference.ktx)
             implementation(libs.androidx.work.runtime.ktx)

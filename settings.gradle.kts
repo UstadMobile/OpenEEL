@@ -17,7 +17,7 @@ dependencyResolutionManagement {
         google()
         mavenCentral()
 
-        //mavenLocal()
+        mavenLocal()
         maven("https://maven.pkg.jetbrains.space/public/p/compose/dev")
         maven("https://devserver3.ustadmobile.com/maven2/")
     }
@@ -48,8 +48,7 @@ include(":lib-ipc-messagebridge")
 include(":lib-http-ipc-shared")
 include(":lib-http-ipc-client")
 include(":lib-http-ipc-server")
-include(":lib-xapi-test")
-include(":lib-datalayer-http-server")
 include(":lib-directory")
 include(":lib-directory-keycloak")
+include(":lib-directory-openeel-http-client")
 include(":lib-xapi-permission-manager")

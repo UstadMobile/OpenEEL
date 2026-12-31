@@ -296,9 +296,23 @@ onFlowComplete:
 - assertNotVisible: "Share Feedback"
 - assertVisible: "StudentA User"
 - tapOn: "Logout"
+# Testing student login in offline mode
+- runFlow: "subflows/connectivity_disable.yaml"
 - assertVisible:
     id: "app_title"
     text: "Select class"
+- tapOn: "TestClass"
+- tapOn: "StudentA User"
+- assertVisible:
+    id: "app_title"
+    text: "Assignments"
+- assertVisible: "Assignments"
+- tapOn: "Homework 1"
+- tapOn:
+    id: "user_account_icon"
+- assertVisible: "StudentA User"
+- tapOn: "Logout"
+- runFlow: "subflows/connectivity_enable.yaml"
 
 # Teacher login to shared school device to see devices update
 - tapOn: "Teacher/admin login"

@@ -14,7 +14,7 @@ import org.koin.core.component.KoinScopeComponent
 import org.koin.core.component.inject
 import org.koin.core.scope.Scope
 import org.openeel.datalayer.db.school.ext.isAdminOrTeacher
-import org.openeel.datalayer.school.opds.OpdsFeedDataSource
+import org.openeel.lib.webpub.resources.OpdsFeedDataSource
 import org.openeel.lib.dataloadstate.DataLoadParams
 import org.openeel.lib.dataloadstate.DataLoadState
 import org.openeel.lib.dataloadstate.DataLoadingState

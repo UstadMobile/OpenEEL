@@ -39,8 +39,9 @@ dependencies {
     implementation(projects.libShared)
     implementation(projects.libDatalayer)
     implementation(projects.libDatalayerDb)
+    implementation(libs.openeel.xapi.roomdb)
     implementation(libs.openeel.dataloadstate.ktor.server)
-    implementation(projects.libDatalayerHttpServer)
+    implementation(libs.openeel.xapi.ktor.server)
     implementation(libs.openeel.thriftyhttp.xxhash)
     implementation(projects.libPrimarykeygen)
 

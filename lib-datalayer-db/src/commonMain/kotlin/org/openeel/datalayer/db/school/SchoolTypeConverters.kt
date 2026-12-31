@@ -9,19 +9,12 @@ import org.openeel.lib.directory.model.PersonRoleEnum
 import org.openeel.lib.directory.model.StatusEnum
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
-import org.openeel.datalayer.db.school.xapi.entities.XapiActivityInteractionEntityPropEnum
-import org.openeel.datalayer.db.school.xapi.entities.XapiActivityLangMapEntryPropEnum
-import org.openeel.datalayer.db.school.xapi.entities.XapiActorEntityTypeEnum
-import org.openeel.datalayer.db.school.xapi.entities.XapiStatementContextActivityJoinTypeEnum
-import org.openeel.datalayer.db.school.xapi.entities.XapiStatementEntityObjectTypeEnum
 import org.openeel.datalayer.school.model.AssignmentAssigneeRefTypeEnum
 import org.openeel.lib.directory.model.ClassInviteModeEnum
 import org.openeel.lib.directory.model.EnrollmentRoleEnum
 import org.openeel.lib.directory.model.PersonGenderEnum
 import org.openeel.lib.directory.model.PersonStatusEnum
 import org.openeel.datalayer.school.writequeue.WriteQueueItem
-import org.openeel.lib.xapi.model.XapiInteractionTypeEnum
-import org.openeel.lib.xapi.remotewritequeue.XapiRemoteWriteQueueItem
 import kotlin.time.Instant
 
 class SchoolTypeConverters {
@@ -134,86 +127,5 @@ class SchoolTypeConverters {
     fun toClassInviteModeEnum(value: Int): ClassInviteModeEnum {
         return ClassInviteModeEnum.fromFlag(value)
     }
-
-    @TypeConverter
-    fun fromStatementEntityObjectTypeEnum(value: XapiStatementEntityObjectTypeEnum): Int {
-        return value.flag
-    }
-
-    @TypeConverter
-    fun toStatementEntityObjectTypeEnum(value: Int): XapiStatementEntityObjectTypeEnum {
-        return XapiStatementEntityObjectTypeEnum.fromFlag(value)
-    }
-
-    @TypeConverter
-    fun fromActivityInteractionEntityPropEnum(value: XapiActivityInteractionEntityPropEnum): Int {
-        return value.flag
-    }
-
-    @TypeConverter
-    fun toActivityInteractionEntityPropEnum(value: Int): XapiActivityInteractionEntityPropEnum {
-        return XapiActivityInteractionEntityPropEnum.fromFlag(value)
-    }
-
-    @TypeConverter
-    fun fromActivityLangMapEntryPropEnum(value: XapiActivityLangMapEntryPropEnum): Int {
-        return value.flag
-    }
-
-    @TypeConverter
-    fun toActivityLangMapEntryPropEnum(value: Int): XapiActivityLangMapEntryPropEnum {
-        return XapiActivityLangMapEntryPropEnum.fromFlag(value)
-    }
-
-    @TypeConverter
-    fun fromXapiInteractionTypeEnum(value: XapiInteractionTypeEnum): Int {
-        return value.dbFlag
-    }
-
-    @TypeConverter
-    fun toXapiInteractionTypeEnum(value: Int): XapiInteractionTypeEnum? {
-        return XapiInteractionTypeEnum.fromDbFlag(value)
-    }
-
-    @TypeConverter
-    fun fromActorEntityTypeEnum(value: XapiActorEntityTypeEnum): Int {
-        return value.flag
-    }
-
-    @TypeConverter
-    fun toActorEntityTypeEnum(value: Int): XapiActorEntityTypeEnum {
-        return XapiActorEntityTypeEnum.fromFlag(value)
-    }
-
-    @TypeConverter
-    fun fromStatementContextActivityJoinTypeEnum(value: XapiStatementContextActivityJoinTypeEnum): Int {
-        return value.dbFlag
-    }
-
-    @TypeConverter
-    fun toStatementContextActivityJoinTypeEnum(value: Int): XapiStatementContextActivityJoinTypeEnum {
-        return XapiStatementContextActivityJoinTypeEnum.fromDbFlag(value)
-    }
-
-    @TypeConverter
-    fun fromXapiRemoteWriteQueueItemMethod(value: XapiRemoteWriteQueueItem.Method): Int {
-        return value.flag
-    }
-
-    @TypeConverter
-    fun toXapiRemoteWriteQueueItemMethod(value: Int): XapiRemoteWriteQueueItem.Method {
-        return XapiRemoteWriteQueueItem.Method.fromFlag(value)
-    }
-
-    @TypeConverter
-    fun fromXapiRemoteWriteQueueItemResource(value: XapiRemoteWriteQueueItem.Resource): Int {
-        return value.flag
-    }
-
-    @TypeConverter
-    fun toXapiRemoteWriteQueueItemResource(value: Int): XapiRemoteWriteQueueItem.Resource {
-        return XapiRemoteWriteQueueItem.Resource.fromFlag(value)
-    }
-
 
 }

@@ -10,7 +10,7 @@ import org.koin.mp.KoinPlatform.getKoin
  * into the inputData.
  *
  * Used when we have a Worker that needs access to a given Koin scope e.g. a data sync related
- * worker that needs to access the SchoolDataSource.
+ * worker that needs to access school-scope data sources.
  */
 fun ListenableWorker.getWorkerKoinScope(): Scope {
     val scopeId = inputData.getString(RepoWorkerConstants.DATA_SCOPE_ID)

@@ -8,7 +8,7 @@ module. Always follow the repository guidelines in [../AGENTS.md](../AGENTS.md).
 This module contains interfaces for the data layer of repository (used by ViewModels in the mobile
 app, Routes in KTOR http server, and domain layer use cases in the lib-shared module).
 
-`SchoolDataSource` is used for school-level data including 
+School-scope data sources provide school-level data including
 [Experience API (xAPI)](https://github.com/adlnet/xAPI-Spec) experience data (e.g. scores, what content has been experienced, etc),
 user profile data, etc. 
 
@@ -84,7 +84,7 @@ interface FooDataSource {
 
 ## Guidance
 
-* The datalayer is split into two parts: SchoolDataSource for school-level data (users, student 
+* The datalayer is split into two parts: school-scope data sources for school-level data (users, student
   progress, etc) and RespectAppDataSource for app-wide data.
 * All models must be serializable using kotlinx Serialization.
 * Always add a GetListParams data class to the DataSource interface. This is used as a parameter for

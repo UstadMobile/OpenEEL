@@ -1,6 +1,5 @@
 package org.openeel.shared.domain.bookmark
 import io.ktor.http.Url
-import org.openeel.datalayer.SchoolDataSource
 import org.openeel.lib.dataloadstate.ext.dataOrNull
 import org.openeel.lib.xapi.OpenEelXapiConstants
 import org.openeel.lib.xapi.model.XapiActivity
@@ -10,17 +9,18 @@ import org.openeel.lib.xapi.model.XapiContextActivities
 import org.openeel.lib.xapi.model.XapiStatement
 import org.openeel.lib.xapi.model.XapiStatementRef
 import org.openeel.lib.xapi.model.XapiVerb
+import org.openeel.lib.xapi.resources.XapiResource
 import org.openeel.lib.xapi.resources.XapiStatementsResource
 /**
  * UseCase to remove a bookmark by voiding the bookmark xAPI statement(s) for a given activity.
  */
 class RemoveBookmarkUseCase(
-    private val schoolDataSource: SchoolDataSource,
+    private val xapiResource: XapiResource,
 ) {
     suspend operator fun invoke(
         statements: List<XapiStatement>,
     ) {
-        schoolDataSource.xapiResource.statements.post(
+        xapiResource.statements.post(
             statements.map { stmt ->
                 val stmtId = stmt.id
                     ?: throw IllegalStateException("Cannot void bookmark: statement has no id")
@@ -44,7 +44,7 @@ class RemoveBookmarkUseCase(
         agent: XapiAgent,
         url: Url,
     ) {
-        val existingStatements = schoolDataSource.xapiResource.statements.get(
+        val existingStatements = xapiResource.statements.get(
             listParams = XapiStatementsResource.GetStatementParams(
                 agent = agent,
                 verb = XapiVerb.ID_BOOKMARKED,

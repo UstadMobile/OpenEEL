@@ -41,7 +41,7 @@ import org.openeel.demo.demolaunchableappserver.DemoLaunchableAppCollectionsRout
 import org.openeel.Greeting
 import org.openeel.datalayer.AuthenticatedUserPrincipalId
 import org.openeel.datalayer.SchoolDirectoryDataSource
-import org.openeel.datalayer.http.server.XapiStatementsResourceRoute
+import org.openeel.lib.xapi.ktorserver.XapiStatementsResourceRoute
 import org.openeel.datalayer.respect.model.SchoolDirectoryEntry
 import org.openeel.libutil.ext.RESPECT_SCHOOL_LINK_SEGMENT
 import org.openeel.lib.dataloadstate.throwable.unwrapHttpStatusCode
@@ -65,9 +65,9 @@ import org.openeel.server.routes.school.respect.SchoolLinkRoute
 import org.openeel.server.routes.school.respect.SchoolPermissionGrantRoute
 import org.openeel.server.routes.school.respect.SchoolValidationRoute
 import org.openeel.server.routes.e2etestartifactsroute.ReceiveE2EArtifactUploadRoute
-import org.openeel.datalayer.http.server.XapiActivityProfileResourceRoute
-import org.openeel.datalayer.http.server.XapiAgentProfileResourceRoute
-import org.openeel.datalayer.http.server.XapiStateResourceRoute
+import org.openeel.lib.xapi.ktorserver.XapiActivityProfileResourceRoute
+import org.openeel.lib.xapi.ktorserver.XapiAgentProfileResourceRoute
+import org.openeel.lib.xapi.ktorserver.XapiStateResourceRoute
 import org.openeel.lib.xapi.resources.XapiResource
 import org.openeel.server.routes.username.UsernameSuggestionRoute
 import org.openeel.server.routes.username.checkusernameunique.CheckUsernameUniqueRoute

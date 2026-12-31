@@ -4,21 +4,20 @@ import android.app.Application
 import androidx.room.Room
 import io.github.reactivecircus.cache4k.Cache
 import io.ktor.http.Url
-import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
 import org.openeel.datalayer.AuthenticatedUserPrincipalId
 import org.openeel.datalayer.db.SchoolDatabase
-import org.openeel.datalayer.db.SchoolDataSourceDb
 import org.openeel.datalayer.db.OpenEelDirectoryDb
 import org.openeel.datalayer.db.school.domain.AddDefaultSchoolPermissionGrantsUseCase
 import org.openeel.datalayer.db.school.domain.CheckPersonPermissionUseCaseDbImpl
+import org.openeel.lib.xapi.roomdb.XapiDatabase
+import org.openeel.lib.xapi.roomdb.XapiResourceDb
 import org.openeel.lib.directory.model.Person
 import org.openeel.lib.directory.model.PersonGenderEnum
 import org.openeel.lib.directory.model.PersonRole
 import org.openeel.lib.directory.model.PersonRoleEnum
 import org.openeel.datalayer.shared.XXHashUidNumberMapper
 import org.openeel.lib.xapi.XapiResourceProvider
-import org.openeel.lib.xapi.model.XapiAgent
 import org.openeel.lib.xapi.resources.XapiResource
 import org.openeel.libutil.ext.sanitizedForFilename
 import org.openeel.libxxhash.jvmimpl.XXStringHasherCommonJvm
@@ -59,24 +58,14 @@ class IpcTestApplication: Application(), XapiResourceProvider{
             val schoolDb = Room.databaseBuilder<SchoolDatabase>(
                 this@IpcTestApplication, endpoint.sanitizedForFilename()
             ).build()
+            val xapiDb = Room.databaseBuilder<XapiDatabase>(
+                this@IpcTestApplication, "${endpoint.sanitizedForFilename()}_xapi"
+            ).build()
 
-            SchoolDataSourceDb(
-                schoolDb = schoolDb,
+            XapiResourceDb(
+                xapiDb = xapiDb,
                 uidNumberMapper = numMapper,
-                authenticatedUser = authUser,
-                checkPersonPermissionUseCase = CheckPersonPermissionUseCaseDbImpl(
-                    authenticatedUser = authUser,
-                    schoolDb = schoolDb,
-                    uidNumberMapper = numMapper,
-                ),
                 json = json,
-                defaultAppCatalogUrl = "http://localhost/not-used-here-buddy",
-                schoolUrl = endpoint,
-                authenticatedXapiAgentsUseCase = {
-                    authentication?.let {
-                        json.decodeFromString(ListSerializer(XapiAgent.serializer()), it)
-                    } ?: emptyList()
-                },
             ).also {
                 OpenEelDirectoryDb(
                     schoolDb = schoolDb,
@@ -94,7 +83,7 @@ class IpcTestApplication: Application(), XapiResourceProvider{
                     uidNumberMapper = numMapper,
                 ).invoke()
 
-            }.xapiResource
+            }
         }
     }
 

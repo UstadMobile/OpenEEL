@@ -3,7 +3,6 @@ package org.openeel.shared.domain.enrollments
 import io.github.aakira.napier.Napier
 import io.ktor.http.Url
 import org.openeel.datalayer.AuthenticatedUserPrincipalId
-import org.openeel.datalayer.SchoolDataSource
 import org.openeel.lib.directory.OpenEelDirectory
 import org.openeel.lib.directory.resources.PersonDirectoryResource
 import org.openeel.lib.directory.resources.ext.findByGuid
@@ -13,12 +12,13 @@ import org.openeel.lib.dataloadstate.DataLoadParams
 import org.openeel.lib.dataloadstate.ext.dataOrNull
 import org.openeel.lib.xapi.model.XapiStatement
 import org.openeel.lib.xapi.model.XapiVerb
+import org.openeel.lib.xapi.resources.XapiResource
 import org.openeel.shared.ext.studentsXapiGroup
 import kotlin.uuid.ExperimentalUuidApi
 
 class UpdateClazzStudentXapiGroupUseCase(
     private val openEelDirectory: OpenEelDirectory,
-    private val schoolDataSource: SchoolDataSource,
+    private val xapiResource: XapiResource,
     private val authenticatedUserPrincipalId: AuthenticatedUserPrincipalId,
     private val schoolUrl: Url,
 ) {
@@ -50,7 +50,7 @@ class UpdateClazzStudentXapiGroupUseCase(
             return
         }
 
-        schoolDataSource.xapiResource.statements.post(
+        xapiResource.statements.post(
             listOf(
                 XapiStatement(
                     actor = activePerson.asXapiAgent(schoolUrl),

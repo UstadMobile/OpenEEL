@@ -6,7 +6,7 @@ import io.ktor.client.request.get
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.Url
 import nl.adaptivity.xmlutil.serialization.XML
-import org.openeel.datalayer.school.opds.OpdsPublicationDataSource
+import org.openeel.lib.webpub.resources.OpdsPublicationDataSource
 import org.openeel.lib.dataloadstate.DataLoadParams
 import org.openeel.lib.dataloadstate.ext.dataOrNull
 import org.openeel.lib.opds.model.Publication

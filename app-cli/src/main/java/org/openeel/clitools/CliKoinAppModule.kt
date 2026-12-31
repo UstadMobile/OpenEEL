@@ -7,7 +7,7 @@ import org.openeel.clitools.domain.testlaunchableapp.RunLearningUnitTestUseCase
 import org.openeel.clitools.domain.testlaunchableapp.SelectRandomPublicationUseCase
 import org.openeel.clitools.domain.testlaunchableapp.TestLaunchableAppUseCaseImpl
 import org.openeel.datalayer.http.school.opds.OpdsPublicationDataSourceHttpClient
-import org.openeel.datalayer.school.opds.OpdsPublicationDataSource
+import org.openeel.lib.webpub.resources.OpdsPublicationDataSource
 import org.openeel.shared.domain.launchapp.GetAndroidPackageIdForLaunchableAppUseCase
 import org.openeel.shared.domain.launchapp.getlaunchoptionsforpublication.GetLaunchOptionsForPublicationUseCase
 import org.openeel.shared.domain.testlaunchableapp.TestLaunchableAppUseCase

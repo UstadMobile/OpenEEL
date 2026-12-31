@@ -7,7 +7,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import net.thauvin.erik.urlencoder.UrlEncoderUtil
 import org.openeel.lib.xapi.OpenEelXapiConstants.ASSIGNMENT_XAPI_SEGMENT
-import org.openeel.lib.xapi.XapiResourceProvider
+import org.openeel.lib.xapi.XapiResourceFactory
 import org.openeel.lib.xapi.exceptions.XapiException
 import org.openeel.lib.xapi.nanohttpd.ext.addXapiCORSHeaders
 import org.openeel.lib.xapi.nanohttpd.ext.isAlternativeRequestSyntax
@@ -26,23 +26,23 @@ import java.io.ByteArrayInputStream
 class XapiNanoHttpdApp(
     port: Int,
     private val json: Json,
-    private val xapiResourceProvider: XapiResourceProvider,
+    private val xapiResourceFactory: XapiResourceFactory,
 ) : NanoHTTPD(port){
 
     private val statementResourceResponder by lazy {
-        StatementResourceResponder(xapiResourceProvider, json)
+        StatementResourceResponder(xapiResourceFactory, json)
     }
 
     private val stateResourceResponder by lazy {
-        XapiStateResourceResponder(xapiResourceProvider, json)
+        XapiStateResourceResponder(xapiResourceFactory, json)
     }
 
     private val activityProfileResourceResponder by lazy {
-        XapiActivityProfileResourceResponder(xapiResourceProvider, json)
+        XapiActivityProfileResourceResponder(xapiResourceFactory, json)
     }
 
     private val agentProfileResourceResponder by lazy {
-        XapiAgentProfileResourceResponder(xapiResourceProvider, json)
+        XapiAgentProfileResourceResponder(xapiResourceFactory, json)
     }
 
     /**

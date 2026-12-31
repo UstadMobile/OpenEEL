@@ -2,7 +2,9 @@ package org.openeel.shared.domain.account
 
 import com.russhwolf.settings.Settings
 import com.russhwolf.settings.set
+import io.ktor.http.HttpHeaders
 import io.ktor.http.Url
+import io.ktor.http.headersOf
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -20,20 +22,20 @@ import kotlinx.serialization.json.Json
 import org.koin.core.component.KoinComponent
 import org.koin.core.scope.Scope
 import org.openeel.credentials.passkey.OpenEelCredential
-import org.openeel.shared.domain.account.invite.RedeemInviteRequest
-import org.openeel.lib.dataloadstate.DataLoadParams
 import org.openeel.datalayer.SchoolDirectoryDataSource
-import org.openeel.lib.dataloadstate.ext.dataOrNull
-import org.openeel.datalayer.respect.model.SchoolDirectoryEntry
 import org.openeel.datalayer.respect.model.OpenEELDirectoryConfig
-import org.openeel.lib.directory.resources.PersonDirectoryResource
-import org.openeel.lib.directory.resources.ext.findByGuid
-import org.openeel.lib.directory.resources.SchoolPermissionGrantResource
+import org.openeel.datalayer.respect.model.SchoolDirectoryEntry
+import org.openeel.lib.dataloadstate.DataLoadParams
+import org.openeel.lib.dataloadstate.DataReadyState
+import org.openeel.lib.dataloadstate.ext.dataOrNull
 import org.openeel.lib.directory.OpenEelDirectory
 import org.openeel.lib.directory.model.Person
 import org.openeel.lib.directory.model.PersonRoleEnum
+import org.openeel.lib.directory.resources.PersonDirectoryResource
+import org.openeel.lib.directory.resources.SchoolPermissionGrantResource
 import org.openeel.libutil.util.putDebugCrashCustomData
 import org.openeel.shared.domain.account.gettokenanduser.GetTokenAndUserProfileWithCredentialUseCase
+import org.openeel.shared.domain.account.invite.RedeemInviteRequest
 import org.openeel.shared.domain.account.invite.RedeemInviteUseCase
 import org.openeel.shared.domain.school.MakeSchoolPathDirUseCase
 import org.openeel.shared.util.di.SchoolDirectoryEntryScopeId
@@ -257,6 +259,16 @@ class AppAccountManager(
 
         val accountScope = getOrCreateAccountScope(session.account)
 
+        //Need to put the account in stored accounts because some parts of the DI rely on
+        //requireUserAccountByScopeId to instantiate scoped objects.
+        if(!_storedAccounts.value.any { it.isSameAccount(session.account) }) {
+            val newValue = _storedAccounts.updateAndGet { prev ->
+                listOf(session.account) + prev
+            }
+
+            settings[SETTINGS_KEY_STORED_ACCOUNTS] = json.encodeToString(newValue)
+        }
+
         if (session.account.directoryConfig is OpenEELDirectoryConfig) {
             val openEelDirectory: OpenEelDirectory = accountScope.get()
 
@@ -278,14 +290,6 @@ class AppAccountManager(
         //now we can get the datalayer by creating a UserAccount scope
         val mkDirUseCase: MakeSchoolPathDirUseCase? = schoolScope.getOrNull()
         mkDirUseCase?.invoke()
-
-        if(!_storedAccounts.value.any { it.isSameAccount(session.account) }) {
-            val newValue = _storedAccounts.updateAndGet { prev ->
-                listOf(session.account) + prev
-            }
-
-            settings[SETTINGS_KEY_STORED_ACCOUNTS] = json.encodeToString(newValue)
-        }
 
         _activeSession.value = session
         settings[SETTINGS_KEY_ACTIVE_SESSION] = json.encodeToString(session)
@@ -373,10 +377,12 @@ class AppAccountManager(
     }
 
     /**
-     * When the RespectAccount scope is created it MUST be linked to the parent school scope.
+     * When the UserAccount scope is created it MUST be linked to the parent school scope.
      */
     fun getOrCreateAccountScope(account: UserAccount): Scope {
-        return getKoin().getOrCreateScope<UserAccount>(account.scopeId)
+        return getKoin().getOrCreateScope<UserAccount>(account.scopeId).also {
+            it.get<UserAccountSchoolScopeLink>()
+        }
     }
 
     fun requireActiveAccountScope(): Scope {
@@ -389,12 +395,11 @@ class AppAccountManager(
             ?: throw IllegalStateException("require school url for active account: no account selected")
     }
 
-    fun getAccountByScope(
+    fun requireUserAccountByScopeId(
         userAccountScopeId: UserAccountScopeId
     ): UserAccount {
         return accounts.value.firstOrNull {
-            it.schoolUrl == userAccountScopeId.schoolUrl &&
-                    it.userGuid == userAccountScopeId.accountPrincipalId?.guid
+            it.scopeId == userAccountScopeId.scopeId
         } ?: throw IllegalArgumentException("Account not found $userAccountScopeId")
     }
 
@@ -419,12 +424,30 @@ class AppAccountManager(
         }
 
         val accountScope = getOrCreateAccountScope(currentSession.account)
-        val personDirectory: PersonDirectoryResource = accountScope.get()
-        personDirectory.findByGuid(
-            DataLoadParams(),
-            personUid
+        val openEelDirectory: OpenEelDirectory = accountScope.get()
+
+        val personInDb = openEelDirectory.personDirectoryResource.list(
+            loadParams = DataLoadParams(
+                requestHeaders = headersOf(
+                    HttpHeaders.CacheControl to listOf("only-if-cached"),
+                )
+            ),
+            params = PersonDirectoryResource.GetListParams(
+                filterByPersonGuid = personUid
+            ),
         )
 
+        if(personInDb !is DataReadyState) {
+            val personLoaded = openEelDirectory.personDirectoryResource.list(
+                loadParams = DataLoadParams(),
+                params = PersonDirectoryResource.GetListParams(
+                    filterByPersonGuid = personUid
+                ),
+            )
+
+            if(personLoaded !is DataReadyState)
+                throw IllegalStateException("SwitchProfile: could not load personUid $personUid into local db")
+        }
 
         val newSession = currentSession.copy(
             profilePersonUid = personUid,

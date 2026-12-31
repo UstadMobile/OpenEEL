@@ -24,9 +24,9 @@ json-schema-validator = "1.5.9"
 uri-kmp = "0.0.21"
 kotlinx-date-time = "0.8.0"
 openeel-common-serializers = "1.0.0"
-openeel-opds-model = "1.0.0"
-openeel-kotlin-xapi = "0.1.0"
-openeel-thriftyhttp = "0.1.0"
+openeel-opds-model = "0.0.1"
+openeel-kotlin-xapi = "0.1.7b"
+openeel-thriftyhttp = "0.1.1"
 okhttp = "5.4.0"
 jsoup = "1.23.1"
 runner = "1.7.0"
@@ -137,8 +137,14 @@ ktor-server-status-pages = { module = "io.ktor:ktor-server-status-pages", versio
 uri-kmp = { module = "com.eygraber:uri-kmp", version.ref = "uri-kmp" }
 kotlinx-date-time = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "kotlinx-date-time" }
 openeel-common-serializers = { module = "org.openeel.commonserializers:openeel-common-serializers", version.ref = "openeel-common-serializers" }
-openeel-opds-model = { module = "org.openeel.opdsmodel:lib-opds-model", version.ref = "openeel-opds-model" }
+openeel-opds-model = { module = "org.openeel.libwebpubmanifest:weppub-model", version.ref = "openeel-opds-model" }
+openeel-webpub-resources = { module = "org.openeel.libwebpubmanifest:webpub-resources", version.ref = "openeel-opds-model" }
 openeel-xapi-core = { module = "org.openeel.kotlinxapi:lib-xapi-core", version.ref = "openeel-kotlin-xapi" }
+openeel-xapi-http-client = { module = "org.openeel.kotlinxapi:lib-xapi-http-client", version.ref = "openeel-kotlin-xapi" }
+openeel-xapi-ktor-server = { module = "org.openeel.kotlinxapi:lib-xapi-ktor-server", version.ref = "openeel-kotlin-xapi" }
+openeel-xapi-test = { module = "org.openeel.kotlinxapi:lib-xapi-test", version.ref = "openeel-kotlin-xapi" }
+openeel-xapi-roomdb = { module = "org.openeel.kotlinxapi:lib-xapi-roomdb", version.ref = "openeel-kotlin-xapi" }
+openeel-xapi-repository = { module = "org.openeel.kotlinxapi:lib-xapi-repository", version.ref = "openeel-kotlin-xapi" }
 openeel-thriftyhttp-cache = { module = "org.openeel.thriftyhttp:lib-cache", version.ref = "openeel-thriftyhttp" }
 openeel-thriftyhttp-ihttp-core = { module = "org.openeel.thriftyhttp:lib-ihttp-core", version.ref = "openeel-thriftyhttp" }
 openeel-thriftyhttp-ihttp-iostreams = { module = "org.openeel.thriftyhttp:lib-ihttp-iostreams", version.ref = "openeel-thriftyhttp" }

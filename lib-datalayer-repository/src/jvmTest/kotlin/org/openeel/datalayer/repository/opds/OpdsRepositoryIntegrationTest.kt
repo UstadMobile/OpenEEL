@@ -24,7 +24,6 @@ import kotlinx.serialization.json.Json
 import okhttp3.OkHttpClient
 import org.junit.Rule
 import org.junit.rules.TemporaryFolder
-import org.openeel.datalayer.AuthenticatedUserPrincipalId
 import org.openeel.lib.dataloadstate.DataLoadParams
 import org.openeel.lib.dataloadstate.DataReadyState
 import org.openeel.lib.dataloadstate.NoDataLoadedState
@@ -113,7 +112,6 @@ class OpdsRepositoryIntegrationTest {
                 uidNumberMapper = numberMapper,
                 primaryKeyGenerator = primaryKeyGenerator,
                 schoolDb = db,
-                authenticatedUser = AuthenticatedUserPrincipalId("0"),
             )
 
             val httpDataSource = OpdsFeedDataSourceHttpClient(

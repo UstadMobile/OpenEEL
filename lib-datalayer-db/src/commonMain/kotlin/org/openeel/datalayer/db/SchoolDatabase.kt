@@ -5,7 +5,6 @@ import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.RoomDatabaseConstructor
 import androidx.room.TypeConverters
-import com.ustadmobile.core.db.dao.xapi.XapiActivityLangMapEntryDao
 import org.openeel.datalayer.db.school.opds.OpdsTypeConverters
 import org.openeel.datalayer.db.school.opds.daos.OpdsFeedEntityDao
 import org.openeel.datalayer.db.school.opds.daos.OpdsFeedMetadataEntityDao
@@ -58,43 +57,6 @@ import org.openeel.datalayer.db.school.daos.SchoolPermissionGrantDao
 import org.openeel.datalayer.db.school.entities.ClassPermissionEntity
 import org.openeel.datalayer.db.school.entities.PullSyncStatusEntity
 import org.openeel.datalayer.db.school.entities.SchoolPermissionGrantEntity
-import org.openeel.datalayer.db.school.xapi.daos.XapiActivityEntityDao
-import org.openeel.datalayer.db.school.xapi.daos.XapiActivityExtensionDao
-import org.openeel.datalayer.db.school.xapi.daos.XapiActivityInteractionDao
-import org.openeel.datalayer.db.school.xapi.daos.XapiActivityProfileDocumentDao
-import org.openeel.datalayer.db.school.xapi.daos.XapiActivityProfileDocumentShaDao
-import org.openeel.datalayer.db.school.xapi.daos.XapiAgentProfileDocumentDao
-import org.openeel.datalayer.db.school.xapi.daos.XapiAgentProfileDocumentShaDao
-import org.openeel.datalayer.db.school.xapi.daos.XapiStateDocumentDao
-import org.openeel.datalayer.db.school.xapi.daos.XapiStateDocumentShaDao
-import org.openeel.datalayer.db.school.xapi.daos.XapiActorDao
-import org.openeel.datalayer.db.school.xapi.daos.XapiGroupMemberActorJoinDao
-import org.openeel.datalayer.db.school.xapi.daos.XapiRemoteWriteQueueItemEntityDao
-import org.openeel.datalayer.db.school.xapi.daos.XapiSessionEntityDao
-import org.openeel.datalayer.db.school.xapi.daos.XapiStatementContextActivityJoinDao
-import org.openeel.datalayer.db.school.xapi.daos.XapiStatementEntityDao
-import org.openeel.datalayer.db.school.xapi.daos.XapiStatementEntityJsonDao
-import org.openeel.datalayer.db.school.xapi.daos.XapiVerbDao
-import org.openeel.datalayer.db.school.xapi.daos.XapiVerbLangMapEntryDao
-import org.openeel.datalayer.db.school.xapi.entities.XapiActivityEntity
-import org.openeel.datalayer.db.school.xapi.entities.XapiActivityExtensionEntity
-import org.openeel.datalayer.db.school.xapi.entities.XapiActivityInteractionEntity
-import org.openeel.datalayer.db.school.xapi.entities.XapiActivityLangMapEntry
-import org.openeel.datalayer.db.school.xapi.entities.XapiActivityProfileDocumentEntity
-import org.openeel.datalayer.db.school.xapi.entities.XapiActivityProfileDocumentShaEntity
-import org.openeel.datalayer.db.school.xapi.entities.XapiAgentProfileDocumentEntity
-import org.openeel.datalayer.db.school.xapi.entities.XapiAgentProfileDocumentShaEntity
-import org.openeel.datalayer.db.school.xapi.entities.XapiStateDocumentEntity
-import org.openeel.datalayer.db.school.xapi.entities.XapiStateDocumentShaEntity
-import org.openeel.datalayer.db.school.xapi.entities.XapiActorEntity
-import org.openeel.datalayer.db.school.xapi.entities.XapiGroupMemberActorJoin
-import org.openeel.datalayer.db.school.xapi.entities.XapiRemoteWriteQueueItemEntity
-import org.openeel.datalayer.db.school.xapi.entities.XapiSessionEntity
-import org.openeel.datalayer.db.school.xapi.entities.XapiStatementContextActivityJoin
-import org.openeel.datalayer.db.school.xapi.entities.XapiStatementEntity
-import org.openeel.datalayer.db.school.xapi.entities.XapiStatementEntityJson
-import org.openeel.datalayer.db.school.xapi.entities.XapiVerbEntity
-import org.openeel.datalayer.db.school.xapi.entities.XapiVerbLangMapEntry
 import org.openeel.lib.directory.model.Clazz
 import org.openeel.lib.directory.model.Enrollment
 import org.openeel.lib.xapi.extensions.reportoptions.Indicator
@@ -138,28 +100,8 @@ import org.openeel.datalayer.school.model.Report
         OpdsFeedMetadataEntity::class,
         CrawlPublicationQueueItemEntity::class,
 
-        //xAPI
-        XapiActivityEntity::class,
-        XapiActivityExtensionEntity::class,
-        XapiActivityInteractionEntity::class,
-        XapiActivityLangMapEntry::class,
-        XapiActorEntity::class,
-        XapiGroupMemberActorJoin::class,
-        XapiStatementContextActivityJoin::class,
-        XapiStatementEntity::class,
-        XapiStatementEntityJson::class,
-        XapiVerbEntity::class,
-        XapiVerbLangMapEntry::class,
-        XapiSessionEntity::class,
-        XapiActivityProfileDocumentEntity::class,
-        XapiActivityProfileDocumentShaEntity::class,
-        XapiAgentProfileDocumentEntity::class,
-        XapiAgentProfileDocumentShaEntity::class,
-        XapiStateDocumentEntity::class,
-        XapiStateDocumentShaEntity::class,
-        XapiRemoteWriteQueueItemEntity::class,
     ],
-    version = 24,
+    version = 25,
 )
 @TypeConverters(SharedConverters::class, SchoolTypeConverters::class, OpdsTypeConverters::class)
 @ConstructedBy(SchoolDatabaseConstructor::class)
@@ -212,44 +154,6 @@ abstract class SchoolDatabase: RoomDatabase() {
     abstract fun getOpdsGroupEntityDao(): OpdsGroupEntityDao
 
     abstract fun getCrawlPublicationQueueItemEntityDao(): CrawlPublicationQueueItemEntityDao
-
-    abstract fun getActivityEntityDao(): XapiActivityEntityDao
-
-    abstract fun getActivityExtensionDao(): XapiActivityExtensionDao
-
-    abstract fun getActivityInteractionDao(): XapiActivityInteractionDao
-
-    abstract fun getActivityLangMapEntryDao(): XapiActivityLangMapEntryDao
-
-    abstract fun getStatementContextActivityJoinDao(): XapiStatementContextActivityJoinDao
-
-    abstract fun getStatementDao(): XapiStatementEntityDao
-
-    abstract fun getStatementEntityJsonDao(): XapiStatementEntityJsonDao
-
-    abstract fun getActorDao(): XapiActorDao
-
-    abstract fun getGroupMemberActorJoinDao(): XapiGroupMemberActorJoinDao
-
-    abstract fun getVerbDao(): XapiVerbDao
-
-    abstract fun getVerbLangMapEntryDao(): XapiVerbLangMapEntryDao
-
-    abstract fun getXapiSessionEntityDao(): XapiSessionEntityDao
-
-    abstract fun getActivityProfileDocumentDao(): XapiActivityProfileDocumentDao
-
-    abstract fun getActivityProfileDocumentShaDao(): XapiActivityProfileDocumentShaDao
-
-    abstract fun getAgentProfileDocumentDao(): XapiAgentProfileDocumentDao
-
-    abstract fun getAgentProfileDocumentShaDao(): XapiAgentProfileDocumentShaDao
-
-    abstract fun getStateDocumentDao(): XapiStateDocumentDao
-
-    abstract fun getStateDocumentShaDao(): XapiStateDocumentShaDao
-
-    abstract fun getXapiRemoteWriteQueueItemEntityDao(): XapiRemoteWriteQueueItemEntityDao
 
     companion object {
 

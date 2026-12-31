@@ -28,6 +28,7 @@ dependencies {
     implementation(libs.koin.core)
 
     implementation(projects.libShared)
+    implementation(libs.openeel.xapi.http.client)
 
     testImplementation(libs.kotlin.test.junit)
     testImplementation(libs.ktor.server.core)

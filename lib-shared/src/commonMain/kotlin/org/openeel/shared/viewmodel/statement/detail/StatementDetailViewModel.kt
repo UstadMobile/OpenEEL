@@ -12,7 +12,6 @@ import kotlinx.coroutines.launch
 import org.koin.core.component.KoinScopeComponent
 import org.koin.core.component.inject
 import org.koin.core.scope.Scope
-import org.openeel.datalayer.SchoolDataSource
 import org.openeel.lib.dataloadstate.DataLoadParams
 import org.openeel.lib.dataloadstate.DataLoadState
 import org.openeel.lib.dataloadstate.DataLoadingState
@@ -22,6 +21,7 @@ import org.openeel.lib.dataloadstate.ext.map
 import org.openeel.lib.xapi.ext.objectActivityNameOrNull
 import org.openeel.lib.xapi.ext.objectActivityOrNull
 import org.openeel.lib.xapi.model.XapiStatement
+import org.openeel.lib.xapi.resources.XapiResource
 import org.openeel.lib.xapi.resources.XapiStatementsResource
 import org.openeel.shared.domain.account.AppAccountManager
 import org.openeel.shared.generated.resources.Res
@@ -53,7 +53,7 @@ class StatementDetailViewModel(
 
     val uiState: StateFlow<StatementDetailUiState> = _uiState.asStateFlow()
 
-    private val schoolDataSource: SchoolDataSource by inject()
+    private val xapiResource: XapiResource by inject()
 
     private val route: StatementDetail = savedStateHandle.toRoute()
 
@@ -77,7 +77,7 @@ class StatementDetailViewModel(
         }
 
         viewModelScope.launch {
-            schoolDataSource.xapiResource.statements.getAsFlow(
+            xapiResource.statements.getAsFlow(
                 listParams = XapiStatementsResource.GetStatementParams(
                     statementId = Uuid.parse(route.statementId),
                 ),

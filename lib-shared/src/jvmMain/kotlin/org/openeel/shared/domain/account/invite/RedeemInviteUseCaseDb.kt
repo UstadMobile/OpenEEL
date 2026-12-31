@@ -33,6 +33,7 @@ import org.openeel.lib.directory.model.PersonRoleEnum
 import org.openeel.lib.directory.model.PersonStatusEnum
 import org.openeel.lib.directory.model.StatusEnum
 import org.openeel.lib.dataloadstate.throwable.withHttpStatus
+import org.openeel.lib.xapi.resources.XapiResource
 import org.openeel.libutil.ext.randomString
 import org.openeel.shared.domain.account.AuthResponse
 import org.openeel.shared.domain.account.authwithpassword.GetTokenAndUserProfileWithCredentialDbImpl
@@ -42,7 +43,7 @@ import org.openeel.shared.domain.account.username.checkusernameunique.CheckUsern
 import org.openeel.shared.domain.enrollments.UpdateClazzStudentXapiGroupUseCase
 import org.openeel.shared.domain.school.SchoolPrimaryKeyGenerator
 import org.openeel.shared.util.di.OpenEelDirectoryLocalProvider
-import org.openeel.shared.util.di.SchoolDataSourceLocalProvider
+import org.openeel.shared.util.di.XapiResourceForUserProvider
 import org.openeel.shared.util.toPerson
 import kotlin.time.Clock
 
@@ -57,7 +58,7 @@ class RedeemInviteUseCaseDb(
     private val schoolUrl: Url,
     private val schoolPrimaryKeyGenerator: SchoolPrimaryKeyGenerator,
     private val getTokenAndUserProfileUseCase: GetTokenAndUserProfileWithCredentialUseCase,
-    private val schoolDataSourceLocalProvider: SchoolDataSourceLocalProvider,
+    private val xapiResourceProvider: XapiResourceForUserProvider,
     private val openEelDirectoryLocalProvider: OpenEelDirectoryLocalProvider,
     private val json: Json,
     private val getPasskeyProviderInfoUseCase: GetPasskeyProviderInfoUseCase,
@@ -106,7 +107,7 @@ class RedeemInviteUseCaseDb(
         }
 
         val authenticatedPrincipleId = AuthenticatedUserPrincipalId(accountGuid)
-        val schoolDataSourceVal = schoolDataSourceLocalProvider(
+        val xapiResource = xapiResourceProvider(
             schoolUrl = schoolUrl, user = authenticatedPrincipleId,
         )
         val openEelDirectory = openEelDirectoryLocalProvider(
@@ -143,7 +144,7 @@ class RedeemInviteUseCaseDb(
             if(enrollmentRole == EnrollmentRoleEnum.STUDENT) {
                 val updateXapiGroupUseCase = UpdateClazzStudentXapiGroupUseCase(
                     openEelDirectory = openEelDirectory,
-                    schoolDataSource = schoolDataSourceVal,
+                    xapiResource = xapiResource,
                     authenticatedUserPrincipalId = authenticatedPrincipleId,
                     schoolUrl = schoolUrl,
                 )

@@ -11,7 +11,7 @@ import org.jetbrains.compose.resources.getString
 import org.koin.core.component.KoinScopeComponent
 import org.koin.core.component.inject
 import org.koin.core.scope.Scope
-import org.openeel.datalayer.SchoolDataSource
+import org.openeel.lib.webpub.resources.OpdsFeedDataSource
 import org.openeel.lib.dataloadstate.DataLoadParams
 import org.openeel.lib.dataloadstate.DataReadyState
 import org.openeel.shared.domain.account.AppAccountManager
@@ -52,7 +52,7 @@ class OpdsFeedShareViewModel(
 
     override val scope: Scope = accountManager.requireActiveAccountScope()
 
-    private val schoolDataSource: SchoolDataSource by inject()
+    private val opdsFeedDataSource: OpdsFeedDataSource by inject()
 
     private val route: PlaylistShare = savedStateHandle.toRoute()
 
@@ -84,7 +84,7 @@ class OpdsFeedShareViewModel(
         _uiState.update { it.copy(shareUrl = shareUrl) }
 
         viewModelScope.launch {
-            schoolDataSource.opdsFeedDataSource.getByUrlAsFlow(
+            opdsFeedDataSource.getByUrlAsFlow(
                 url = route.playlistUrl,
                 params = DataLoadParams(),
             ).collect { result ->

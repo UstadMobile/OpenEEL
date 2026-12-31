@@ -2,40 +2,52 @@ package org.openeel.lib.test.clientservertest
 
 import androidx.room.Room
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
-import io.ktor.http.Url
 import kotlinx.serialization.json.Json
 import org.openeel.datalayer.AuthenticatedUserPrincipalId
-import org.openeel.datalayer.SchoolDataSourceLocal
 import org.openeel.datalayer.UidNumberMapper
 import org.openeel.datalayer.db.SchoolDatabase
-import org.openeel.datalayer.db.SchoolDataSourceDb
 import org.openeel.datalayer.db.OpenEelDirectoryDb
 import org.openeel.datalayer.db.school.domain.AddDefaultSchoolPermissionGrantsUseCase
 import org.openeel.datalayer.db.school.domain.CheckPersonPermissionUseCaseDbImpl
+import org.openeel.lib.xapi.auth.GetAuthenticatedXapiAgentsUseCase
+import org.openeel.lib.xapi.roomdb.XapiDatabase
+import org.openeel.lib.xapi.roomdb.XapiResourceDb
 import org.openeel.lib.directory.model.Person
 import org.openeel.lib.directory.model.PersonGenderEnum
 import org.openeel.lib.directory.model.PersonRole
 import org.openeel.lib.directory.model.PersonRoleEnum
 import org.openeel.datalayer.shared.XXHashUidNumberMapper
 import org.openeel.lib.directory.OpenEelDirectoryLocal
-import org.openeel.lib.xapi.auth.GetAuthenticatedXapiAgentsUseCase
+import org.openeel.lib.xapi.resources.local.XapiResourceLocal
 import org.openeel.libxxhash.XXStringHasher
 import org.openeel.libxxhash.jvmimpl.XXStringHasherCommonJvm
 import java.io.File
 
 data class SchoolDbDataSourceContext(
     val db: SchoolDatabase,
-    val datasource: SchoolDataSourceLocal,
+    val xapiDb: XapiDatabase,
     val directory: OpenEelDirectoryLocal,
+    val xapiResource: XapiResourceLocal,
 )
+
+fun XapiDatabase.toXapiResource(
+    uidMapper: UidNumberMapper = XXHashUidNumberMapper(XXStringHasherCommonJvm()),
+    json: Json = Json { ignoreUnknownKeys = true },
+): XapiResourceLocal {
+    return XapiResourceDb(
+        xapiDb = this,
+        uidNumberMapper = { uidMapper(it) },
+        json = json,
+    )
+}
 
 suspend fun withSchoolDbDataSource(
     dbDir: File,
     dbFilename: String = "school.db",
-    schoolUrl: Url,
     stringHasher: XXStringHasher = XXStringHasherCommonJvm(),
     localAuthenticatedUser: AuthenticatedUserPrincipalId = AuthenticatedUserPrincipalId("1"),
     uidMapper: UidNumberMapper = XXHashUidNumberMapper(stringHasher),
+    @Suppress("UNUSED_PARAMETER")
     getAuthenticatedXapiAgentsUseCase: GetAuthenticatedXapiAgentsUseCase? = null,
     block: suspend SchoolDbDataSourceContext.() -> Unit,
 ) {
@@ -44,22 +56,18 @@ suspend fun withSchoolDbDataSource(
     ).setDriver(BundledSQLiteDriver())
         .build()
 
+    val xapiDb = newLocalXapiDatabase(
+        dir = dbDir,
+        dbFilename = "${dbFilename}_xapi",
+    )
+
     val checkPersonPermissionUseCase = CheckPersonPermissionUseCaseDbImpl(
         authenticatedUser = localAuthenticatedUser,
         schoolDb = schoolDb,
         uidNumberMapper = uidMapper,
     )
 
-    val schoolDataSource = SchoolDataSourceDb(
-        schoolDb = schoolDb,
-        uidNumberMapper = uidMapper,
-        authenticatedUser = localAuthenticatedUser,
-        checkPersonPermissionUseCase = checkPersonPermissionUseCase,
-        defaultAppCatalogUrl = null,
-        json = Json { ignoreUnknownKeys = true },
-        schoolUrl = schoolUrl,
-        authenticatedXapiAgentsUseCase = getAuthenticatedXapiAgentsUseCase,
-    )
+    val xapiResource = xapiDb.toXapiResource(uidMapper = uidMapper)
 
     val directory = OpenEelDirectoryDb(
         schoolDb = schoolDb,
@@ -68,7 +76,7 @@ suspend fun withSchoolDbDataSource(
         checkPersonPermissionUseCase = checkPersonPermissionUseCase,
     )
 
-    block(SchoolDbDataSourceContext(schoolDb, schoolDataSource, directory))
+    block(SchoolDbDataSourceContext(schoolDb, xapiDb, directory, xapiResource))
 }
 
 /**
@@ -76,12 +84,10 @@ suspend fun withSchoolDbDataSource(
  */
 fun newLocalSchoolDatabase(
     dir: File,
-    schoolUrl: Url,
     stringHasher: XXStringHasher = XXStringHasherCommonJvm(),
     localAuthenticatedUser: AuthenticatedUserPrincipalId,
     uidMapper: UidNumberMapper = XXHashUidNumberMapper(stringHasher),
-    getAuthenticatedXapiAgentsUseCase: GetAuthenticatedXapiAgentsUseCase? = null,
-): Triple<SchoolDatabase, SchoolDataSourceLocal, OpenEelDirectoryLocal> {
+): Pair<SchoolDatabase, OpenEelDirectoryLocal> {
     val schoolDb = Room.databaseBuilder<SchoolDatabase>(
         name = File(dir, "school.db").absolutePath
     ).setDriver(BundledSQLiteDriver())
@@ -93,17 +99,6 @@ fun newLocalSchoolDatabase(
         uidNumberMapper = uidMapper,
     )
 
-    val schoolDataSource = SchoolDataSourceDb(
-        schoolDb = schoolDb,
-        uidNumberMapper = uidMapper,
-        authenticatedUser = localAuthenticatedUser,
-        checkPersonPermissionUseCase = checkPersonPermissionUseCase,
-        defaultAppCatalogUrl = null,
-        json = Json { ignoreUnknownKeys = true },
-        schoolUrl = schoolUrl,
-        authenticatedXapiAgentsUseCase = getAuthenticatedXapiAgentsUseCase,
-    )
-
     val directory = OpenEelDirectoryDb(
         schoolDb = schoolDb,
         uidNumberMapper = uidMapper,
@@ -111,8 +106,16 @@ fun newLocalSchoolDatabase(
         checkPersonPermissionUseCase = checkPersonPermissionUseCase,
     )
 
-    return Triple(schoolDb, schoolDataSource, directory)
+    return schoolDb to directory
 }
+
+fun newLocalXapiDatabase(
+    dir: File,
+    dbFilename: String = "xapi.db",
+): XapiDatabase = Room.databaseBuilder<XapiDatabase>(
+    name = File(dir, dbFilename).absolutePath
+).setDriver(BundledSQLiteDriver())
+    .build()
 
 suspend fun OpenEelDirectoryLocal.insertAdminAndDefaultGrants(
     schoolDb: SchoolDatabase,

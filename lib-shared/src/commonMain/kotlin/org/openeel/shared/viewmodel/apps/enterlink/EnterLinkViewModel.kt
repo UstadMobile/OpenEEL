@@ -8,8 +8,8 @@ import kotlinx.coroutines.flow.update
 import org.koin.core.component.KoinScopeComponent
 import org.koin.core.component.inject
 import org.koin.core.scope.Scope
-import org.openeel.datalayer.SchoolDataSource
-import org.openeel.datalayer.school.opds.OpdsFeedDataSource
+import org.openeel.lib.webpub.resources.OpdsFeedDataSource
+import org.openeel.lib.webpub.resources.OpdsPublicationDataSource
 import org.openeel.lib.dataloadstate.DataErrorResult
 import org.openeel.lib.dataloadstate.DataLoadParams
 import org.openeel.lib.dataloadstate.DataReadyState
@@ -39,7 +39,7 @@ class EnterLinkViewModel(
 
     override val scope: Scope = accountManager.requireActiveAccountScope()
 
-    private val schoolDataSource: SchoolDataSource by inject()
+    private val opdsPublicationDataSource: OpdsPublicationDataSource by inject()
 
     private val _uiState = MutableStateFlow(EnterLinkUiState())
 
@@ -77,7 +77,7 @@ class EnterLinkViewModel(
                     return@launchWithLoadingIndicator
                 }
 
-                val appResult = schoolDataSource.opdsPublicationDataSource.getByUrl(
+                val appResult = opdsPublicationDataSource.getByUrl(
                     url = linkUrl,
                     params = DataLoadParams(),
                     referrerUrl = null,

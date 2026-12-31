@@ -14,7 +14,7 @@ import org.openeel.datalayer.ext.getAsDataLoadState
 import org.openeel.datalayer.ext.getDataLoadResultAsFlow
 import org.openeel.lib.dataloadstate.ext.map
 import org.openeel.datalayer.networkvalidation.BaseDataSourceValidationHelper
-import org.openeel.datalayer.school.opds.OpdsPublicationDataSource
+import org.openeel.lib.webpub.resources.OpdsPublicationDataSource
 import org.openeel.datalayer.school.opds.ext.asOpdsPublication
 import org.openeel.lib.opds.model.Publication
 

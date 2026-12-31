@@ -16,10 +16,10 @@ import kotlinx.coroutines.Job
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
 import org.openeel.lib.dataloadstate.DataErrorResult
-import org.openeel.lib.xapi.XapiResourceProvider
 import org.openeel.xapi.ipc.shared.messages.XapiIpcKeys
 import org.openeel.xapi.ipc.shared.messages.XapiIpcTags
 import org.openeel.lib.ipc.messagebridge.IpcMessageBridgeWhatFlags
+import org.openeel.lib.xapi.XapiResourceFactory
 import org.openeel.xapi.ipc.shared.messages.XapiIpcResourceAndMethod
 import org.openeel.xapi.ipc.shared.messages.XapiIpcResourceEnum
 import org.openeel.xapi.ipc.shared.messages.ext.toBundle
@@ -64,9 +64,11 @@ class XapiIpcService: Service() {
 
         private val scope = CoroutineScope(Dispatchers.Default + Job())
 
+        //Xapi resource factory: block any attempt to inject the scopeid
+
         private val statementsHandler by lazy {
             StatementsResourceIncomingHandler(
-                xapiResourceProvider = applicationContext as XapiResourceProvider,
+                resourceFactory = applicationContext as XapiResourceFactory,
                 json = json,
                 scope = scope,
             )
@@ -74,7 +76,7 @@ class XapiIpcService: Service() {
 
         private val stateResourceHandler by lazy {
             XapiIpcStateResourceIncomingHandler(
-                xapiResourceProvider = applicationContext as XapiResourceProvider,
+                xapiResourceFactory = applicationContext as XapiResourceFactory,
                 json = json,
                 scope = scope,
                 executor = executor,
@@ -83,7 +85,7 @@ class XapiIpcService: Service() {
 
         private val activityProfileResourceHandler by lazy {
             XapiIpcActivityProfileResourceIncomingHandler(
-                xapiResourceProvider = applicationContext as XapiResourceProvider,
+                xapiResourceFactory = applicationContext as XapiResourceFactory,
                 json = json,
                 scope = scope,
                 executor = executor,
@@ -92,7 +94,7 @@ class XapiIpcService: Service() {
 
         private val agentProfileResourceHandler by lazy {
             XapiIpcAgentProfileResourceIncomingHandler(
-                xapiResourceProvider = applicationContext as XapiResourceProvider,
+                xapiResourceFactory = applicationContext as XapiResourceFactory,
                 json = json,
                 scope = scope,
                 executor = executor,

@@ -16,9 +16,11 @@ data class UserAccountScopeId(
     val accountPrincipalId: AuthenticatedUserPrincipalId?,
 ) {
 
-    val scopeId = "a:${accountPrincipalId?.guid ?: ""}@${schoolUrl}"
+    val scopeId = "$PREFIX${accountPrincipalId?.guid ?: ""}@${schoolUrl}"
 
     companion object {
+
+        const val PREFIX = "a:"
 
         fun parse(scopeId: String): UserAccountScopeId {
             return scopeId.substringAfter(":").let {

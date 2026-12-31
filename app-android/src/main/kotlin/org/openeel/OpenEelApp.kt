@@ -20,12 +20,15 @@ import org.koin.android.ext.android.getKoin
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.context.startKoin
 import org.openeel.app.BuildConfig
-import org.openeel.lib.xapi.XapiResourceProvider
+import org.openeel.lib.xapi.XapiResourceFactory
+import org.openeel.lib.xapi.repository.writequeue.WorkerXapiResourceFactory
 import org.openeel.lib.xapi.resources.XapiResource
 import org.openeel.libcache.ipc.server.OkHttpClientProvider
+import org.openeel.shared.domain.account.UserAccount
+import org.openeel.shared.domain.xapi.xapinanohttpd.ExternalAppsXapiResourceFactory
 
-class OpenEelApp : Application(), SingletonImageLoader.Factory, XapiResourceProvider, OkHttpClientProvider {
-
+class OpenEelApp : Application(), SingletonImageLoader.Factory,
+    XapiResourceFactory, WorkerXapiResourceFactory, OkHttpClientProvider {
 
     override fun onCreate() {
         super.onCreate()
@@ -73,11 +76,27 @@ class OpenEelApp : Application(), SingletonImageLoader.Factory, XapiResourceProv
             .build()
     }
 
-    override suspend fun provideXapiResource(
+    /**
+     * This is the [XapiResourceFactory] implementation that will be used by the Worker class for
+     * EnqueueDrainXapiRemoteWriteQueueUseCaseAndroidImpl. The authentication will be set as the
+     * scope id.
+     */
+    override suspend fun getXapiResource(
         endpoint: Url,
         authentication: String?
     ): XapiResource {
-        return getKoin().get<XapiResourceProvider>().provideXapiResource(endpoint, authentication)
+        return getKoin().get<ExternalAppsXapiResourceFactory>().getXapiResource(
+            endpoint, authentication,
+        )
+    }
+
+    override fun getWorkerXapiResource(
+        endpoint: Url,
+        authentication: String?
+    ): XapiResource {
+        return authentication?.let { auth ->
+            getKoin().getOrCreateScope<UserAccount>(auth).get()
+        } ?: throw IllegalArgumentException("Auth required for scopeId")
     }
 
     override fun provideOkHttpClient(): OkHttpClient {

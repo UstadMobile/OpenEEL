@@ -21,9 +21,9 @@ import kotlinx.coroutines.launch
 import org.koin.core.component.KoinScopeComponent
 import org.koin.core.component.inject
 import org.koin.core.scope.Scope
-import org.openeel.datalayer.SchoolDataSource
 import org.openeel.datalayer.db.school.ext.isAdminOrTeacher
 import org.openeel.datalayer.db.school.ext.isStudent
+import org.openeel.lib.webpub.resources.OpdsPublicationDataSource
 import org.openeel.lib.dataloadstate.DataLoadParams
 import org.openeel.lib.dataloadstate.DataLoadState
 import org.openeel.lib.dataloadstate.DataLoadingState
@@ -41,6 +41,7 @@ import org.openeel.lib.xapi.ext.webPubManifestAsUrlOrNull
 import org.openeel.lib.xapi.model.XapiActivity
 import org.openeel.lib.xapi.model.XapiActor
 import org.openeel.lib.xapi.model.XapiVerb
+import org.openeel.lib.xapi.resources.XapiResource
 import org.openeel.lib.xapi.resources.XapiStatementsResource
 import org.openeel.shared.domain.account.AppAccountManager
 import org.openeel.shared.domain.launchapp.openpublication.OpenPublicationUseCase
@@ -182,7 +183,8 @@ class AssignmentDetailViewModel(
 
     private val route: AssignmentDetail = savedStateHandle.toRoute()
 
-    private val schoolDataSource: SchoolDataSource by inject()
+    private val opdsPublicationDataSource: OpdsPublicationDataSource by inject()
+    private val xapiResource: XapiResource by inject()
 
     private val openPublicationUseCase: OpenPublicationUseCase by inject()
 
@@ -224,7 +226,7 @@ class AssignmentDetailViewModel(
                     )
                 }
 
-                val assignmentProgressFlow = schoolDataSource.xapiResource.statements.getAssignmentProgress(
+                val assignmentProgressFlow = xapiResource.statements.getAssignmentProgress(
                     activityId = route.assignmentActivityId,
                     filterByAssigneeAgent = if(sessionAndPerson.person.isStudent()) {
                         sessionAndPerson.xapiAgent
@@ -261,7 +263,7 @@ class AssignmentDetailViewModel(
                     assignmentProgressFlow.mapNotNull {
                         it.dataOrNull()?.assignmentStatement?.actor
                     }.distinctUntilChanged().collect { assignedActor ->
-                        schoolDataSource.xapiResource.statements.get(
+                        xapiResource.statements.get(
                             listParams = XapiStatementsResource.GetStatementParams(
                                 agent = assignedActor,
                                 verb = XapiVerb.ID_SAVED,
@@ -301,7 +303,7 @@ class AssignmentDetailViewModel(
     }
 
     fun taskInfoFlowFor(url: Url): Flow<DataLoadState<Publication>> {
-        return schoolDataSource.opdsPublicationDataSource.getByUrlAsFlow(
+        return opdsPublicationDataSource.getByUrlAsFlow(
             url = url, params = DataLoadParams(), null, null
         )
     }

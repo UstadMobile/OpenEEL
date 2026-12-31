@@ -3,11 +3,12 @@ package org.openeel.lib.xapi.nanohttpd
 import io.ktor.client.HttpClient
 import io.ktor.http.Url
 import kotlinx.serialization.json.Json
-import org.openeel.datalayer.http.school.xapi.XapiResourceHttpClient
+import org.openeel.datalayer.ext.useTokenProvider
 import org.openeel.datalayer.school.model.AuthToken
 import org.openeel.lib.test.clientservertest.insertAdminAndDefaultGrants
 import org.openeel.lib.test.clientservertest.withSchoolDbDataSource
 import org.openeel.lib.xapi.auth.GetAuthenticatedXapiAgentsUseCase
+import org.openeel.lib.xapi.httpclient.XapiResourceHttpClient
 import org.openeel.lib.xapi.resources.XapiResource
 import org.openeel.libutil.findFreePort
 import org.openeel.libutil.util.time.systemTimeInMillis
@@ -25,7 +26,6 @@ suspend fun withNanoHttpdXapiResource(
 
     withSchoolDbDataSource(
         dbDir = dbDir,
-        schoolUrl = schoolUrl,
         getAuthenticatedXapiAgentsUseCase = authenticatedXapiAgents,
     ) {
         directory.insertAdminAndDefaultGrants(db)
@@ -33,8 +33,8 @@ suspend fun withNanoHttpdXapiResource(
         val app = XapiNanoHttpdApp(
             port = port,
             json = json,
-            xapiResourceProvider = { _, _ ->
-                datasource.xapiResource
+            xapiResourceFactory = { _, _ ->
+                xapiResource
             },
         ).also {
             it.start()
@@ -44,10 +44,12 @@ suspend fun withNanoHttpdXapiResource(
             val localUrl = app.localUrlForEndpoint(schoolUrl)
 
             val xapiResource = XapiResourceHttpClient(
-                xapiUrl = { localUrl },
+                xapiUrl = localUrl,
                 httpClient = httpClient,
-                tokenProvider = {
-                    AuthToken("secret", systemTimeInMillis(), 3600)
+                configureRequest = {
+                    useTokenProvider {
+                        AuthToken("secret", systemTimeInMillis(), 3600)
+                    }
                 },
                 json = json,
             )

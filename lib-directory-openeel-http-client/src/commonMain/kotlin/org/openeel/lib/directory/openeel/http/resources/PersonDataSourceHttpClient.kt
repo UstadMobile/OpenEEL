@@ -1,0 +1,87 @@
+package org.openeel.lib.directory.openeel.http.resources
+
+import io.ktor.client.HttpClient
+import io.ktor.client.request.HttpRequestBuilder
+import io.ktor.client.request.post
+import io.ktor.client.request.setBody
+import io.ktor.http.ContentType
+import io.ktor.http.URLBuilder
+import io.ktor.http.Url
+import io.ktor.http.contentType
+import kotlinx.coroutines.flow.Flow
+import org.openeel.datalayer.AuthTokenProvider
+import org.openeel.lib.dataloadstate.DataLayerParams
+import org.openeel.lib.dataloadstate.DataLoadParams
+import org.openeel.lib.dataloadstate.DataLoadState
+import org.openeel.datalayer.ext.getAsDataLoadState
+import org.openeel.datalayer.ext.getDataLoadResultAsFlow
+import org.openeel.datalayer.ext.useTokenProvider
+import org.openeel.datalayer.http.ext.appendIfNotNull
+import org.openeel.lib.directory.resources.PersonDirectoryResource
+import org.openeel.lib.directory.model.Person
+import org.openeel.libutil.ext.appendEndpointSegments
+
+class PersonDataSourceHttpClient(
+    private val apiUrl: Url,
+    private val httpClient: HttpClient,
+    private val configureRequest: HttpRequestBuilder.() -> Unit,
+) : PersonDirectoryResource {
+
+    override fun isReadOnly(): Boolean = false
+
+    private fun PersonDirectoryResource.GetListParams.urlWithParams(): Url {
+        return URLBuilder(apiUrl.appendEndpointSegments(PersonDirectoryResource.ENDPOINT_NAME))
+            .apply {
+                parameters.appendIfNotNull(DataLayerParams.GUID, filterByPersonGuid)
+                parameters.appendIfNotNull(DataLayerParams.SINCE, since?.toString())
+                parameters.appendIfNotNull(
+                    DataLayerParams.SINCE_IF_PERMISSIONS_NOT_CHANGED_SINCE,
+                    sinceIfPermissionsNotChangedSince?.toString(),
+                )
+                parameters.appendIfNotNull(DataLayerParams.INCLUDE_DELETED, includeDeleted?.toString())
+                parameters.appendIfNotNull(DataLayerParams.FILTER_BY_CLASS_UID, filterByClazzUid)
+                parameters.appendIfNotNull(DataLayerParams.FILTER_BY_ENROLLMENT_ROLE, filterByEnrolmentRole?.value)
+                parameters.appendIfNotNull(DataLayerParams.FILTER_BY_PERSON_STATUS, filterByPersonStatus?.value)
+                parameters.appendIfNotNull(DataLayerParams.FILTER_BY_NAME, filterByName)
+                parameters.appendIfNotNull(PersonDirectoryResource.FILTER_BY_USERNAME, filterByUsername)
+                parameters.appendIfNotNull(PersonDirectoryResource.FILTER_BY_PERSON_ROLE, filterByPersonRole?.value)
+                parameters.appendIfNotNull(PersonDirectoryResource.EXCLUDE_BY_PERSON_ROLE, excludeByPersonRole?.value)
+                parameters.appendIfNotNull(DataLayerParams.INCLUDE_RELATED, includeRelated.toString())
+                parameters.appendIfNotNull(DataLayerParams.IN_CLASS_ON_DAY, inClassOnDay?.toString())
+            }
+            .build()
+    }
+
+    override fun listAsFlow(
+        loadParams: DataLoadParams,
+        params: PersonDirectoryResource.GetListParams,
+    ): Flow<DataLoadState<List<Person>>> {
+        return httpClient.getDataLoadResultAsFlow<List<Person>>(
+            urlFn = { params.urlWithParams() },
+            dataLoadParams = loadParams,
+        ) {
+            configureRequest()
+        }
+    }
+
+    override suspend fun list(
+        loadParams: DataLoadParams,
+        params: PersonDirectoryResource.GetListParams,
+    ): DataLoadState<List<Person>> {
+        return httpClient.getAsDataLoadState<List<Person>>(
+            url = params.urlWithParams(),
+        ) {
+            configureRequest()
+        }
+    }
+
+    override suspend fun store(list: List<Person>) {
+        httpClient.post(
+            url = apiUrl.appendEndpointSegments(PersonDirectoryResource.ENDPOINT_NAME)
+        ) {
+            configureRequest()
+            contentType(ContentType.Application.Json)
+            setBody(list)
+        }
+    }
+}

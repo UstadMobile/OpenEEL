@@ -20,7 +20,7 @@ import kotlinx.coroutines.launch
 import org.koin.core.component.KoinScopeComponent
 import org.koin.core.component.inject
 import org.koin.core.scope.Scope
-import org.openeel.datalayer.SchoolDataSource
+import org.openeel.lib.webpub.resources.OpdsPublicationDataSource
 import org.openeel.lib.dataloadstate.DataLoadParams
 import org.openeel.lib.dataloadstate.DataLoadState
 import org.openeel.lib.dataloadstate.DataLoadingState
@@ -32,6 +32,7 @@ import org.openeel.lib.xapi.ext.objectActivityNameOrNull
 import org.openeel.lib.xapi.ext.objectActivityOrNull
 import org.openeel.lib.xapi.model.XapiStatement
 import org.openeel.lib.xapi.model.XapiVerb
+import org.openeel.lib.xapi.resources.XapiResource
 import org.openeel.lib.xapi.resources.XapiStatementsResource
 import org.openeel.shared.domain.account.AppAccountManager
 import org.openeel.shared.domain.bookmark.RemoveBookmarkUseCase
@@ -79,7 +80,8 @@ class BookmarkListViewModel(
 
     override val scope: Scope = accountManager.requireActiveAccountScope()
 
-    private val schoolDataSource: SchoolDataSource by inject()
+    private val opdsPublicationDataSource: OpdsPublicationDataSource by inject()
+    private val xapiResource: XapiResource by inject()
 
     private val removeBookmarkUseCase: RemoveBookmarkUseCase by inject()
 
@@ -101,7 +103,7 @@ class BookmarkListViewModel(
         }
 
         viewModelScope.launch {
-            schoolDataSource.xapiResource.statements.getAsFlow(
+            xapiResource.statements.getAsFlow(
                 listParams = XapiStatementsResource.GetStatementParams(
                     agent = accountManager.selectedAccountAndPersonFlow.filterNotNull().first()
                         .xapiAgent,
@@ -141,7 +143,7 @@ class BookmarkListViewModel(
     }
 
     fun taskInfoFlowFor(url: Url): Flow<DataLoadState<Publication>> {
-        return schoolDataSource.opdsPublicationDataSource.getByUrlAsFlow(
+        return opdsPublicationDataSource.getByUrlAsFlow(
             url = url, params = DataLoadParams(), null, null
         ).map { dataLoadState ->
             dataLoadState.map { it.resolve(url) }
@@ -186,7 +188,7 @@ class BookmarkListViewModel(
             route.resultExpected && route.opdsPickType == OpdsPickType.PUBLICATION -> {
                 viewModelScope.launch {
                     val manifestUrl = Url(activityId)
-                    val opdsPub = schoolDataSource.opdsPublicationDataSource.getByUrl(
+                    val opdsPub = opdsPublicationDataSource.getByUrl(
                         url = manifestUrl,
                         params = DataLoadParams()
                     ).dataOrNull()

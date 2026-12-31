@@ -33,7 +33,6 @@ suspend fun withEmbeddedDataSourceServer(
 
     withSchoolDbDataSource(
         dbDir = dbDir,
-        schoolUrl = schoolUrl,
         getAuthenticatedXapiAgentsUseCase = getAuthenticatedXapiAgentsUseCase,
     ) {
         directory.insertAdminAndDefaultGrants(db)

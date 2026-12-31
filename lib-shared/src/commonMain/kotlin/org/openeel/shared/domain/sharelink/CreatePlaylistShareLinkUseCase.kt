@@ -2,7 +2,7 @@ package org.openeel.shared.domain.sharelink
 
 import io.ktor.http.URLBuilder
 import io.ktor.http.Url
-import org.openeel.datalayer.school.opds.OpdsFeedDataSource
+import org.openeel.lib.webpub.resources.OpdsFeedDataSource
 import org.openeel.libutil.ext.RESPECT_SCHOOL_LINK_DIVIDER
 import org.openeel.libutil.ext.RESPECT_SCHOOL_LINK_SEGMENT
 import org.openeel.libutil.ext.appendEndpointPathSegments

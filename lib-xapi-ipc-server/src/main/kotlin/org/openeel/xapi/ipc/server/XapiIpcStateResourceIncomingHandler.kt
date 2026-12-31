@@ -3,7 +3,7 @@ package org.openeel.xapi.ipc.server
 import android.os.Bundle
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.serialization.json.Json
-import org.openeel.lib.xapi.XapiResourceProvider
+import org.openeel.lib.xapi.XapiResourceFactory
 import org.openeel.lib.xapi.resources.XapiResource
 import org.openeel.lib.xapi.resources.XapiStateResource
 import org.openeel.xapi.ipc.server.ext.AbstractDocumentResourceIncomingHandler
@@ -12,7 +12,7 @@ import org.openeel.xapi.ipc.shared.messages.ext.orEmpty
 import java.util.concurrent.ExecutorService
 
 class XapiIpcStateResourceIncomingHandler(
-    xapiResourceProvider: XapiResourceProvider,
+    xapiResourceFactory: XapiResourceFactory,
     json: Json,
     scope: CoroutineScope,
     executor: ExecutorService,
@@ -21,7 +21,7 @@ class XapiIpcStateResourceIncomingHandler(
         XapiStateResource.SingleDocumentParams,
         XapiStateResource
 >(
-    xapiResourceProvider = xapiResourceProvider,
+    xapiResourceFactory = xapiResourceFactory,
     json = json,
     scope = scope,
     executor = executor,

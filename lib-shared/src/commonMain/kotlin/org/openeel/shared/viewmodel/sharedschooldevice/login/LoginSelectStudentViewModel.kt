@@ -78,7 +78,9 @@ class LoginSelectStudentViewModel(
                     inClassOnDay = localDateInCurrentTimeZone()
                 )
             ).collect { students ->
-                _uiState.update { it.copy(students = students) }
+                _uiState.update { prev ->
+                    prev.copy(students = students)
+                }
             }
         }
 

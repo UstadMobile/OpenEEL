@@ -27,9 +27,9 @@ import java.lang.IllegalStateException
 
 
 /**
- * @property schoolDb Uses the database directly because the SchoolDataSource itself requires
- *           an authenticated user. If this use case required a SchoolDataSource for authentication,
- *           this would create a chicken/egg scenario.
+ * @property schoolDb Uses the database directly because school-scope data sources require an
+ *           authenticated user. If this use case required one for authentication, this would create
+ *           a chicken/egg scenario.
  */
 class GetTokenAndUserProfileWithCredentialDbImpl(
     private val schoolUrl: Url,

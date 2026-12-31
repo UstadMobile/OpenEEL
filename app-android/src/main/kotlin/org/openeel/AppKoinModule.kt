@@ -1,13 +1,12 @@
 
 package org.openeel
 
+
 import android.content.Context
 import androidx.room.Room
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import com.russhwolf.settings.Settings
 import com.russhwolf.settings.SharedPreferencesSettings
-import org.openeel.shared.domain.phonenumber.IPhoneNumberUtil
-import org.openeel.shared.domain.phonenumber.IPhoneNumberUtilAndroid
 import com.ustadmobile.core.domain.storage.GetOfflineStorageOptionsUseCase
 import com.ustadmobile.libcache.CachePathsProvider
 import com.ustadmobile.libcache.UstadCache
@@ -47,6 +46,7 @@ import org.koin.core.module.dsl.viewModelOf
 import org.koin.core.qualifier.named
 import org.koin.dsl.module
 import org.openeel.app.BuildConfig
+import org.openeel.app.domain.e2eartifactupload.GetDbFilesForE2EArtifactUploadUseCaseAndroid
 import org.openeel.callback.AddDirectoriesFromPropertiesUseCase
 import org.openeel.callback.AddSchoolDirectoryCallback
 import org.openeel.callback.migrate6to8AddDirectories
@@ -68,33 +68,37 @@ import org.openeel.credentials.password.SavePasswordUseCaseAndroidImpl
 import org.openeel.datalayer.AuthTokenProvider
 import org.openeel.datalayer.AuthenticatedUserPrincipalId
 import org.openeel.datalayer.SchoolDirectoryDataSource
-import org.openeel.shared.viewmodel.manageuser.learningspace.HostListConfig
-import org.openeel.shared.domain.crawlpublicationsforuser.CrawlPublicationsForUserUseCase
-import org.openeel.shared.domain.crawlpublicationsforuser.EnqueueCrawlPublicationForUserUseCase
-import org.openeel.shared.domain.crawlpublicationsforuser.EnqueueCrawlPublicationForUserUseCaseAndroidImpl
-import org.openeel.datalayer.SchoolDataSource
-import org.openeel.datalayer.SchoolDataSourceLocal
 import org.openeel.datalayer.UidNumberMapper
+import org.openeel.datalayer.db.APP_MIGRATION_8_9_CLIENT
+import org.openeel.datalayer.db.OpenEelDirectoryDb
+import org.openeel.datalayer.db.SchoolDatabase
 import org.openeel.datalayer.db.SchoolDirectoryDataSourceDb
 import org.openeel.datalayer.db.SchoolDirectoryDatabase
-import org.openeel.datalayer.db.SchoolDatabase
-import org.openeel.datalayer.db.SchoolDataSourceDb
-import org.openeel.datalayer.db.OpenEelDirectoryDb
 import org.openeel.datalayer.db.addCommonMigrations
 import org.openeel.datalayer.db.networkvalidation.ExtendedDataSourceValidationHelperImpl
-import org.openeel.datalayer.db.school.opds.crawlpublications.CrawlPublicationQueueDbImpl
 import org.openeel.datalayer.db.school.auth.GetAuthenticatedPersonUseCase
+import org.openeel.datalayer.db.school.auth.GetXapiAuthorityActorUseCaseDbImpl
 import org.openeel.datalayer.db.school.domain.CheckPersonPermissionUseCaseDbImpl
+import org.openeel.datalayer.db.school.opds.OpdsFeedDataSourceDb
+import org.openeel.datalayer.db.school.opds.OpdsPublicationDataSourceDb
+import org.openeel.datalayer.db.school.opds.crawlpublications.CrawlPublicationQueueDbImpl
 import org.openeel.datalayer.db.school.writequeue.RemoteWriteQueueDbImpl
-import org.openeel.datalayer.db.school.xapi.writequeue.XapiRemoteWriteQueueDbImpl
+import org.openeel.lib.xapi.roomdb.XapiDatabase
+import org.openeel.lib.xapi.roomdb.XapiResourceDb
+import org.openeel.lib.xapi.roomdb.writequeue.XapiRemoteWriteQueueDbImpl
 import org.openeel.datalayer.db.shared.PullSyncTrackerDbImpl
+import org.openeel.datalayer.ext.useTokenProvider
 import org.openeel.datalayer.http.SchoolDirectoryDataSourceHttp
-import org.openeel.datalayer.http.SchoolDataSourceHttpClient
-import org.openeel.datalayer.http.OpenEelDirectoryHttpClient
+import org.openeel.datalayer.http.ext.schoolDirectoryEntryOrNull
+import org.openeel.datalayer.http.school.opds.OpdsFeedDataSourceHttpClient
+import org.openeel.datalayer.http.school.opds.OpdsPublicationDataSourceHttpClient
+import org.openeel.lib.xapi.httpclient.XapiResourceHttpClient
 import org.openeel.datalayer.networkvalidation.ExtendedDataSourceValidationHelper
-import org.openeel.datalayer.repository.SchoolDirectoryResourceRepository
-import org.openeel.datalayer.repository.SchoolDataSourceRepository
 import org.openeel.datalayer.repository.OpenEelDirectoryRepository
+import org.openeel.datalayer.repository.SchoolDirectoryResourceRepository
+import org.openeel.datalayer.repository.opds.OpdsFeedActivityProfileMediator
+import org.openeel.datalayer.repository.opds.OpdsFeedDataSourceRepository
+import org.openeel.datalayer.repository.opds.OpdsPublicationDataSourceRepository
 import org.openeel.datalayer.repository.school.opds.crawlpublications.EnqueueCrawlPublicationCollectionUseCaseAndroidImpl
 import org.openeel.datalayer.repository.school.pullsync.EnqueueRunPullSyncUseCaseAndroidImpl
 import org.openeel.datalayer.repository.school.pullsync.RunPullSyncUseCase
@@ -102,43 +106,56 @@ import org.openeel.datalayer.repository.school.qrbadge.EnqueueSavePersonQrBadgeU
 import org.openeel.datalayer.repository.school.qrbadge.SavePersonQrBadgeUseCase
 import org.openeel.datalayer.repository.school.writequeue.DrainRemoteWriteQueueUseCase
 import org.openeel.datalayer.repository.school.writequeue.EnqueueDrainRemoteWriteQueueUseCaseAndroidImpl
-import org.openeel.datalayer.repository.school.writequeue.EnqueueDrainXapiRemoteWriteQueueUseCaseAndroidImpl
+import org.openeel.lib.xapi.repository.XapiResourceRepository
+import org.openeel.datalayer.respect.model.KeycloakDirectoryConfig
+import org.openeel.datalayer.respect.model.OpenEELDirectoryConfig
 import org.openeel.datalayer.respect.model.SchoolDirectoryEntry
-import org.openeel.lib.directory.OpenEelDirectory
-import org.openeel.lib.directory.OpenEelDirectoryLocal
 import org.openeel.lib.directory.keycloak.KeycloakOpenEelDirectory
 import org.openeel.datalayer.school.domain.CheckPersonPermissionUseCase
 import org.openeel.datalayer.school.domain.GetWritableRolesListUseCase
 import org.openeel.datalayer.school.domain.GetWritableRolesListUseCaseImpl
-import org.openeel.shared.domain.catalog.adaptfeedforcollections.MakePlaylistOpdsFeedUseCase
+import org.openeel.lib.webpub.resources.OpdsFeedDataSource
+import org.openeel.datalayer.school.opds.OpdsFeedDataSourceLocal
+import org.openeel.lib.webpub.resources.OpdsPublicationDataSource
+import org.openeel.datalayer.school.opds.OpdsPublicationDataSourceLocal
 import org.openeel.datalayer.school.opds.crawlpublications.CrawlPublicationCollectionsUseCase
 import org.openeel.datalayer.school.opds.crawlpublications.CrawlPublicationQueue
 import org.openeel.datalayer.school.opds.crawlpublications.EnqueueCrawlPublicationCollectionUseCase
 import org.openeel.datalayer.school.writequeue.EnqueueDrainRemoteWriteQueueUseCase
-import org.openeel.datalayer.school.writequeue.EnqueueSavePersonQrBadgeUseCase
 import org.openeel.datalayer.school.writequeue.EnqueueRunPullSyncUseCase
+import org.openeel.datalayer.school.writequeue.EnqueueSavePersonQrBadgeUseCase
 import org.openeel.datalayer.school.writequeue.RemoteWriteQueue
+import org.openeel.datalayer.schooldirectory.SchoolDirectoryResourceLocal
+import org.openeel.datalayer.shared.XXHashUidNumberMapper
+import org.openeel.datalayer.shared.pullsync.PullSyncTracker
+import org.openeel.lib.directory.OpenEelDirectory
+import org.openeel.lib.directory.OpenEelDirectoryLocal
+import org.openeel.lib.directory.keycloak.KeycloakPersonDirectoryResource
+import org.openeel.lib.directory.openeel.http.OpenEelDirectoryHttpClient
+import org.openeel.lib.directory.resources.PersonDirectoryResource
+import org.openeel.lib.primarykeygen.PrimaryKeyGenerator
+import org.openeel.lib.xapi.auth.GetXapiAuthorityActorUseCase
+import org.openeel.lib.xapi.nanohttpd.XapiNanoHttpdApp
 import org.openeel.lib.xapi.remotewritequeue.DrainXapiRemoteWriteQueueUseCase
 import org.openeel.lib.xapi.remotewritequeue.EnqueueDrainXapiRemoteWriteQueueUseCase
 import org.openeel.lib.xapi.remotewritequeue.XapiRemoteWriteQueue
-import org.openeel.datalayer.schooldirectory.SchoolDirectoryResourceLocal
-import org.openeel.datalayer.shared.pullsync.PullSyncTracker
-import org.openeel.datalayer.shared.XXHashUidNumberMapper
-import org.openeel.lib.primarykeygen.PrimaryKeyGenerator
-import org.openeel.lib.xapi.XapiResourceProvider
-import org.openeel.lib.xapi.nanohttpd.XapiNanoHttpdApp
+import org.openeel.lib.xapi.repository.writequeue.EnqueueDrainXapiRemoteWriteQueueUseCaseAndroidImpl
+import org.openeel.lib.xapi.resources.XapiResource
+import org.openeel.lib.xapi.resources.local.XapiResourceLocal
 import org.openeel.libutil.ext.sanitizedForFilename
 import org.openeel.libutil.ext.appendEndpointSegments
 import org.openeel.libxxhash.XXHasher64Factory
 import org.openeel.libxxhash.XXStringHasher
 import org.openeel.libxxhash.jvmimpl.XXHasher64FactoryCommonJvm
 import org.openeel.libxxhash.jvmimpl.XXStringHasherCommonJvm
-import org.openeel.shared.domain.account.UserAccount
 import org.openeel.shared.domain.account.AppAccountManager
-import org.openeel.shared.domain.account.UserAccountSchoolScopeLink
 import org.openeel.shared.domain.account.TokenManager
-import org.openeel.shared.domain.account.child.AddChildAccountUseCase
+import org.openeel.shared.domain.account.UserAccount
+import org.openeel.shared.domain.account.UserAccountSchoolScopeLink
 import org.openeel.shared.domain.account.authenticatepassword.AuthenticatePasswordUseCase
+import org.openeel.shared.domain.account.authwithopenid.GetTokenAndUserProfileWithOpenIdUseCase
+import org.openeel.shared.domain.account.authwithopenid.LaunchOpenIdAuthorizationUseCase
+import org.openeel.shared.domain.account.child.AddChildAccountUseCase
 import org.openeel.shared.domain.account.child.AddChildAccountUseCaseClient
 import org.openeel.shared.domain.account.gettokenanduser.GetTokenAndUserProfileWithCredentialUseCase
 import org.openeel.shared.domain.account.gettokenanduser.GetTokenAndUserProfileWithCredentialUseCaseClient
@@ -147,11 +164,11 @@ import org.openeel.shared.domain.account.invite.GetInviteInfoUseCase
 import org.openeel.shared.domain.account.invite.GetInviteInfoUseCaseClient
 import org.openeel.shared.domain.account.invite.RedeemInviteUseCase
 import org.openeel.shared.domain.account.invite.RedeemInviteUseCaseClient
-import org.openeel.shared.domain.navigation.onaccountcreated.NavigateOnAccountCreatedUseCase
+import org.openeel.shared.domain.account.login.GoToLoginUseCase
 import org.openeel.shared.domain.account.passkey.EncodeUserHandleUseCaseImpl
-import org.openeel.shared.domain.account.passkey.GetPasskeyProviderInfoUseCaseImpl
 import org.openeel.shared.domain.account.passkey.GetActivePersonPasskeysClient
 import org.openeel.shared.domain.account.passkey.GetActivePersonPasskeysUseCase
+import org.openeel.shared.domain.account.passkey.GetPasskeyProviderInfoUseCaseImpl
 import org.openeel.shared.domain.account.passkey.LoadAaguidJsonUseCase
 import org.openeel.shared.domain.account.passkey.LoadAaguidJsonUseCaseAndroid
 import org.openeel.shared.domain.account.passkey.RevokePasskeyUseCase
@@ -159,6 +176,8 @@ import org.openeel.shared.domain.account.passkey.RevokePasskeyUseCaseClient
 import org.openeel.shared.domain.account.passkey.VerifyPasskeyUseCase
 import org.openeel.shared.domain.account.setpassword.EncryptPersonPasswordUseCase
 import org.openeel.shared.domain.account.setpassword.EncryptPersonPasswordUseCaseImpl
+import org.openeel.shared.domain.account.shareddevice.enableshareddevicemode.EnableSharedDeviceModeUseCase
+import org.openeel.shared.domain.account.shareddevice.isshareddevice.CheckIsSharedDeviceUseCase
 import org.openeel.shared.domain.account.username.UsernameSuggestionUseCase
 import org.openeel.shared.domain.account.username.UsernameSuggestionUseCaseClient
 import org.openeel.shared.domain.account.username.checkusernameunique.CheckUsernameUniqueUseCase
@@ -167,58 +186,72 @@ import org.openeel.shared.domain.account.username.filterusername.FilterUsernameU
 import org.openeel.shared.domain.account.username.validateusername.ValidateUsernameUseCase
 import org.openeel.shared.domain.account.validatepassword.ValidatePasswordUseCase
 import org.openeel.shared.domain.account.validateqrbadge.ValidateQrCodeUseCase
+import org.openeel.shared.domain.activitycontextjobprocessor.EnqueueActivityContextJobUseCase
 import org.openeel.shared.domain.appversioninfo.GetAppVersionInfoUseCase
 import org.openeel.shared.domain.appversioninfo.GetAppVersionInfoUseCaseAndroid
+import org.openeel.shared.domain.biometric.BiometricAuthUseCase
+import org.openeel.shared.domain.biometric.BiometricAuthUseCaseAndroidImpl
+import org.openeel.shared.domain.bookmark.AddBookmarkUseCase
+import org.openeel.shared.domain.bookmark.RemoveBookmarkUseCase
+import org.openeel.shared.domain.catalog.PinOpdsFeedUseCase
+import org.openeel.shared.domain.catalog.adaptfeedforcollections.MakePlaylistOpdsFeedUseCase
+import org.openeel.shared.domain.catalog.checkcanwritefeedusecase.CheckCanWriteFeedUseCase
+import org.openeel.shared.domain.catalog.deleteopdsfeed.DeleteOpdsFeedUseCase
+import org.openeel.shared.domain.catalog.makecollectionurl.MakeCollectionUrlUseCase
+import org.openeel.shared.domain.catalog.prefetchopdsfeedvisitor.PrefetchOpdsFeedVisitor
+import org.openeel.shared.domain.catalog.saveopdsfeed.SaveOpdsFeedUseCase
+import org.openeel.shared.domain.catalog.unpinopdsfeedusecase.UnpinOpdsFeedUseCase
 import org.openeel.shared.domain.clipboard.SetClipboardStringUseCase
 import org.openeel.shared.domain.clipboard.SetClipboardStringUseCaseAndroid
-import org.openeel.shared.domain.geolookup.GetCountryForUrlUseCase
-import org.openeel.shared.domain.geolookup.GetCountryForUrlUseCaseImpl
+import org.openeel.shared.domain.crawlpublicationsforuser.CrawlPublicationsForUserUseCase
+import org.openeel.shared.domain.crawlpublicationsforuser.EnqueueCrawlPublicationForUserUseCase
+import org.openeel.shared.domain.crawlpublicationsforuser.EnqueueCrawlPublicationForUserUseCaseAndroidImpl
+import org.openeel.shared.domain.createclass.CreateClassUseCase
 import org.openeel.shared.domain.createlink.CreateInviteLinkUseCase
 import org.openeel.shared.domain.devmode.GetDevModeEnabledUseCase
 import org.openeel.shared.domain.devmode.SetDevModeEnabledUseCase
-import org.openeel.shared.domain.school.LaunchCustomTabUseCaseAndroid
-import org.openeel.shared.domain.school.LaunchSchoolSelfRegistrationUseCase
-import org.openeel.app.domain.e2eartifactupload.GetDbFilesForE2EArtifactUploadUseCaseAndroid
-import org.openeel.datalayer.db.APP_MIGRATION_8_9_CLIENT
-import org.openeel.datalayer.db.school.auth.GetXapiAuthorityActorUseCaseDbImpl
-import org.openeel.datalayer.ext.useTokenProvider
-import org.openeel.datalayer.http.ext.schoolDirectoryEntryOrNull
-import org.openeel.datalayer.repository.opds.OpdsFeedActivityProfileMediator
-import org.openeel.datalayer.school.opds.OpdsFeedDataSource
-import org.openeel.lib.xapi.auth.GetXapiAuthorityActorUseCase
-import org.openeel.shared.domain.activitycontextjobprocessor.EnqueueActivityContextJobUseCase
-import org.openeel.shared.domain.account.authwithopenid.GetTokenAndUserProfileWithOpenIdUseCase
-import org.openeel.lib.directory.keycloak.KeycloakPersonDirectoryResource
-import org.openeel.lib.directory.resources.PersonDirectoryResource
-import org.openeel.datalayer.respect.model.KeycloakDirectoryConfig
-import org.openeel.datalayer.respect.model.OpenEELDirectoryConfig
-import org.openeel.shared.domain.account.login.GoToLoginUseCase
-import org.openeel.shared.domain.account.authwithopenid.LaunchOpenIdAuthorizationUseCase
-import org.openeel.shared.domain.getdeviceinfo.GetDeviceInfoUseCase
-import org.openeel.shared.domain.getdeviceinfo.GetDeviceInfoUseCaseAndroid
-import org.openeel.shared.domain.e2eartifactupload.GetDbFilesForE2EArtifactUploadUseCase
 import org.openeel.shared.domain.e2eartifactupload.E2EArtifactUploadUseCase
 import org.openeel.shared.domain.e2eartifactupload.E2EArtifactUploadUseCaseClient
+import org.openeel.shared.domain.e2eartifactupload.GetDbFilesForE2EArtifactUploadUseCase
+import org.openeel.shared.domain.enrollments.UpdateClazzStudentXapiGroupUseCase
+import org.openeel.shared.domain.externallink.ExtractWebPageMetadataUseCase
+import org.openeel.shared.domain.externallink.ExtractWebPageMetadataUseCaseAndroid
+import org.openeel.shared.domain.geolookup.GetCountryForUrlUseCase
+import org.openeel.shared.domain.geolookup.GetCountryForUrlUseCaseImpl
+import org.openeel.shared.domain.getdeviceinfo.GetDeviceInfoUseCase
+import org.openeel.shared.domain.getdeviceinfo.GetDeviceInfoUseCaseAndroid
+import org.openeel.shared.domain.geticonforxapiactivity.GetPublicationForXapiActivityUseCase
+import org.openeel.shared.domain.getlanguageendonym.GetLanguageEndonymUseCase
 import org.openeel.shared.domain.getwarnings.GetWarningsUseCase
 import org.openeel.shared.domain.getwarnings.GetWarningsUseCaseAndroid
-import org.openeel.shared.domain.license.GetLicenseLabelUseCaseAndroid
-import org.openeel.shared.domain.account.shareddevice.enableshareddevicemode.EnableSharedDeviceModeUseCase
-import org.openeel.shared.domain.account.shareddevice.isshareddevice.CheckIsSharedDeviceUseCase
-import org.openeel.shared.domain.bookmark.AddBookmarkUseCase
-import org.openeel.shared.domain.bookmark.RemoveBookmarkUseCase
+import org.openeel.shared.domain.launchapp.GetAndroidPackageIdForLaunchableAppUseCase
 import org.openeel.shared.domain.launchapp.LaunchAppUseCase
 import org.openeel.shared.domain.launchapp.LaunchAppUseCaseAndroid
+import org.openeel.shared.domain.launchapp.getlaunchoptionsforpublication.GetLaunchOptionsForPublicationUseCase
+import org.openeel.shared.domain.launchapp.getxapilaunchparams.GetXapiLaunchParamsUseCase
+import org.openeel.shared.domain.launchapp.getxapilaunchparams.GetXapiLaunchParamsUseCaseAndroid
+import org.openeel.shared.domain.launchapp.gotoappstore.GoToAppStoreUseCase
+import org.openeel.shared.domain.launchapp.gotoappstore.GoToAppStoreUseCaseAndroid
 import org.openeel.shared.domain.launchapp.openpublication.OpenPublicationUseCase
 import org.openeel.shared.domain.launchers.LaunchSendWhatsAppUseCase
 import org.openeel.shared.domain.launchers.LaunchSendWhatsAppUseCaseAndroid
-import org.openeel.shared.domain.openexternallink.OpenExternalLinkUseCase
 import org.openeel.shared.domain.launchers.OpenExternalLinkUseCaseAndroid
-import org.openeel.shared.domain.externallink.ExtractWebPageMetadataUseCase
-import org.openeel.shared.domain.externallink.ExtractWebPageMetadataUseCaseAndroid
+import org.openeel.shared.domain.license.GetLicenseLabelUseCase
+import org.openeel.shared.domain.license.GetLicenseLabelUseCaseAndroid
 import org.openeel.shared.domain.navigation.deeplink.CustomDeepLinkToUrlUseCase
+import org.openeel.shared.domain.navigation.deeplink.InitDeepLinkUriProviderUseCase
+import org.openeel.shared.domain.navigation.deeplink.InitDeepLinkUriProviderUseCaseAndroid
 import org.openeel.shared.domain.navigation.deeplink.UrlToCustomDeepLinkUseCase
+import org.openeel.shared.domain.navigation.deferreddeeplink.GetDeferredDeepLinkUseCase
+import org.openeel.shared.domain.navigation.deferreddeeplink.GetDeferredDeepLinkUseCaseAndroid
+import org.openeel.shared.domain.navigation.onaccountcreated.NavigateOnAccountCreatedUseCase
+import org.openeel.shared.domain.navigation.onappstart.NavigateOnAppStartUseCase
 import org.openeel.shared.domain.onboarding.ShouldShowOnboardingUseCase
+import org.openeel.shared.domain.opds.getxapiactivityid.GetXapiActivityForPublicationUseCase
+import org.openeel.shared.domain.openexternallink.OpenExternalLinkUseCase
 import org.openeel.shared.domain.permissions.CheckSchoolPermissionsUseCase
+import org.openeel.shared.domain.phonenumber.IPhoneNumberUtil
+import org.openeel.shared.domain.phonenumber.IPhoneNumberUtilAndroid
 import org.openeel.shared.domain.phonenumber.OnClickPhoneNumUseCase
 import org.openeel.shared.domain.phonenumber.OnClickPhoneNumberUseCaseAndroid
 import org.openeel.shared.domain.phonenumber.PhoneNumValidatorAndroid
@@ -226,52 +259,73 @@ import org.openeel.shared.domain.phonenumber.PhoneNumValidatorUseCase
 import org.openeel.shared.domain.report.formatter.CreateGraphFormatterUseCase
 import org.openeel.shared.domain.report.query.MockRunReportUseCaseClientImpl
 import org.openeel.shared.domain.report.query.RunReportUseCase
+import org.openeel.shared.domain.school.GetSchoolNameUseCase
 import org.openeel.shared.domain.school.LaunchCustomTabUseCase
-import org.openeel.shared.domain.school.SchoolPath
+import org.openeel.shared.domain.school.LaunchCustomTabUseCaseAndroid
+import org.openeel.shared.domain.school.LaunchSchoolSelfRegistrationUseCase
 import org.openeel.shared.domain.school.SchoolDbPath
+import org.openeel.shared.domain.school.SchoolPath
 import org.openeel.shared.domain.school.SchoolPrimaryKeyGenerator
+import org.openeel.shared.domain.sendinvite.LaunchSendEmailAndroid
+import org.openeel.shared.domain.sendinvite.LaunchSendSmsAndroid
+import org.openeel.shared.domain.sendinvite.LaunchShareLinkAndroid
+import org.openeel.shared.domain.sharelink.LaunchSendEmailUseCase
+import org.openeel.shared.domain.sharelink.LaunchSendSmsUseCase
+import org.openeel.shared.domain.sharelink.LaunchShareLinkUseCase
 import org.openeel.shared.domain.storage.CachePathsProviderAndroid
 import org.openeel.shared.domain.storage.GetAndroidSdCardDirUseCase
 import org.openeel.shared.domain.storage.GetOfflineStorageOptionsUseCaseAndroid
 import org.openeel.shared.domain.storage.GetOfflineStorageSettingUseCase
+import org.openeel.shared.domain.urltonavcommand.ResolveUrlToNavCommandUseCase
 import org.openeel.shared.domain.usagereporting.GetUsageReportingEnabledUseCase
 import org.openeel.shared.domain.usagereporting.GetUsageReportingEnabledUseCaseAndroid
 import org.openeel.shared.domain.usagereporting.SetUsageReportingEnabledUseCase
 import org.openeel.shared.domain.usagereporting.SetUsageReportingEnabledUseCaseAndroid
 import org.openeel.shared.domain.validateemail.ValidateEmailUseCase
+import org.openeel.shared.domain.xapi.xapinanohttpd.ExternalAppsXapiResourceFactory
 import org.openeel.shared.navigation.NavResultReturner
 import org.openeel.shared.navigation.NavResultReturnerImpl
-import org.openeel.shared.util.di.UserAccountScopeId
 import org.openeel.shared.util.di.SchoolDirectoryEntryScopeId
+import org.openeel.shared.util.di.UserAccountScopeId
 import org.openeel.shared.viewmodel.acknowledgement.AcknowledgementViewModel
 import org.openeel.shared.viewmodel.app.appstate.SnackBarDispatcher
 import org.openeel.shared.viewmodel.app.appstate.SnackBarFlowDispatcher
 import org.openeel.shared.viewmodel.apps.detail.AppsDetailViewModel
 import org.openeel.shared.viewmodel.apps.enterlink.EnterLinkViewModel
-import org.openeel.shared.viewmodel.manageuser.learningspace.EnterHostLinkViewModel
 import org.openeel.shared.viewmodel.apps.launcher.AppLauncherViewModel
 import org.openeel.shared.viewmodel.apps.list.AppListViewModel
+import org.openeel.shared.viewmodel.apps.list.DefaultAppCatalog
 import org.openeel.shared.viewmodel.assignment.detail.AssignmentDetailViewModel
 import org.openeel.shared.viewmodel.assignment.edit.AssignmentEditViewModel
 import org.openeel.shared.viewmodel.assignment.list.AssignmentListViewModel
-import org.openeel.shared.viewmodel.enrollment.list.EnrollmentListViewModel
-import org.openeel.shared.viewmodel.enrollment.edit.EnrollmentEditViewModel
+import org.openeel.shared.viewmodel.catalog.bookmark.BookmarkListViewModel
+import org.openeel.shared.viewmodel.catalog.opdsfeeddetail.OpdsFeedDetailViewModel
+import org.openeel.shared.viewmodel.catalog.opdsfeededit.OpdsFeedEditViewModel
+import org.openeel.shared.viewmodel.catalog.opdsfeededitaddlink.OpdsFeedEditAddLinkViewModel
+import org.openeel.shared.viewmodel.catalog.opdsfeedlist.OpdsFeedListViewModel
+import org.openeel.shared.viewmodel.catalog.opdsfeedlistpinusinglink.OpdsFeedListPinUsingLinkViewModel
+import org.openeel.shared.viewmodel.catalog.opdsfeedshare.OpdsFeedShareViewModel
+import org.openeel.shared.viewmodel.catalog.opdssearch.OpdsSearchViewModel
+import org.openeel.shared.viewmodel.catalog.publicationdetail.PublicationDetailViewModel
 import org.openeel.shared.viewmodel.clazz.detail.ClazzDetailViewModel
 import org.openeel.shared.viewmodel.clazz.edit.ClazzEditViewModel
 import org.openeel.shared.viewmodel.clazz.list.ClazzListViewModel
-import org.openeel.shared.viewmodel.catalog.publicationdetail.PublicationDetailViewModel
-import org.openeel.shared.viewmodel.catalog.opdsfeeddetail.OpdsFeedDetailViewModel
-import org.openeel.shared.viewmodel.catalog.opdssearch.OpdsSearchViewModel
-import org.openeel.shared.viewmodel.manageuser.accountlist.AccountListViewModel
-import org.openeel.shared.viewmodel.manageuser.sharefeedback.ShareFeedbackViewModel
+import org.openeel.shared.viewmodel.enrollment.edit.EnrollmentEditViewModel
+import org.openeel.shared.viewmodel.enrollment.list.EnrollmentListViewModel
 import org.openeel.shared.viewmodel.manageuser.acceptinvite.AcceptInviteViewModel
+import org.openeel.shared.viewmodel.manageuser.accountlist.AccountListViewModel
+import org.openeel.shared.viewmodel.manageuser.enterinvitecode.EnterInviteCodeViewModel
 import org.openeel.shared.viewmodel.manageuser.enterpasswordsignup.EnterPasswordSignupViewModel
 import org.openeel.shared.viewmodel.manageuser.getstarted.GetStartedViewModel
 import org.openeel.shared.viewmodel.manageuser.howpasskeywork.HowPasskeyWorksViewModel
-import org.openeel.shared.viewmodel.manageuser.enterinvitecode.EnterInviteCodeViewModel
+import org.openeel.shared.viewmodel.manageuser.learningspace.ConnectToExistingLearningSpaceViewModel
+import org.openeel.shared.viewmodel.manageuser.learningspace.CreateNewLearningSpaceViewModel
+import org.openeel.shared.viewmodel.manageuser.learningspace.EnterHostLinkViewModel
+import org.openeel.shared.viewmodel.manageuser.learningspace.HostListConfig
 import org.openeel.shared.viewmodel.manageuser.login.LoginViewModel
 import org.openeel.shared.viewmodel.manageuser.otheroptionsignup.OtherOptionsSignupViewModel
 import org.openeel.shared.viewmodel.manageuser.profile.SignupViewModel
+import org.openeel.shared.viewmodel.manageuser.sharefeedback.ShareFeedbackViewModel
 import org.openeel.shared.viewmodel.manageuser.signup.CreateAccountViewModel
 import org.openeel.shared.viewmodel.manageuser.termsandcondition.TermsAndConditionViewModel
 import org.openeel.shared.viewmodel.manageuser.waitingforapproval.WaitingForApprovalViewModel
@@ -279,83 +333,28 @@ import org.openeel.shared.viewmodel.onboarding.OnboardingViewModel
 import org.openeel.shared.viewmodel.person.changepassword.ChangePasswordViewModel
 import org.openeel.shared.viewmodel.person.copycode.CopyInviteCodeViewModel
 import org.openeel.shared.viewmodel.person.detail.PersonDetailViewModel
-import org.openeel.shared.domain.biometric.BiometricAuthUseCase
-import org.openeel.shared.domain.biometric.BiometricAuthUseCaseAndroidImpl
-import org.openeel.shared.domain.catalog.PinOpdsFeedUseCase
-import org.openeel.shared.domain.catalog.checkcanwritefeedusecase.CheckCanWriteFeedUseCase
-import org.openeel.shared.domain.catalog.deleteopdsfeed.DeleteOpdsFeedUseCase
-import org.openeel.shared.domain.catalog.prefetchopdsfeedvisitor.PrefetchOpdsFeedVisitor
-import org.openeel.shared.domain.catalog.makecollectionurl.MakeCollectionUrlUseCase
-import org.openeel.shared.domain.catalog.saveopdsfeed.SaveOpdsFeedUseCase
-import org.openeel.shared.domain.catalog.unpinopdsfeedusecase.UnpinOpdsFeedUseCase
-import org.openeel.shared.domain.createclass.CreateClassUseCase
-import org.openeel.shared.domain.enrollments.UpdateClazzStudentXapiGroupUseCase
-import org.openeel.shared.domain.geticonforxapiactivity.GetPublicationForXapiActivityUseCase
-import org.openeel.shared.domain.getlanguageendonym.GetLanguageEndonymUseCase
-import org.openeel.shared.domain.launchapp.GetAndroidPackageIdForLaunchableAppUseCase
-import org.openeel.shared.domain.launchapp.getlaunchoptionsforpublication.GetLaunchOptionsForPublicationUseCase
-import org.openeel.shared.domain.launchapp.getxapilaunchparams.GetXapiLaunchParamsUseCase
-import org.openeel.shared.domain.launchapp.getxapilaunchparams.GetXapiLaunchParamsUseCaseAndroid
-import org.openeel.shared.domain.launchapp.gotoappstore.GoToAppStoreUseCase
-import org.openeel.shared.domain.launchapp.gotoappstore.GoToAppStoreUseCaseAndroid
-import org.openeel.shared.domain.license.GetLicenseLabelUseCase
-import org.openeel.shared.domain.navigation.deferreddeeplink.GetDeferredDeepLinkUseCase
-import org.openeel.shared.domain.navigation.deeplink.InitDeepLinkUriProviderUseCase
-import org.openeel.shared.domain.navigation.deeplink.InitDeepLinkUriProviderUseCaseAndroid
 import org.openeel.shared.viewmodel.person.edit.PersonEditViewModel
-import org.openeel.shared.viewmodel.person.list.PersonListViewModel
 import org.openeel.shared.viewmodel.person.inviteperson.InvitePersonViewModel
-import org.openeel.shared.viewmodel.person.qrcode.InviteQrViewModel
+import org.openeel.shared.viewmodel.person.list.PersonListViewModel
 import org.openeel.shared.viewmodel.person.manageaccount.ManageAccountViewModel
 import org.openeel.shared.viewmodel.person.passkeylist.PasskeyListViewModel
-import org.openeel.shared.viewmodel.report.ReportViewModel
-import org.openeel.shared.viewmodel.report.detail.ReportDetailViewModel
-import org.openeel.shared.viewmodel.report.edit.ReportEditViewModel
-import org.openeel.shared.viewmodel.report.filteredit.ReportFilterEditViewModel
-import org.openeel.shared.viewmodel.report.indictor.detail.IndicatorDetailViewModel
-import org.openeel.shared.viewmodel.report.indictor.edit.IndicatorEditViewModel
-import org.openeel.shared.viewmodel.report.indictor.list.IndicatorListViewModel
-import org.openeel.shared.viewmodel.report.list.ReportListViewModel
-import org.openeel.shared.viewmodel.report.list.ReportTemplateListViewModel
-import org.openeel.sharedse.domain.account.authenticatepassword.AuthenticatePasswordUseCaseDbImpl
-import java.io.File
-import org.openeel.shared.viewmodel.settings.main.SettingsViewModel
+import org.openeel.shared.viewmodel.person.qrcode.InviteQrViewModel
 import org.openeel.shared.viewmodel.person.setusernameandpassword.CreateAccountSetPasswordViewModel
 import org.openeel.shared.viewmodel.person.setusernameandpassword.CreateAccountSetUserNameViewModel
-import org.openeel.shared.viewmodel.catalog.opdsfeededit.OpdsFeedEditViewModel
-import org.openeel.shared.viewmodel.catalog.opdsfeededitaddlink.OpdsFeedEditAddLinkViewModel
-import org.openeel.shared.viewmodel.catalog.opdsfeedlist.OpdsFeedListViewModel
-import org.openeel.shared.viewmodel.catalog.opdsfeedlistpinusinglink.OpdsFeedListPinUsingLinkViewModel
-import org.openeel.shared.viewmodel.catalog.opdsfeedshare.OpdsFeedShareViewModel
+import org.openeel.shared.viewmodel.scanqrcode.ScanQRCodeViewModel
 import org.openeel.shared.viewmodel.schooldirectory.edit.SchoolDirectoryEditViewModel
 import org.openeel.shared.viewmodel.schooldirectory.list.SchoolDirectoryListViewModel
-import org.openeel.shared.domain.sharelink.LaunchSendEmailUseCase
-import org.openeel.shared.domain.sharelink.LaunchShareLinkUseCase
-import org.openeel.shared.domain.sharelink.LaunchSendSmsUseCase
-import org.openeel.shared.domain.sendinvite.LaunchSendSmsAndroid
-import org.openeel.shared.domain.sendinvite.LaunchSendEmailAndroid
-import org.openeel.shared.domain.sendinvite.LaunchShareLinkAndroid
-import org.openeel.shared.domain.urltonavcommand.ResolveUrlToNavCommandUseCase
-import org.openeel.shared.viewmodel.scanqrcode.ScanQRCodeViewModel
-import org.openeel.shared.domain.navigation.deferreddeeplink.GetDeferredDeepLinkUseCaseAndroid
-import org.openeel.shared.domain.navigation.onappstart.NavigateOnAppStartUseCase
-import org.openeel.shared.domain.opds.getxapiactivityid.GetXapiActivityForPublicationUseCase
-import org.openeel.shared.domain.school.GetSchoolNameUseCase
-import org.openeel.shared.viewmodel.statement.detail.RawStatementViewModel
-import org.openeel.shared.viewmodel.statement.detail.StatementDetailViewModel
-import org.openeel.shared.viewmodel.statement.list.StatementListViewModel
-import org.openeel.shared.domain.xapi.xapinanohttpd.XapiResourceProviderAndroid
-import org.openeel.shared.viewmodel.apps.list.DefaultAppCatalog
-import org.openeel.shared.viewmodel.catalog.bookmark.BookmarkListViewModel
-import org.openeel.shared.viewmodel.manageuser.learningspace.ConnectToExistingLearningSpaceViewModel
-import org.openeel.shared.viewmodel.manageuser.learningspace.CreateNewLearningSpaceViewModel
-
-
+import org.openeel.shared.viewmodel.settings.main.SettingsViewModel
 import org.openeel.shared.viewmodel.settings.school.SchoolSettingsViewModel
 import org.openeel.shared.viewmodel.settings.sharedschooldevices.SharedDevicesSettingsViewModel
 import org.openeel.shared.viewmodel.sharedschooldevice.TeacherPinConfirmationViewModel
 import org.openeel.shared.viewmodel.sharedschooldevice.login.LoginSelectClassViewModel
 import org.openeel.shared.viewmodel.sharedschooldevice.login.LoginSelectStudentViewModel
+import org.openeel.shared.viewmodel.statement.detail.RawStatementViewModel
+import org.openeel.shared.viewmodel.statement.detail.StatementDetailViewModel
+import org.openeel.shared.viewmodel.statement.list.StatementListViewModel
+import org.openeel.sharedse.domain.account.authenticatepassword.AuthenticatePasswordUseCaseDbImpl
+import java.io.File
 
 
 const val SHARED_PREF_SETTINGS_NAME = "respect_settings3_"
@@ -468,7 +467,6 @@ val appKoinModule = module {
     viewModelOf(::OpdsFeedDetailViewModel)
     viewModelOf(::OpdsSearchViewModel)
     viewModelOf(::PublicationDetailViewModel)
-    viewModelOf(::ReportViewModel)
     viewModelOf(::AcknowledgementViewModel)
     viewModelOf(::EnterInviteCodeViewModel)
     viewModelOf(::LoginViewModel)
@@ -492,14 +490,6 @@ val appKoinModule = module {
     viewModelOf(::CopyInviteCodeViewModel)
     viewModelOf(::PersonEditViewModel)
     viewModelOf(::PersonDetailViewModel)
-    viewModelOf(::ReportDetailViewModel)
-    viewModelOf(::ReportEditViewModel)
-    viewModelOf(::ReportListViewModel)
-    viewModelOf(::ReportTemplateListViewModel)
-    viewModelOf(::IndicatorEditViewModel)
-    viewModelOf(::ReportFilterEditViewModel)
-    viewModelOf(::IndicatorListViewModel)
-    viewModelOf(::IndicatorDetailViewModel)
     viewModelOf(::SettingsViewModel)
     viewModelOf(::ScanQRCodeViewModel)
     viewModelOf(::CreateAccountSetUserNameViewModel)
@@ -894,7 +884,7 @@ val appKoinModule = module {
         XapiNanoHttpdApp(
             port = 0,
             json = get(),
-            xapiResourceProvider = get(),
+            xapiResourceFactory = get<ExternalAppsXapiResourceFactory>(),
         ).also { nanoHttpdApp ->
             GlobalScope.launch(Dispatchers.IO) {
                 nanoHttpdApp.start()
@@ -903,8 +893,8 @@ val appKoinModule = module {
         }
     }
 
-    single<XapiResourceProvider> {
-        XapiResourceProviderAndroid()
+    single<ExternalAppsXapiResourceFactory> {
+        ExternalAppsXapiResourceFactory()
     }
 
     single<GetXapiActivityForPublicationUseCase> {
@@ -1022,6 +1012,13 @@ val appKoinModule = module {
             )
                 .addCommonMigrations()
                 .build()
+        }
+
+        scoped<XapiDatabase> {
+            Room.databaseBuilder<XapiDatabase>(
+                androidContext(),
+                "${get<SchoolDbPath>().filename}_xapi"
+            ).build()
         }
 
         scoped<CrawlPublicationQueue> {
@@ -1153,7 +1150,7 @@ val appKoinModule = module {
         }
 
         scoped<KeycloakPersonDirectoryResource> {
-            val account = get<AppAccountManager>().getAccountByScope(
+            val account = get<AppAccountManager>().requireUserAccountByScopeId(
                 UserAccountScopeId.parse(id)
             )
             val config = account.directoryConfig as? KeycloakDirectoryConfig
@@ -1166,7 +1163,7 @@ val appKoinModule = module {
         }
 
         scoped<PersonDirectoryResource> {
-            val account = get<AppAccountManager>().getAccountByScope(
+            val account = get<AppAccountManager>().requireUserAccountByScopeId(
                 UserAccountScopeId.parse(id)
             )
             if (account.directoryConfig is KeycloakDirectoryConfig) {
@@ -1192,8 +1189,8 @@ val appKoinModule = module {
             val accountScopeId = UserAccountScopeId.parse(id)
 
             XapiRemoteWriteQueueDbImpl(
-                schoolDb = get(),
-                account = AuthenticatedUserPrincipalId(requireNotNull(accountScopeId.accountPrincipalId).guid),
+                xapiDb = get(),
+                accountGuid = requireNotNull(accountScopeId.accountPrincipalId).guid,
                 enqueueDrainRemoteWriteQueueUseCase = get(),
             )
         }
@@ -1240,10 +1237,9 @@ val appKoinModule = module {
         }
 
         scoped<CrawlPublicationsForUserUseCase> {
-            val schoolDataSource = get<SchoolDataSource>()
             CrawlPublicationsForUserUseCase(
-                xapiResource = schoolDataSource.xapiResource,
-                opdsPublicationDataSource = schoolDataSource.opdsPublicationDataSource,
+                xapiResource = get(),
+                opdsPublicationDataSource = get(),
                 enqueueCrawlPublicationCollectionUseCase = get(),
             )
         }
@@ -1263,10 +1259,14 @@ val appKoinModule = module {
         }
 
         scoped<EnqueueDrainXapiRemoteWriteQueueUseCase> {
+            get<UserAccountSchoolScopeLink>()
+            val accountScopeId = UserAccountScopeId.parse(id)
+
             EnqueueDrainXapiRemoteWriteQueueUseCaseAndroidImpl(
                 context = androidContext().applicationContext,
-                scopeId = id,
-                scopeClass = UserAccount::class,
+                endpointUrl = accountScopeId.schoolUrl,
+                accountUid = accountScopeId.accountPrincipalId?.guid ?: "anonymous",
+                authorization = { id },
             )
         }
 
@@ -1278,27 +1278,10 @@ val appKoinModule = module {
         }
 
         scoped<DrainXapiRemoteWriteQueueUseCase> {
-            val repository = get<SchoolDataSource>() as SchoolDataSourceRepository
             DrainXapiRemoteWriteQueueUseCase(
                 xapiRemoteWriteQueue = get(),
-                remoteDataSource = repository.remote.xapiResource,
-                localDataSource = repository.local.xapiResource,
-            )
-        }
-
-        scoped<SchoolDataSourceLocal> {
-            val accountScopeId = UserAccountScopeId.parse(id)
-
-            SchoolDataSourceDb(
-                schoolDb = get(),
-                uidNumberMapper = get(),
-                authenticatedUser = AuthenticatedUserPrincipalId(
-                    requireNotNull(accountScopeId.accountPrincipalId).guid
-                ),
-                checkPersonPermissionUseCase = get(),
-                json = get(),
-                defaultAppCatalogUrl = BuildConfig.DEFAULT_APP_LIST,
-                schoolUrl = accountScopeId.schoolUrl,
+                remoteDataSource = get<XapiResourceHttpClient>(),
+                localDataSource = get<XapiResourceLocal>(),
             )
         }
 
@@ -1315,31 +1298,51 @@ val appKoinModule = module {
             )
         }
 
-        scoped<SchoolDataSourceRepository> {
-            val schoolUrl = get<UserAccountSchoolScopeLink>()
-            val localDs = get<SchoolDataSourceLocal>()
+        scoped<XapiResourceLocal> {
+            get<UserAccountSchoolScopeLink>()
+            val numberMapper = get<UidNumberMapper>()
 
-            SchoolDataSourceRepository(
-                local = localDs,
-                remote = SchoolDataSourceHttpClient(
-                    schoolUrl = schoolUrl.url,
-                    schoolDirectoryEntryResource = get<SchoolDirectoryDataSource>().schoolDirectoryEntryResource,
-                    httpClient = get(),
-                    tokenProvider = get(),
-                    validationHelper = get(),
-                    json = get(),
-                    defaultAppCatalogUrl = BuildConfig.DEFAULT_APP_LIST,
-                    opdsFeedValidationHelper = localDs.opdsFeedDataSource,
-                    opdsPublicationValidationHelper = localDs.opdsPublicationDataSource
-                        .publicationNetworkValidationHelper
-                ),
-                xapiRemoteWriteQueue = get(),
+            XapiResourceDb(
+                xapiDb = get(),
+                uidNumberMapper = { numberMapper(it) },
                 json = get(),
             )
         }
 
+        scoped<XapiResourceHttpClient> {
+            get<UserAccountSchoolScopeLink>()
+
+            val userAccount = get<AppAccountManager>().requireUserAccountByScopeId(
+                UserAccountScopeId.parse(id)
+            )
+            val tokenProvider = get<AuthTokenProvider>()
+
+            XapiResourceHttpClient(
+                xapiUrl = userAccount.xapiConfig.apiUrl,
+                httpClient = get(),
+                configureRequest = {
+                    useTokenProvider(tokenProvider)
+                },
+                json = get(),
+            )
+        }
+
+        scoped<XapiResource> {
+            get<UserAccountSchoolScopeLink>()
+
+            XapiResourceRepository(
+                local = get<XapiResourceLocal>(),
+                remote = get<XapiResourceHttpClient>(),
+                json = get(),
+                remoteWriteQueue = get(),
+            )
+
+        }
+
         scoped<OpenEelDirectoryRepository> {
-            val userAccount = get<AppAccountManager>().getAccountByScope(
+            get<UserAccountSchoolScopeLink>()
+
+            val userAccount = get<AppAccountManager>().requireUserAccountByScopeId(
                 UserAccountScopeId.parse(id)
             )
             val directoryConfig = userAccount.directoryConfig
@@ -1377,10 +1380,6 @@ val appKoinModule = module {
 
         scoped<OpenEelDirectory> {
             get<OpenEelDirectoryRepository>()
-        }
-
-        scoped<SchoolDataSource> {
-            get<SchoolDataSourceRepository>()
         }
 
         scoped<ApproveOrDeclineInviteRequestUseCase> {
@@ -1474,7 +1473,7 @@ val appKoinModule = module {
                 getLaunchOptionsForPublicationUseCase = get(),
                 getXapiLaunchParamsUseCase = get(),
                 json = get(),
-                opdsPublicationDataSource = get<SchoolDataSource>().opdsPublicationDataSource,
+                opdsPublicationDataSource = get(),
                 getAndroidPackageIdForLaunchableAppUseCase = get(),
             )
         }
@@ -1483,7 +1482,7 @@ val appKoinModule = module {
             OpenPublicationUseCase(
                 launchAppUseCase = get(),
                 goToAppStoreUseCase = get(),
-                opdsPublicationDataSource = get<SchoolDataSource>().opdsPublicationDataSource,
+                opdsPublicationDataSource = get(),
             )
         }
 
@@ -1491,7 +1490,7 @@ val appKoinModule = module {
             GetLaunchOptionsForPublicationUseCase(
                 httpClient = get(),
                 xml = get(),
-                opdsPublicationDataSource = get<SchoolDataSource>().opdsPublicationDataSource,
+                opdsPublicationDataSource = get(),
             )
         }
 
@@ -1504,7 +1503,7 @@ val appKoinModule = module {
                 authenticatedUser = requireNotNull(requireNotNull(accountScopeId.accountPrincipalId)),
                 accountManager = get(),
                 uidNumberMapper = get(),
-                schoolDb = get(),
+                xapiDb = get(),
             )
         }
 
@@ -1513,7 +1512,7 @@ val appKoinModule = module {
 
             UpdateClazzStudentXapiGroupUseCase(
                 openEelDirectory = get(),
-                schoolDataSource = get(),
+                xapiResource = get(),
                 authenticatedUserPrincipalId = requireNotNull(accountScopeId.accountPrincipalId),
                 schoolUrl = accountScopeId.schoolUrl,
             )
@@ -1521,19 +1520,19 @@ val appKoinModule = module {
 
         scoped<AddBookmarkUseCase> {
              AddBookmarkUseCase(
-                 schoolDataSource = get(),
+                 xapiResource = get(),
              )
          }
 
          scoped<RemoveBookmarkUseCase> {
              RemoveBookmarkUseCase(
-                 schoolDataSource = get(),
+                 xapiResource = get(),
              )
          }
 
          scoped<GetPublicationForXapiActivityUseCase> {
              GetPublicationForXapiActivityUseCase(
-                 opdsPublicationDataSource = get<SchoolDataSource>().opdsPublicationDataSource,
+                 opdsPublicationDataSource = get(),
              )
          }
 
@@ -1553,31 +1552,31 @@ val appKoinModule = module {
 
         scoped<SaveOpdsFeedUseCase> {
             SaveOpdsFeedUseCase(
-                xapiActivityProfileResource = get<SchoolDataSource>().xapiResource.activityProfile,
+                xapiActivityProfileResource = get<XapiResource>().activityProfile,
                 pinOpdsFeedUseCase = get(),
-                opdsFeedDataSourceLocal = get<SchoolDataSourceLocal>().opdsFeedDataSource,
+                opdsFeedDataSourceLocal = get(),
                 json = get(),
             )
         }
 
         scoped<DeleteOpdsFeedUseCase> {
             DeleteOpdsFeedUseCase(
-                xapiActivityProfileResource = get<SchoolDataSource>().xapiResource.activityProfile,
-                opdsFeedDataSourceLocal = get<SchoolDataSourceLocal>().opdsFeedDataSource,
+                xapiActivityProfileResource = get<XapiResource>().activityProfile,
+                opdsFeedDataSourceLocal = get(),
                 unpinOpdsFeedUseCase = get(),
             )
         }
 
         scoped<PinOpdsFeedUseCase> {
             PinOpdsFeedUseCase(
-                statementsResource = get<SchoolDataSource>().xapiResource.statements,
+                statementsResource = get<XapiResource>().statements,
                 getXapiAuthorityActorUseCase = get(),
             )
         }
 
         scoped<UnpinOpdsFeedUseCase> {
             UnpinOpdsFeedUseCase(
-                xapiResource = get<SchoolDataSource>().xapiResource,
+                xapiResource = get<XapiResource>(),
                 getXapiAuthorityActorUseCase = get(),
             )
         }
@@ -1603,15 +1602,52 @@ val appKoinModule = module {
             )
         }
 
+        scoped<OpdsPublicationDataSourceLocal> {
+            OpdsPublicationDataSourceDb(
+                schoolDatabase = get(),
+                json = get(),
+                uidNumberMapper = get(),
+                primaryKeyGenerator = get<SchoolPrimaryKeyGenerator>().primaryKeyGenerator,
+            )
+        }
+
+        scoped<OpdsFeedDataSourceLocal> {
+            OpdsFeedDataSourceDb(
+                schoolDb = get(),
+                uidNumberMapper = get(),
+                json = get(),
+                primaryKeyGenerator = get<SchoolPrimaryKeyGenerator>().primaryKeyGenerator,
+            )
+        }
+
+        scoped<OpdsPublicationDataSource> {
+            OpdsPublicationDataSourceRepository(
+                local = get(),
+                remote = OpdsPublicationDataSourceHttpClient(
+                    httpClient = get(),
+                    publicationValidationHelper = get<OpdsPublicationDataSourceLocal>()
+                        .publicationNetworkValidationHelper,
+                    json = get(),
+                ),
+            )
+        }
+
         scoped<OpdsFeedDataSource> {
             val schoolUrl = UserAccountScopeId.parse(id).schoolUrl
             val schoolDirectoryEntryResource = get<SchoolDirectoryDataSource>()
                 .schoolDirectoryEntryResource
 
+            val opdsFeedDsLocal = get<OpdsFeedDataSourceLocal>()
+
             OpdsFeedActivityProfileMediator(
-                opdsLocal = get<SchoolDataSourceLocal>().opdsFeedDataSource,
-                opdsRepo = get<SchoolDataSource>().opdsFeedDataSource,
-                activityProfileRepo = get<SchoolDataSource>().xapiResource.activityProfile,
+                opdsLocal = opdsFeedDsLocal,
+                opdsRepo = OpdsFeedDataSourceRepository(
+                    local = opdsFeedDsLocal,
+                    remote = OpdsFeedDataSourceHttpClient(
+                        httpClient = get(),
+                    ),
+                ),
+                activityProfileRepo = get<XapiResource>().activityProfile,
                 json = get(),
                 xapiUrl = {
                     schoolDirectoryEntryResource.schoolDirectoryEntryOrNull(schoolUrl)?.xapi
