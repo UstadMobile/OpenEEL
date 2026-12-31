@@ -88,8 +88,8 @@ import org.openeel.lib.xapi.roomdb.XapiResourceDb
 import org.openeel.lib.xapi.roomdb.writequeue.XapiRemoteWriteQueueDbImpl
 import org.openeel.datalayer.db.shared.PullSyncTrackerDbImpl
 import org.openeel.datalayer.ext.useTokenProvider
-import org.openeel.datalayer.http.SchoolDirectoryDataSourceHttp
-import org.openeel.datalayer.http.ext.schoolDirectoryEntryOrNull
+import org.openeel.shared.datalayer.schooldirectory.http.SchoolDirectoryDataSourceHttp
+import org.openeel.shared.ext.schoolDirectoryEntryOrNull
 import org.openeel.lib.xapi.httpclient.XapiResourceHttpClient
 import org.openeel.datalayer.networkvalidation.ExtendedDataSourceValidationHelper
 import org.openeel.datalayer.repository.OpenEelDirectoryRepository

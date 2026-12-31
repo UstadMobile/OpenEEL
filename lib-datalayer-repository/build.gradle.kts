@@ -53,7 +53,6 @@ kotlin {
             implementation(projects.libTestResources)
 
             implementation(libs.turbine)
-            implementation(projects.libDatalayerHttpClient)
             implementation(projects.libDatalayerDb)
             implementation(libs.androidx.room.runtime)
             implementation(libs.androidx.sqlite.bundled)

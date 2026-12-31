@@ -7,8 +7,8 @@ import io.ktor.client.plugins.retry
 import io.ktor.client.request.post
 import io.ktor.http.URLBuilder
 import io.ktor.http.Url
-import org.openeel.datalayer.http.ext.respectEndpointUrl
-import org.openeel.datalayer.http.school.SchoolUrlBasedDataSource
+import org.openeel.shared.ext.respectEndpointUrl
+import org.openeel.shared.ext.SchoolUrlBasedDataSource
 import org.openeel.datalayer.schooldirectory.SchoolDirectoryEntryResource
 
 class UsernameSuggestionUseCaseClient (

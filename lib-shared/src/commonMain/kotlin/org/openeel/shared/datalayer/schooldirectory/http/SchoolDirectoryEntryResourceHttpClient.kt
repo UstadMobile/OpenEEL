@@ -1,4 +1,4 @@
-package org.openeel.datalayer.http.schooldirectory
+package org.openeel.shared.datalayer.schooldirectory.http
 
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.retry

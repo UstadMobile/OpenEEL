@@ -1,4 +1,4 @@
-package org.openeel.datalayer.http.ext
+package org.openeel.shared.ext
 
 import io.ktor.http.Url
 import org.openeel.lib.dataloadstate.ext.dataOrNull

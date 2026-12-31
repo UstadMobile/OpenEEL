@@ -40,7 +40,6 @@ kotlin {
             api(projects.libCredentials)
             api(projects.libUtil)
             api(projects.libDatalayerDb)
-            api(projects.libDatalayerHttpClient)
             api(libs.openeel.xapi.core)
 
             implementation(libs.openeel.thriftyhttp.cache)

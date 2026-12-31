@@ -105,7 +105,6 @@ kotlin {
             api(projects.libDatalayer)
             api(libs.openeel.thriftyhttp.xxhash)
             implementation(projects.libDatalayerRepository)
-            implementation(projects.libDatalayerHttpClient)
             implementation(projects.libPrimarykeygen)
             implementation(libs.openeel.thriftyhttp.cache)
 

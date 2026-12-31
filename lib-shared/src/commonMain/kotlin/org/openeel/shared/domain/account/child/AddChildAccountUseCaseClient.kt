@@ -11,8 +11,8 @@ import io.ktor.http.contentType
 import org.openeel.datalayer.AuthTokenProvider
 import org.openeel.lib.directory.OpenEelDirectoryLocal
 import org.openeel.datalayer.ext.useTokenProvider
-import org.openeel.datalayer.http.ext.respectEndpointUrl
-import org.openeel.datalayer.http.school.SchoolUrlBasedDataSource
+import org.openeel.shared.ext.respectEndpointUrl
+import org.openeel.shared.ext.SchoolUrlBasedDataSource
 import org.openeel.datalayer.schooldirectory.SchoolDirectoryEntryResource
 
 class AddChildAccountUseCaseClient(

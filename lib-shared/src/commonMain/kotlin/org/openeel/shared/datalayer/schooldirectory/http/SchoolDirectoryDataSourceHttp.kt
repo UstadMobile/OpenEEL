@@ -1,9 +1,8 @@
-package org.openeel.datalayer.http
+package org.openeel.shared.datalayer.schooldirectory.http
 
 import io.ktor.client.HttpClient
 import org.openeel.datalayer.SchoolDirectoryDataSource
 import org.openeel.datalayer.SchoolDirectoryDataSourceLocal
-import org.openeel.datalayer.http.schooldirectory.SchoolDirectoryEntryResourceHttpClient
 import org.openeel.datalayer.schooldirectory.SchoolDirectoryEntryResource
 import org.openeel.datalayer.schooldirectory.SchoolDirectoryResource
 

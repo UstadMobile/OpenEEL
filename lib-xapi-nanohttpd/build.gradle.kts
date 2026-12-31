@@ -49,7 +49,6 @@ kotlin {
             implementation(projects.libTestResources)
             implementation(libs.openeel.xapi.http.client)
             implementation(libs.openeel.xapi.test)
-            implementation(projects.libDatalayerHttpClient)
 
             implementation(libs.androidx.sqlite.bundled)
             implementation(libs.ktor.serialization.kotlinx.json)

@@ -21,7 +21,6 @@ kotlin {
         commonMain.dependencies {
             api(projects.libDirectory)
             api(projects.libDatalayer)
-            implementation(projects.libDatalayerHttpClient)
             implementation(projects.libUtil)
             api(libs.ktor.client.core)
             implementation(libs.napier)

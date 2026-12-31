@@ -42,7 +42,6 @@ kotlin {
             implementation(libs.openeel.thriftyhttp.xxhash)
 
             implementation(libs.turbine)
-            implementation(projects.libDatalayerHttpClient)
             implementation(projects.libDatalayerDb)
             implementation(libs.androidx.room.runtime)
             implementation(libs.androidx.sqlite.bundled)
@@ -70,7 +69,6 @@ kotlin {
             implementation(projects.libShared)
             implementation(projects.libDatalayerRepository)
             implementation(projects.libDatalayerDb)
-            implementation(projects.libDatalayerHttpClient)
             implementation(projects.libDirectoryOpeneelHttpClient)
             implementation(libs.koin.ktor)
             implementation(libs.ktor.server.core)

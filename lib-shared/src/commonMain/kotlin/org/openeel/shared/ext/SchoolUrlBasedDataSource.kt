@@ -1,4 +1,4 @@
-package org.openeel.datalayer.http.school
+package org.openeel.shared.ext
 
 import io.ktor.http.Url
 import org.openeel.datalayer.schooldirectory.SchoolDirectoryEntryResource
