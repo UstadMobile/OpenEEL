@@ -29,6 +29,7 @@ dependencies {
 
     implementation(projects.libShared)
     implementation(libs.openeel.xapi.http.client)
+    implementation(libs.openeel.webpub.resource.http)
 
     testImplementation(libs.kotlin.test.junit)
     testImplementation(libs.ktor.server.core)

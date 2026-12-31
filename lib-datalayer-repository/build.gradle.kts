@@ -24,6 +24,7 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             api(projects.libDatalayer)
+            implementation(libs.openeel.webpub.resource.http)
             implementation(projects.libUtil)
             implementation(libs.kotlinx.serialization.json)
             api(libs.uri.kmp)

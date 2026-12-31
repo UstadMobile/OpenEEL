@@ -112,10 +112,8 @@ import org.openeel.datalayer.school.domain.CheckPersonPermissionUseCase
 import org.openeel.datalayer.school.domain.GetWritableRolesListUseCase
 import org.openeel.datalayer.school.domain.GetWritableRolesListUseCaseImpl
 import org.openeel.lib.webpub.resources.OpdsFeedDataSource
-import org.openeel.lib.webpub.resources.http.OpdsFeedDataSourceHttpClient
 import org.openeel.datalayer.school.opds.OpdsFeedDataSourceLocal
 import org.openeel.lib.webpub.resources.OpdsPublicationDataSource
-import org.openeel.lib.webpub.resources.http.OpdsPublicationDataSourceHttpClient
 import org.openeel.datalayer.school.opds.OpdsPublicationDataSourceLocal
 import org.openeel.datalayer.school.opds.crawlpublications.CrawlPublicationCollectionsUseCase
 import org.openeel.datalayer.school.opds.crawlpublications.CrawlPublicationQueue
@@ -133,6 +131,8 @@ import org.openeel.lib.directory.keycloak.KeycloakPersonDirectoryResource
 import org.openeel.lib.directory.openeel.http.OpenEelDirectoryHttpClient
 import org.openeel.lib.directory.resources.PersonDirectoryResource
 import org.openeel.lib.primarykeygen.PrimaryKeyGenerator
+import org.openeel.lib.webpub.resources.http.OpdsFeedDataSourceHttpClient
+import org.openeel.lib.webpub.resources.http.OpdsPublicationDataSourceHttpClient
 import org.openeel.lib.xapi.auth.GetXapiAuthorityActorUseCase
 import org.openeel.lib.xapi.nanohttpd.XapiNanoHttpdApp
 import org.openeel.lib.xapi.remotewritequeue.DrainXapiRemoteWriteQueueUseCase
