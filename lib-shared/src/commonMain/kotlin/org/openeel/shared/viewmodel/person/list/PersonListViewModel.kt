@@ -138,7 +138,7 @@ class PersonListViewModel(
                     getWritableRolesListUseCase(it.roleEnum)
                 } ?: emptyList()
 
-                val canAddPerson = writableRoles.isNotEmpty()
+                val canAddPerson = !personDirectory.isReadOnly() && writableRoles.isNotEmpty()
                 _uiState.update { it.copy(writableRoles = writableRoles) }
 
                 val canInvitePerson = canAddPerson || route.inviteUid != null

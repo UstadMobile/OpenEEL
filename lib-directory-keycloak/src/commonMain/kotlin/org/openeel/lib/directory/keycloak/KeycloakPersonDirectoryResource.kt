@@ -16,21 +16,20 @@ import org.openeel.datalayer.respect.model.KeycloakDirectoryConfig
 import org.openeel.lib.dataloadstate.DataLoadParams
 import org.openeel.lib.dataloadstate.DataLoadState
 import org.openeel.lib.dataloadstate.ext.map
-import org.openeel.lib.directory.keycloak.adapters.toPerson
+import org.openeel.lib.directory.keycloak.ext.toPersonWithRoles
 import org.openeel.lib.directory.keycloak.model.KeycloakUserRepresentation
 import org.openeel.lib.directory.model.Person
 import org.openeel.lib.directory.resources.PersonDirectoryResource
-import kotlin.collections.orEmpty
 
 class KeycloakPersonDirectoryResource(
     val config: KeycloakDirectoryConfig,
-    private val httpClient: HttpClient,
-    private val tokenProvider: AuthTokenProvider,
+    internal val httpClient: HttpClient,
+    internal val tokenProvider: AuthTokenProvider,
 ) : PersonDirectoryResource {
 
     override fun isReadOnly(): Boolean = true
 
-    private val adminEndpoint = URLBuilder(config.endpoint).apply {
+    internal val adminEndpoint = URLBuilder(config.endpoint).apply {
         val realm = encodedPath.substringAfterLast(REALM_PATH, "")
         encodedPath = encodedPath.removeSuffix("$REALM_PATH$realm") + "$ADMIN_REALM_PATH$realm"
     }.build()
@@ -58,16 +57,17 @@ class KeycloakPersonDirectoryResource(
         loadParams: DataLoadParams,
         params: PersonDirectoryResource.GetListParams,
     ): DataLoadState<List<Person>> {
-        return httpClient.getAsDataLoadState<List<KeycloakUserRepresentation>>(
+        return httpClient.getAsDataLoadState(
             url = params.urlWithParams(),
+            bodyAdapter = { response ->
+                filters(
+                    params = params,
+                    people = response.body<List<KeycloakUserRepresentation>>()
+                        .map { user -> toPersonWithRoles(user) }
+                )
+            },
         ) {
             bearerAuth(tokenProvider.provideToken().accessToken)
-        }.map { users ->
-            val filteredUsers = filters(
-                params = params,
-                users = users
-            )
-            filteredUsers.map { it.toPerson() }
         }
     }
 
@@ -76,32 +76,34 @@ class KeycloakPersonDirectoryResource(
         params: PersonDirectoryResource.GetListParams,
     ): Flow<DataLoadState<List<Person>>> {
         if (params.filterByPersonGuid != null) {
-           return httpClient.getDataLoadResultAsFlow<KeycloakUserRepresentation>(
+           return httpClient.getDataLoadResultAsFlow(
                 urlFn = { params.urlWithParams() },
-                dataLoadParams = loadParams,
-            ) {
-                bearerAuth(tokenProvider.provideToken().accessToken)
-            }.map {
-                state -> state.map { user ->
+                bodyAdapter = { response ->
                     filters(
-                       params = params,
-                       users = listOf(user)
-                    ).map { it.toPerson() }
-                }
-            }
+                        params = params,
+                        people =listOf(toPersonWithRoles(response.body<KeycloakUserRepresentation>()))
+                    )
+                },
+                requestBuilder = {
+                    bearerAuth(tokenProvider.provideToken().accessToken)
+                },
+            )
         }
-        return httpClient.getDataLoadResultAsFlow<List<KeycloakUserRepresentation>>(
+        return httpClient.getDataLoadResultAsFlow(
             urlFn = { params.urlWithParams() },
-            dataLoadParams = loadParams,
-            block = {
+            bodyAdapter = { response ->
+                response.body<List<KeycloakUserRepresentation>>()
+                    .map { user -> toPersonWithRoles(user) }
+            },
+            requestBuilder = {
                 bearerAuth(tokenProvider.provideToken().accessToken)
             },
         ).map { dataLoadState ->
             dataLoadState.map { users ->
                 filters(
                     params = params,
-                    users = users
-                ).map { it.toPerson() }
+                    people = users
+                )
             }
         }
     }
@@ -112,7 +114,9 @@ class KeycloakPersonDirectoryResource(
             url = URLBuilder(adminEndpoint).apply {
                 appendPathSegments(KEYCLOAK_USERS_PATH, guid)
             }.build(),
-            bodyAdapter = { response -> response.body<KeycloakUserRepresentation>().toPerson() },
+            bodyAdapter = { response ->
+                toPersonWithRoles(response.body<KeycloakUserRepresentation>())
+            },
         ) {
             bearerAuth(tokenProvider.provideToken().accessToken)
         }
@@ -123,14 +127,15 @@ class KeycloakPersonDirectoryResource(
 
     private fun filters(
         params: PersonDirectoryResource.GetListParams,
-        users: List<KeycloakUserRepresentation>,
-    ): List<KeycloakUserRepresentation> {
-        val roleName = params.filterByPersonRole?.value
-        return users.filter { user ->
+        people: List<Person>,
+    ): List<Person> {
+        return people.filter { person ->
             (params.filterByUsername?.let { username ->
-                user.username?.equals(username, ignoreCase = true) == true
+                person.username?.equals(username, ignoreCase = true) == true
             } ?: true) &&
-                (roleName == null || roleName in user.realmRoles.orEmpty())
+                (params.filterByPersonRole?.let { role ->
+                    person.roles.any { it.roleEnum == role }
+                } ?: true)
         }
     }
 
