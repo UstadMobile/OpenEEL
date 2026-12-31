@@ -28,6 +28,7 @@ kotlin {
             api(libs.uri.kmp)
             api(libs.kotlinx.date.time)
             api(libs.ktor.client.core)
+            api(libs.openeel.webpub.resource.http)
             api(projects.libDatalayer)
             implementation(libs.napier)
         }

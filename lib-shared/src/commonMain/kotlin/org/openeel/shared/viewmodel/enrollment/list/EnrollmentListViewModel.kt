@@ -19,9 +19,6 @@ import org.openeel.lib.directory.resources.EnrollmentDirectoryResource
 import org.openeel.lib.directory.model.Enrollment
 import org.openeel.lib.directory.model.Person
 import org.openeel.lib.directory.model.StatusEnum
-import org.openeel.datalayer.shared.paging.EmptyPagingSourceFactory
-import org.openeel.lib.directory.paging.IPagingSourceFactory
-import org.openeel.datalayer.shared.paging.PagingSourceFactoryHolder
 import org.openeel.lib.directory.OpenEelDirectory
 import org.openeel.shared.domain.account.AppAccountManager
 import org.openeel.shared.navigation.EnrollmentEdit
@@ -32,7 +29,7 @@ import org.openeel.shared.viewmodel.OpenEelViewModel
 import kotlin.time.Clock
 
 data class EnrollmentListUiState(
-    val enrollments: IPagingSourceFactory<Int, Enrollment> = EmptyPagingSourceFactory(),
+    val enrollments: DataLoadState<List<Enrollment>> = DataLoadingState(),
     val forPerson: DataLoadState<Person> = DataLoadingState(),
 )
 
@@ -50,20 +47,18 @@ class EnrollmentListViewModel(
 
     private val route: EnrollmentList = savedStateHandle.toRoute()
 
-    private val pagingSourceHolder = PagingSourceFactoryHolder {
-        openEelDirectory.enrollmentDirectoryResource.listAsPagingSource(
-            loadParams = DataLoadParams(),
-            listParams = EnrollmentDirectoryResource.GetListParams(
-                classUid = route.filterByClassUid,
-                personUid = route.filterByPersonUid,
-                role = route.role,
-            )
-        )
-    }
-
     init {
-        _uiState.update {
-            it.copy(enrollments = pagingSourceHolder)
+        viewModelScope.launch {
+            openEelDirectory.enrollmentDirectoryResource.listAsFlow(
+                loadParams = DataLoadParams(),
+                listParams = EnrollmentDirectoryResource.GetListParams(
+                    classUid = route.filterByClassUid,
+                    personUid = route.filterByPersonUid,
+                    role = route.role,
+                )
+            ).collect { enrollments ->
+                _uiState.update { it.copy(enrollments = enrollments) }
+            }
         }
 
         viewModelScope.launch {
@@ -85,19 +80,17 @@ class EnrollmentListViewModel(
         }
     }
 
-    fun onEditEnrollment(enrollment: Enrollment?) {
-        if (enrollment != null) {
-            _navCommandFlow.tryEmit(
-                NavCommand.Navigate(
-                    EnrollmentEdit(
-                        uid = enrollment.uid,
-                        role = route.role.value,//TODO: THIS IS WRONG. SHOULD HAVE UID ONLY
-                        route.filterByPersonUid,
-                        route.filterByClassUid
-                    )
+    fun onEditEnrollment(enrollment: Enrollment) {
+        _navCommandFlow.tryEmit(
+            NavCommand.Navigate(
+                EnrollmentEdit(
+                    uid = enrollment.uid,
+                    role = route.role.value,//TODO: THIS IS WRONG. SHOULD HAVE UID ONLY
+                    route.filterByPersonUid,
+                    route.filterByClassUid
                 )
             )
-        }
+        )
     }
 
     fun onDeleteEnrollment(enrollment: Enrollment) {

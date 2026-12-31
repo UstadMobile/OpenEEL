@@ -1,6 +1,5 @@
 package org.openeel.datalayer.db.school.daos
 
-import androidx.paging.PagingSource
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
@@ -32,7 +31,7 @@ interface EnrollmentEntityDao {
     fun findByGuidAsFlow(uidNum: Long): Flow<EnrollmentEntity?>
 
     @Query(LIST_SQL)
-    fun listAsPagingSource(
+    fun listAsFlow(
         authenticatedPersonUidNum: Long,
         since: Long = 0,
         uidNum: Long = 0,
@@ -43,7 +42,7 @@ interface EnrollmentEntityDao {
         notRemovedBefore: Long = 0,
         includeDeleted: Boolean = false,
         sortByFlag: Int,
-    ): PagingSource<Int, EnrollmentEntity>
+    ): Flow<List<EnrollmentEntity>>
 
     @Query(LIST_SQL)
     suspend fun list(

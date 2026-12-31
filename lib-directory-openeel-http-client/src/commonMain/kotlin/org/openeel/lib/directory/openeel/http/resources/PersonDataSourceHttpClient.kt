@@ -13,8 +13,8 @@ import org.openeel.datalayer.AuthTokenProvider
 import org.openeel.lib.dataloadstate.DataLayerParams
 import org.openeel.lib.dataloadstate.DataLoadParams
 import org.openeel.lib.dataloadstate.DataLoadState
-import org.openeel.datalayer.ext.getAsDataLoadState
-import org.openeel.datalayer.ext.getDataLoadResultAsFlow
+import org.openeel.lib.dataloadstate.http.ext.getAsDataLoadState
+import org.openeel.lib.dataloadstate.http.ext.getDataLoadResultAsFlow
 import org.openeel.datalayer.ext.useTokenProvider
 import org.openeel.datalayer.http.ext.appendIfNotNull
 import org.openeel.lib.directory.resources.PersonDirectoryResource
@@ -58,7 +58,6 @@ class PersonDataSourceHttpClient(
     ): Flow<DataLoadState<List<Person>>> {
         return httpClient.getDataLoadResultAsFlow<List<Person>>(
             urlFn = { params.urlWithParams() },
-            dataLoadParams = loadParams,
         ) {
             configureRequest()
         }

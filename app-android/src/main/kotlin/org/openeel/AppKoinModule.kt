@@ -90,8 +90,6 @@ import org.openeel.datalayer.db.shared.PullSyncTrackerDbImpl
 import org.openeel.datalayer.ext.useTokenProvider
 import org.openeel.datalayer.http.SchoolDirectoryDataSourceHttp
 import org.openeel.datalayer.http.ext.schoolDirectoryEntryOrNull
-import org.openeel.datalayer.http.school.opds.OpdsFeedDataSourceHttpClient
-import org.openeel.datalayer.http.school.opds.OpdsPublicationDataSourceHttpClient
 import org.openeel.lib.xapi.httpclient.XapiResourceHttpClient
 import org.openeel.datalayer.networkvalidation.ExtendedDataSourceValidationHelper
 import org.openeel.datalayer.repository.OpenEelDirectoryRepository
@@ -114,8 +112,10 @@ import org.openeel.datalayer.school.domain.CheckPersonPermissionUseCase
 import org.openeel.datalayer.school.domain.GetWritableRolesListUseCase
 import org.openeel.datalayer.school.domain.GetWritableRolesListUseCaseImpl
 import org.openeel.lib.webpub.resources.OpdsFeedDataSource
+import org.openeel.lib.webpub.resources.http.OpdsFeedDataSourceHttpClient
 import org.openeel.datalayer.school.opds.OpdsFeedDataSourceLocal
 import org.openeel.lib.webpub.resources.OpdsPublicationDataSource
+import org.openeel.lib.webpub.resources.http.OpdsPublicationDataSourceHttpClient
 import org.openeel.datalayer.school.opds.OpdsPublicationDataSourceLocal
 import org.openeel.datalayer.school.opds.crawlpublications.CrawlPublicationCollectionsUseCase
 import org.openeel.datalayer.school.opds.crawlpublications.CrawlPublicationQueue
@@ -1610,8 +1610,7 @@ val appKoinModule = module {
                 local = get(),
                 remote = OpdsPublicationDataSourceHttpClient(
                     httpClient = get(),
-                    publicationValidationHelper = get<OpdsPublicationDataSourceLocal>()
-                        .publicationNetworkValidationHelper,
+                    validationInfoProvider = null,
                     json = get(),
                 ),
             )

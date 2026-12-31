@@ -11,8 +11,8 @@ import io.ktor.http.contentType
 import io.ktor.util.reflect.typeInfo
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
-import org.openeel.datalayer.ext.getAsDataLoadState
-import org.openeel.datalayer.ext.getDataLoadResultAsFlow
+import org.openeel.lib.dataloadstate.http.ext.getAsDataLoadState
+import org.openeel.lib.dataloadstate.http.ext.getDataLoadResultAsFlow
 import org.openeel.datalayer.http.ext.appendCommonListParams
 import org.openeel.datalayer.http.shared.paging.OffsetLimitHttpPagingSource
 import org.openeel.lib.dataloadstate.DataLoadParams
@@ -48,7 +48,6 @@ class SchoolPermissionGrantResourceHttpClient(
                     GetListCommonParams(guid = guid)
                 ).urlWithParams()
             },
-            dataLoadParams = DataLoadParams()
         ) {
             configureRequest()
         }.map {

@@ -7,6 +7,3 @@ suspend fun SchoolUrlBasedDataSource.respectEndpointUrl(resourcePath: String): U
     return schoolDirectoryEntryResource.resolveRespectExtUrlForSchool(schoolUrl, resourcePath)
 }
 
-suspend fun SchoolUrlBasedDataSource.xapiEndpointUrl(resourcePath: String): Url {
-    return schoolDirectoryEntryResource.resolveXapiUrlForSchool(schoolUrl, resourcePath)
-}

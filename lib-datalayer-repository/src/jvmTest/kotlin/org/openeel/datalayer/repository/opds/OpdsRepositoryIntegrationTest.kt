@@ -31,14 +31,14 @@ import org.openeel.datalayer.db.SchoolDatabase
 import org.openeel.datalayer.db.school.opds.OpdsFeedDataSourceDb
 import org.openeel.datalayer.db.school.opds.OpdsPublicationDataSourceDb
 import org.openeel.lib.dataloadstate.ext.dataOrNull
-import org.openeel.datalayer.http.school.opds.OpdsFeedDataSourceHttpClient
-import org.openeel.datalayer.http.school.opds.OpdsPublicationDataSourceHttpClient
 import org.openeel.datalayer.school.opds.OpdsPublicationDataSourceLocal
 import org.openeel.lib.opds.model.ext.hasRel
 import org.openeel.datalayer.shared.XXHashUidNumberMapper
 import org.openeel.lib.opds.model.LangMapStringValue
 import org.openeel.lib.opds.model.OpdsFeed
 import org.openeel.lib.opds.model.Publication
+import org.openeel.lib.webpub.resources.http.OpdsFeedDataSourceHttpClient
+import org.openeel.lib.webpub.resources.http.OpdsPublicationDataSourceHttpClient
 import org.openeel.lib.primarykeygen.PrimaryKeyGenerator
 import org.openeel.libutil.findFreePort
 import org.openeel.libxxhash.jvmimpl.XXStringHasherCommonJvm
@@ -132,7 +132,7 @@ class OpdsRepositoryIntegrationTest {
 
             val opdsPubRemote = OpdsPublicationDataSourceHttpClient(
                 httpClient = httpClient,
-                publicationValidationHelper = null,
+                validationInfoProvider = null,
                 json = json,
             )
 

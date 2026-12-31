@@ -9,7 +9,6 @@ import org.openeel.lib.dataloadstate.DataLoadMetaInfo
 import org.openeel.lib.dataloadstate.DataLoadParams
 import org.openeel.lib.dataloadstate.DataLoadState
 import org.openeel.lib.dataloadstate.DataReadyState
-import org.openeel.lib.dataloadstate.NoDataLoadedState
 import org.openeel.datalayer.UidNumberMapper
 import org.openeel.datalayer.db.SchoolDatabase
 import org.openeel.datalayer.db.school.adapters.toEntities
@@ -21,8 +20,6 @@ import org.openeel.lib.directory.model.EnrollmentRoleEnum
 import org.openeel.lib.directory.model.PermissionFlags
 import org.openeel.datalayer.shared.maxLastModifiedOrNull
 import org.openeel.datalayer.shared.maxLastStoredOrNull
-import org.openeel.lib.directory.paging.IPagingSourceFactory
-import org.openeel.datalayer.shared.paging.map
 import org.openeel.lib.dataloadstate.throwable.ForbiddenException
 import org.openeel.libutil.util.time.atStartOfDayInMillisUtc
 import kotlin.collections.map
@@ -38,30 +35,6 @@ class EnrollmentDirectoryResourceDb(
 
     private val logPrefix: String by lazy {
         "EnrollmentDataSourceDb(${authenticatedUser.guid})"
-    }
-
-    override suspend fun findByGuid(
-        loadParams: DataLoadParams,
-        guid: String
-    ): DataLoadState<Enrollment> {
-        return schoolDb.getEnrollmentEntityDao().findByGuid(
-            uidNumberMapper(guid)
-        )?.let {
-            DataReadyState(it.toModel())
-        } ?: NoDataLoadedState.notFound()
-    }
-
-    override fun findByGuidAsFlow(
-        loadParams: DataLoadParams,
-        guid: String
-    ): Flow<DataLoadState<Enrollment>> {
-        return schoolDb.getEnrollmentEntityDao().findByGuidAsFlow(
-            uidNumberMapper(guid)
-        ).map {
-            it?.let {
-                DataReadyState(it.toModel())
-            } ?: NoDataLoadedState.notFound()
-        }
     }
 
     override suspend fun list(
@@ -101,27 +74,38 @@ class EnrollmentDirectoryResourceDb(
         }
     }
 
-    override fun listAsPagingSource(
+    override fun listAsFlow(
         loadParams: DataLoadParams,
         listParams: EnrollmentDirectoryResource.GetListParams
-    ): IPagingSourceFactory<Int, Enrollment> {
-        return IPagingSourceFactory {
-            schoolDb.getEnrollmentEntityDao().listAsPagingSource(
-                authenticatedPersonUidNum = uidNumberMapper(authenticatedUser.guid),
-                since = listParams.common.since?.toEpochMilliseconds() ?: 0,
-                uidNum = listParams.common.guid?.let { uidNumberMapper(it) } ?: 0,
-                classUidNum = listParams.classUid?.let { uidNumberMapper(it) } ?: 0,
-                classUidRoleFlag = listParams.role?.flag ?: 0,
-                personUidNum = listParams.personUid?.let { uidNumberMapper(it) } ?: 0,
-                includeDeleted = listParams.common.includeDeleted ?: false,
-                activeOnDayInUtcMs = listParams.activeOnDay?.atStartOfDayInMillisUtc() ?: 0,
-                notRemovedBefore = 0,
-                sortByFlag = listParams.orderBy.orderOption.flag,
-            ).map(
-                tag = { "EnrollmentDataSourceDb/list params=$listParams" }
-            ) {
-                it.toModel()
-            }
+    ): Flow<DataLoadState<List<Enrollment>>> {
+        return schoolDb.getEnrollmentEntityDao().listAsFlow(
+            authenticatedPersonUidNum = uidNumberMapper(authenticatedUser.guid),
+            since = listParams.common.since?.toEpochMilliseconds() ?: 0,
+            uidNum = listParams.common.guid?.let { uidNumberMapper(it) } ?: 0,
+            classUidNum = listParams.classUid?.let { uidNumberMapper(it) } ?: 0,
+            classUidRoleFlag = listParams.role?.flag ?: 0,
+            personUidNum = listParams.personUid?.let { uidNumberMapper(it) } ?: 0,
+            includeDeleted = listParams.common.includeDeleted ?: false,
+            activeOnDayInUtcMs = listParams.activeOnDay?.atStartOfDayInMillisUtc() ?: 0,
+            notRemovedBefore = 0,
+            sortByFlag = listParams.orderBy.orderOption.flag,
+        ).map { entities ->
+            val data = entities.map { it.toModel() }
+            val permissionsLastModified = Instant.fromEpochMilliseconds(
+                schoolDb.getPersonEntityDao().getMostRecentPermissionChangeTime(
+                    authenticatedPersonUidNum = uidNumberMapper(authenticatedUser.guid)
+                )
+            )
+
+            DataReadyState(
+                data = data,
+                metaInfo = DataLoadMetaInfo(
+                    lastModified = data.maxLastModifiedOrNull()?.toEpochMilliseconds() ?: -1,
+                    lastStored = data.maxLastStoredOrNull()?.toEpochMilliseconds() ?: -1,
+                    consistentThrough = Clock.System.now(),
+                    permissionsLastModified = permissionsLastModified,
+                )
+            )
         }
     }
 

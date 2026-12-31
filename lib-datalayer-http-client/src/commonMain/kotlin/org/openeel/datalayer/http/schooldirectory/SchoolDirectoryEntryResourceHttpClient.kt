@@ -16,8 +16,8 @@ import org.openeel.lib.dataloadstate.DataLoadingState
 import org.openeel.lib.dataloadstate.DataReadyState
 import org.openeel.datalayer.SchoolDirectoryDataSourceLocal
 import org.openeel.lib.dataloadstate.ext.dataOrNull
-import org.openeel.datalayer.ext.getAsDataLoadState
-import org.openeel.datalayer.ext.getDataLoadResultAsFlow
+import org.openeel.lib.dataloadstate.http.ext.getAsDataLoadState
+import org.openeel.lib.dataloadstate.http.ext.getDataLoadResultAsFlow
 import org.openeel.datalayer.respect.model.RESPECT_SCHOOL_JSON_PATH
 import org.openeel.datalayer.respect.model.SchoolDirectoryEntry
 import org.openeel.datalayer.schooldirectory.SchoolDirectoryEntryResource
@@ -46,8 +46,7 @@ class SchoolDirectoryEntryResourceHttpClient(
                 listParams.directoryUrl == null || it.baseUrl == listParams.directoryUrl
             }.map { dir ->
                 httpClient.getDataLoadResultAsFlow<List<SchoolDirectoryEntry>>(
-                    url = dir.baseUrl.appendEndpointSegments("api/directory/school"),
-                    dataLoadParams = loadParams,
+                    urlFn = { dir.baseUrl.appendEndpointSegments("api/directory/school") },
                 ) {
                     retry {
                         retryOnExceptionOrServerErrors(DEFAULT_MAX_RETRIES)

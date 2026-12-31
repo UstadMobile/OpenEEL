@@ -23,13 +23,3 @@ suspend fun SchoolDirectoryEntryResource.resolveRespectExtUrlForSchool(
         ?: throw IllegalStateException("SchoolUrl $schoolUrl has no respect extensions URL")
 }
 
-suspend fun SchoolDirectoryEntryResource.resolveXapiUrlForSchool(
-    schoolUrl: Url,
-    resourcePath: String,
-): Url {
-    val schoolDirectory = schoolDirectoryEntryOrNull(schoolUrl)
-
-    return schoolDirectory?.xapi?.appendEndpointSegments(resourcePath)
-        ?: throw IllegalStateException("SchoolUrl $schoolUrl has no respect extensions URL")
-}
-

@@ -9,8 +9,8 @@ import io.ktor.http.URLBuilder
 import io.ktor.http.Url
 import io.ktor.http.contentType
 import kotlinx.coroutines.flow.Flow
-import org.openeel.datalayer.ext.getAsDataLoadState
-import org.openeel.datalayer.ext.getDataLoadResultAsFlow
+import org.openeel.lib.dataloadstate.http.ext.getAsDataLoadState
+import org.openeel.lib.dataloadstate.http.ext.getDataLoadResultAsFlow
 import org.openeel.datalayer.http.ext.appendCommonListParams
 import org.openeel.lib.dataloadstate.DataLoadParams
 import org.openeel.lib.dataloadstate.DataLoadState
@@ -44,7 +44,6 @@ class PersonPasswordResourceHttpClient(
     ): Flow<DataLoadState<List<PersonPassword>>> {
         return httpClient.getDataLoadResultAsFlow(
             urlFn = { listParams.urlWithParams() },
-            dataLoadParams = loadParams,
         ) {
             configureRequest()
         }

@@ -8,10 +8,9 @@ import org.openeel.lib.dataloadstate.DataLayerParams.ACTIVE_ON_DAY
 import org.openeel.lib.dataloadstate.DataLayerParams.ORDER_BY
 import org.openeel.lib.dataloadstate.DataLoadParams
 import org.openeel.lib.dataloadstate.DataLoadState
+import org.openeel.lib.directory.WritableDataSource
 import org.openeel.lib.directory.model.Enrollment
 import org.openeel.lib.directory.model.EnrollmentRoleEnum
-import org.openeel.lib.directory.WritableDataSource
-import org.openeel.lib.directory.paging.IPagingSourceFactory
 import org.openeel.lib.directory.params.GetListCommonParams
 import org.openeel.lib.directory.params.OrderOption
 
@@ -65,20 +64,10 @@ interface EnrollmentDirectoryResource: WritableDataSource<Enrollment> {
 
     }
 
-    suspend fun findByGuid(
-        loadParams: DataLoadParams,
-        guid: String,
-    ): DataLoadState<Enrollment>
-
-    fun findByGuidAsFlow(
-        loadParams: DataLoadParams,
-        guid: String,
-    ): Flow<DataLoadState<Enrollment>>
-
-    fun listAsPagingSource(
+    fun listAsFlow(
         loadParams: DataLoadParams,
         listParams: GetListParams,
-    ): IPagingSourceFactory<Int, Enrollment>
+    ): Flow<DataLoadState<List<Enrollment>>>
 
     suspend fun list(
         loadParams: DataLoadParams,

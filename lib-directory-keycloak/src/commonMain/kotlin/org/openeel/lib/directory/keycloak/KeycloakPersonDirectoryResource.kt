@@ -10,8 +10,8 @@ import io.ktor.http.encodedPath
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import org.openeel.datalayer.AuthTokenProvider
-import org.openeel.datalayer.ext.getAsDataLoadState
-import org.openeel.datalayer.ext.getDataLoadResultAsFlow
+import org.openeel.lib.dataloadstate.http.ext.getAsDataLoadState
+import org.openeel.lib.dataloadstate.http.ext.getDataLoadResultAsFlow
 import org.openeel.datalayer.respect.model.KeycloakDirectoryConfig
 import org.openeel.lib.dataloadstate.DataLoadParams
 import org.openeel.lib.dataloadstate.DataLoadState
@@ -78,7 +78,6 @@ class KeycloakPersonDirectoryResource(
         if (params.filterByPersonGuid != null) {
            return httpClient.getDataLoadResultAsFlow<KeycloakUserRepresentation>(
                 urlFn = { params.urlWithParams() },
-                dataLoadParams = loadParams,
             ) {
                 bearerAuth(tokenProvider.provideToken().accessToken)
             }.map {
@@ -92,7 +91,6 @@ class KeycloakPersonDirectoryResource(
         }
         return httpClient.getDataLoadResultAsFlow<List<KeycloakUserRepresentation>>(
             urlFn = { params.urlWithParams() },
-            dataLoadParams = loadParams,
             block = {
                 bearerAuth(tokenProvider.provideToken().accessToken)
             },

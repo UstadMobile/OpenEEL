@@ -25,7 +25,7 @@ uri-kmp = "0.0.21"
 kotlinx-date-time = "0.8.0"
 openeel-common-serializers = "1.0.0"
 openeel-opds-model = "0.0.1"
-openeel-kotlin-xapi = "0.1.7b"
+openeel-kotlin-xapi = "0.1.7e"
 openeel-thriftyhttp = "0.1.1"
 okhttp = "5.4.0"
 jsoup = "1.23.1"
@@ -139,6 +139,7 @@ kotlinx-date-time = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version
 openeel-common-serializers = { module = "org.openeel.commonserializers:openeel-common-serializers", version.ref = "openeel-common-serializers" }
 openeel-opds-model = { module = "org.openeel.libwebpubmanifest:weppub-model", version.ref = "openeel-opds-model" }
 openeel-webpub-resources = { module = "org.openeel.libwebpubmanifest:webpub-resources", version.ref = "openeel-opds-model" }
+openeel-webpub-resource-http = { module = "org.openeel.libwebpubmanifest:webpub-resource-http", version.ref = "openeel-opds-model" }
 openeel-xapi-core = { module = "org.openeel.kotlinxapi:lib-xapi-core", version.ref = "openeel-kotlin-xapi" }
 openeel-xapi-http-client = { module = "org.openeel.kotlinxapi:lib-xapi-http-client", version.ref = "openeel-kotlin-xapi" }
 openeel-xapi-ktor-server = { module = "org.openeel.kotlinxapi:lib-xapi-ktor-server", version.ref = "openeel-kotlin-xapi" }

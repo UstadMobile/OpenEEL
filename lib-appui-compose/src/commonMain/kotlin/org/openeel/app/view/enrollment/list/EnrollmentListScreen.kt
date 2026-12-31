@@ -3,6 +3,7 @@ package org.openeel.app.view.enrollment.list
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.DropdownMenu
@@ -18,15 +19,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.paging.compose.collectAsLazyPagingItems
 import org.jetbrains.compose.resources.stringResource
 import org.openeel.app.components.defaultItemPadding
-import org.openeel.app.components.openEelPagingItems
-import org.openeel.app.components.openEelRememberPager
 import org.openeel.datalayer.db.school.ext.fullName
 import org.openeel.lib.dataloadstate.ext.dataOrNull
-import org.openeel.lib.directory.resources.EnrollmentDirectoryResource
 import org.openeel.lib.directory.model.Enrollment
+import org.openeel.lib.directory.resources.EnrollmentDirectoryResource
 import org.openeel.shared.generated.resources.Res
 import org.openeel.shared.generated.resources.delete
 import org.openeel.shared.generated.resources.edit
@@ -54,11 +52,10 @@ fun EnrollmentListScreen(
 @Composable
 fun EnrollmentListScreen(
     uiState: EnrollmentListUiState,
-    onClickEdit: (Enrollment?) -> Unit,
+    onClickEdit: (Enrollment) -> Unit,
     onClickDelete: (Enrollment) -> Unit,
 ) {
-    val pager = openEelRememberPager(uiState.enrollments)
-    val lazyPagingItems = pager.flow.collectAsLazyPagingItems()
+    val enrollments = uiState.enrollments.dataOrNull() ?: emptyList()
 
     //Ensure that there is not more than one expanded item at a time
     var expandedItemUid by remember { mutableStateOf<String?>(null) }
@@ -72,29 +69,27 @@ fun EnrollmentListScreen(
             )
         }
 
-        openEelPagingItems(
-            items = lazyPagingItems,
-            key = { item, index -> item?.uid ?: index.toString() },
+        items(
+            items = enrollments,
+            key = { it.uid },
             contentType = { EnrollmentDirectoryResource.ENDPOINT_NAME },
         ) { enrollment ->
-            val beginDate = enrollment?.beginDate?.let { rememberFormattedDate(it) } ?: ""
-            val endDate = enrollment?.endDate?.let { rememberFormattedDate(it) } ?: ""
+            val beginDate = enrollment.beginDate?.let { rememberFormattedDate(it) } ?: ""
+            val endDate = enrollment.endDate?.let { rememberFormattedDate(it) } ?: ""
 
-            val isExpanded = expandedItemUid == enrollment?.uid
+            val isExpanded = expandedItemUid == enrollment.uid
             ListItem(
                 modifier = Modifier.fillMaxWidth(),
                 headlineContent = {
                     Text("$beginDate - $endDate")
                 },
                 supportingContent = {
-                    Text(
-                        text = enrollment?.role?.label?.let { stringResource(it) } ?: "",
-                    )
+                    Text(stringResource(enrollment.role.label))
                 },
                 trailingContent = {
                     IconButton(
                         onClick = {
-                            expandedItemUid = if (isExpanded) null else enrollment?.uid
+                            expandedItemUid = if (isExpanded) null else enrollment.uid
                         }
                     ) {
                         Icon(
@@ -118,7 +113,7 @@ fun EnrollmentListScreen(
                             text = { Text(stringResource(Res.string.delete)) },
                             onClick = {
                                 expandedItemUid = null
-                                enrollment?.also(onClickDelete)
+                                onClickDelete(enrollment)
                             }
                         )
                     }

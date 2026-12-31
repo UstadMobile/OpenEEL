@@ -8,6 +8,14 @@ import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.http.URLBuilder
 import io.ktor.http.Url
 import io.ktor.util.reflect.TypeInfo
+import org.openeel.lib.dataloadstate.http.ext.getAsDataLoadState
+import org.openeel.datalayer.shared.DataLayerTags
+import org.openeel.datalayer.shared.paging.CacheableHttpPagingSource
+import org.openeel.datalayer.shared.paging.DelegatedInvalidationPagingSource
+import org.openeel.datalayer.shared.paging.LogPrefixFunction
+import org.openeel.datalayer.shared.paging.getClippedRefreshKey
+import org.openeel.datalayer.shared.paging.getLimit
+import org.openeel.datalayer.shared.paging.getOffset
 import org.openeel.lib.dataloadstate.DataErrorResult
 import org.openeel.lib.dataloadstate.DataLayerHeaders
 import org.openeel.lib.dataloadstate.DataLayerParams
@@ -16,16 +24,6 @@ import org.openeel.lib.dataloadstate.DataLoadState
 import org.openeel.lib.dataloadstate.DataReadyState
 import org.openeel.lib.dataloadstate.NoDataLoadedState
 import org.openeel.lib.dataloadstate.NoDataLoadedState.Reason
-import org.openeel.datalayer.ext.getAsDataLoadState
-import org.openeel.datalayer.networkvalidation.BaseDataSourceValidationHelper
-import org.openeel.datalayer.networkvalidation.ExtendedDataSourceValidationHelper
-import org.openeel.datalayer.shared.DataLayerTags
-import org.openeel.datalayer.shared.paging.CacheableHttpPagingSource
-import org.openeel.datalayer.shared.paging.DelegatedInvalidationPagingSource
-import org.openeel.datalayer.shared.paging.LogPrefixFunction
-import org.openeel.datalayer.shared.paging.getClippedRefreshKey
-import org.openeel.datalayer.shared.paging.getLimit
-import org.openeel.datalayer.shared.paging.getOffset
 
 /**
  * Fundamentally an http based paging source could be one of the two:
@@ -40,7 +38,6 @@ import org.openeel.datalayer.shared.paging.getOffset
 class OffsetLimitHttpPagingSource<T: Any>(
     private val baseUrlProvider: suspend () -> Url,
     private val httpClient: HttpClient,
-    private val validationHelper: BaseDataSourceValidationHelper? = null,
     private val typeInfo: TypeInfo,
     private val requestBuilder: HttpRequestBuilder.() -> Unit = { },
     logPrefixExtra: LogPrefixFunction = DelegatedInvalidationPagingSource.NO_TAG,
@@ -98,7 +95,7 @@ class OffsetLimitHttpPagingSource<T: Any>(
             }
 
             val listLoadState: DataLoadState<List<T>> = httpClient.getAsDataLoadState(
-                url, typeInfo, validationHelper,
+                url, typeInfo,
             ) {
                 requestBuilder()
             }
@@ -179,12 +176,7 @@ class OffsetLimitHttpPagingSource<T: Any>(
     }
 
     override suspend fun onLoadResultStored(loadResult: LoadResult<Int, T>) {
-        if(loadResult is LoadResult.Page) {
-            val metaData = metadataMap[loadResult] ?: return
-            (validationHelper as? ExtendedDataSourceValidationHelper)?.updateValidationInfo(
-                metaData
-            )
-        }
+
     }
 
 }

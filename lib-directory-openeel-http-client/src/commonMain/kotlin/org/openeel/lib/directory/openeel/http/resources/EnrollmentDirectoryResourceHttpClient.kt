@@ -9,22 +9,16 @@ import io.ktor.http.ContentType
 import io.ktor.http.URLBuilder
 import io.ktor.http.Url
 import io.ktor.http.contentType
-import io.ktor.util.reflect.typeInfo
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.map
-import org.openeel.datalayer.ext.getAsDataLoadState
-import org.openeel.datalayer.ext.getDataLoadResultAsFlow
+import org.openeel.lib.dataloadstate.http.ext.getAsDataLoadState
+import org.openeel.lib.dataloadstate.http.ext.getDataLoadResultAsFlow
 import org.openeel.datalayer.http.ext.appendCommonListParams
 import org.openeel.datalayer.http.ext.appendIfNotNull
-import org.openeel.datalayer.http.shared.paging.OffsetLimitHttpPagingSource
 import org.openeel.datalayer.shared.DataLayerTags.TAG_DATALAYER
 import org.openeel.lib.dataloadstate.DataLayerParams
 import org.openeel.lib.dataloadstate.DataLoadParams
 import org.openeel.lib.dataloadstate.DataLoadState
-import org.openeel.lib.dataloadstate.ext.firstOrNotFound
 import org.openeel.lib.directory.model.Enrollment
-import org.openeel.lib.directory.paging.IPagingSourceFactory
-import org.openeel.lib.directory.params.GetListCommonParams
 import org.openeel.lib.directory.resources.EnrollmentDirectoryResource
 import org.openeel.libutil.ext.appendEndpointSegments
 
@@ -49,51 +43,14 @@ class EnrollmentDirectoryResourceHttpClient(
             }.build()
     }
 
-    override suspend fun findByGuid(
-        loadParams: DataLoadParams,
-        guid: String
-    ): DataLoadState<Enrollment> {
-        return httpClient.getAsDataLoadState<List<Enrollment>>(
-            EnrollmentDirectoryResource.GetListParams(
-                GetListCommonParams(guid = guid)
-            ).urlWithParams()
-        ) {
-            configureRequest()
-        }.firstOrNotFound()
-    }
-
-    override fun findByGuidAsFlow(
-        loadParams: DataLoadParams,
-        guid: String
-    ): Flow<DataLoadState<Enrollment>> {
-        return httpClient.getDataLoadResultAsFlow<List<Enrollment>>(
-            urlFn = {
-                EnrollmentDirectoryResource.GetListParams(
-                    GetListCommonParams(guid = guid)
-                ).urlWithParams()
-            },
-            dataLoadParams = loadParams,
-        ) {
-            configureRequest()
-        }.map {
-            it.firstOrNotFound()
-        }
-    }
-
-    override fun listAsPagingSource(
+    override fun listAsFlow(
         loadParams: DataLoadParams,
         listParams: EnrollmentDirectoryResource.GetListParams
-    ): IPagingSourceFactory<Int, Enrollment> {
-        return IPagingSourceFactory {
-            OffsetLimitHttpPagingSource(
-                baseUrlProvider = { listParams.urlWithParams() },
-                httpClient = httpClient,
-                typeInfo = typeInfo<List<Enrollment>>(),
-                requestBuilder = {
-                    configureRequest()
-                },
-                logPrefixExtra = { "EnrollmentDataSource params=$listParams"}
-            )
+    ): Flow<DataLoadState<List<Enrollment>>> {
+        return httpClient.getDataLoadResultAsFlow<List<Enrollment>>(
+            urlFn = { listParams.urlWithParams() },
+        ) {
+            configureRequest()
         }
     }
 

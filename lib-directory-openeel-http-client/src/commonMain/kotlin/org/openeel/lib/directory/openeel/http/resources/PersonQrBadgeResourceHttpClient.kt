@@ -10,8 +10,8 @@ import io.ktor.http.Url
 import io.ktor.http.contentType
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
-import org.openeel.datalayer.ext.getAsDataLoadState
-import org.openeel.datalayer.ext.getDataLoadResultAsFlow
+import org.openeel.lib.dataloadstate.http.ext.getAsDataLoadState
+import org.openeel.lib.dataloadstate.http.ext.getDataLoadResultAsFlow
 import org.openeel.datalayer.http.ext.appendCommonListParams
 import org.openeel.datalayer.http.ext.appendIfNotNull
 import org.openeel.lib.dataloadstate.DataLoadParams
@@ -52,7 +52,6 @@ class PersonQrBadgeResourceHttpClient(
     ): Flow<DataLoadState<List<PersonQrBadge>>> {
         return httpClient.getDataLoadResultAsFlow(
             urlFn = { listParams.urlWithParams() },
-            dataLoadParams = loadParams,
         ) {
             configureRequest()
         }
@@ -68,7 +67,6 @@ class PersonQrBadgeResourceHttpClient(
                     GetListCommonParams(guid = guid)
                 ).urlWithParams()
             },
-            dataLoadParams = DataLoadParams()
         ) {
             configureRequest()
         }.map {
