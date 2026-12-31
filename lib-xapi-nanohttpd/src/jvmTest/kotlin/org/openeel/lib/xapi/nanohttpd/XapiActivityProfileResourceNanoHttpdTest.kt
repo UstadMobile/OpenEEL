@@ -33,7 +33,6 @@ class XapiActivityProfileResourceNanoHttpdTest : AbstractXapiActivityProfileReso
         withNanoHttpdXapiResource(
             dbDir = temporaryFolder.newFolder(),
             json = json,
-            authenticatedXapiAgents = authenticatedAgents,
             httpClient = httpClient,
         ) {
             block(it.activityProfile)

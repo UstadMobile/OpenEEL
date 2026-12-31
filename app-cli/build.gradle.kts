@@ -35,7 +35,6 @@ dependencies {
     testImplementation(libs.ktor.server.core)
     testImplementation(libs.ktor.server.netty)
     testImplementation(libs.ktor.server.content.negotiation)
-    testImplementation(projects.libTest)
     testImplementation(libs.ktor.server.test.host)
 }
 

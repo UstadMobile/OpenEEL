@@ -46,7 +46,6 @@ kotlin {
         }
 
         jvmTest.dependencies {
-            implementation(projects.libTest)
             implementation(libs.androidx.sqlite.bundled)
         }
 

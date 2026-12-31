@@ -45,10 +45,10 @@ kotlin {
         jvmTest.dependencies {
             implementation(projects.libUtil)
             implementation(projects.libDatalayerDb)
-            implementation(projects.libTest)
             implementation(projects.libTestResources)
             implementation(libs.openeel.xapi.http.client)
             implementation(libs.openeel.xapi.test)
+            implementation(libs.openeel.xapi.roomdb)
 
             implementation(libs.androidx.sqlite.bundled)
             implementation(libs.ktor.serialization.kotlinx.json)

@@ -99,7 +99,6 @@ kotlin {
         }
 
         jvmTest.dependencies {
-            implementation(projects.libTest)
             implementation(projects.libSharedSe)
             implementation(libs.androidx.sqlite.bundled)
             implementation(libs.ktor.server.core)

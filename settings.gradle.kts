@@ -36,7 +36,6 @@ include(":lib-util")
 include(":lib-primarykeygen")
 include(":lib-credentials")
 
-include(":lib-test")
 include(":lib-test-resources")
 include(":lib-xapi-nanohttpd")
 include(":lib-xapi-ipc-shared")

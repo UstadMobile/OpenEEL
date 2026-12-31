@@ -46,7 +46,6 @@ kotlin {
         }
 
         jvmTest.dependencies {
-            implementation(projects.libTest)
             implementation(kotlin("test"))
             implementation(projects.appServer)
             implementation(projects.libPrimarykeygen)

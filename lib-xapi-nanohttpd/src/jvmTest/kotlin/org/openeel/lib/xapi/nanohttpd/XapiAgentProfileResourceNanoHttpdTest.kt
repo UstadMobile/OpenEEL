@@ -34,7 +34,6 @@ class XapiAgentProfileResourceNanoHttpdTest : AbstractXapiAgentProfileResourceTe
             dbDir = temporaryFolder.newFolder(),
             json = json,
             httpClient = httpClient,
-            authenticatedXapiAgents = authenticatedAgents,
         ) {
             block(it.agentProfile)
         }

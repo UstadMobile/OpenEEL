@@ -30,8 +30,7 @@ class XapiStatementResourceNanoHttpdTest : AbstractXapiStatementResourceTest() {
         withNanoHttpdXapiResource(
             dbDir = temporaryFolder.newFolder(),
             json = json,
-            httpClient = httpClient,
-            authenticatedXapiAgents = { emptyList() }
+            httpClient = httpClient
         ) {
             block(it.statements)
         }

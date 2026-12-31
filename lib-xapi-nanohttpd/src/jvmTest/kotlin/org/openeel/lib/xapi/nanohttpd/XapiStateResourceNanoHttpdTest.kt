@@ -33,7 +33,6 @@ class XapiStateResourceNanoHttpdTest : AbstractXapiStateResourceTest() {
         withNanoHttpdXapiResource(
             dbDir = temporaryFolder.newFolder(),
             json = json,
-            authenticatedXapiAgents = authenticatedAgents,
             httpClient = httpClient,
         ) {
             block(it.state)

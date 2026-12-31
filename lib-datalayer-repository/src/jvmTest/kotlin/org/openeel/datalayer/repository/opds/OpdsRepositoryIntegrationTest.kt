@@ -213,7 +213,6 @@ class OpdsRepositoryIntegrationTest {
     }
 
 
-    @OptIn(ExperimentalTime::class)
     @Test
     fun givenOpdsPublication_whenLoadedThenWillEmitFlow() {
         opdsIntegrationTest {
