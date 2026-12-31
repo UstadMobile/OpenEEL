@@ -1610,8 +1610,6 @@ val appKoinModule = module {
                 local = get(),
                 remote = OpdsPublicationDataSourceHttpClient(
                     httpClient = get(),
-                    validationInfoProvider = null,
-                    json = get(),
                 ),
             )
         }

@@ -132,8 +132,6 @@ class OpdsRepositoryIntegrationTest {
 
             val opdsPubRemote = OpdsPublicationDataSourceHttpClient(
                 httpClient = httpClient,
-                validationInfoProvider = null,
-                json = json,
             )
 
             block(

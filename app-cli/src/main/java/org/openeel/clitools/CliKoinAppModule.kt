@@ -40,8 +40,6 @@ val cliKoinAppModule = module {
     single<OpdsPublicationDataSource> {
         OpdsPublicationDataSourceHttpClient(
             httpClient = get(),
-            validationInfoProvider = null,
-            json = get(),
         )
     }
 
