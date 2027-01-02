@@ -23,8 +23,8 @@ import org.openeel.shared.domain.account.setpassword.EncryptPersonPasswordUseCas
 import org.openeel.shared.domain.account.setpassword.EncryptPersonPasswordUseCaseImpl
 import org.openeel.shared.domain.account.validateauth.ValidateAuthorizationUseCase
 import org.openeel.shared.domain.account.validateauth.ValidateAuthorizationUseCaseDbImpl
-import org.openeel.sharedse.domain.account.authenticatepassword.AuthenticatePasswordUseCaseDbImpl
-import org.openeel.sharedse.domain.account.authenticatepassword.AuthenticateQrBadgeUseCaseDbImpl
+import org.openeel.shared.domain.account.authenticatepassword.AuthenticatePasswordUseCaseDbImpl
+import org.openeel.shared.domain.account.authenticatepassword.AuthenticateQrBadgeUseCaseDbImpl
 import java.io.File
 import kotlin.test.BeforeTest
 import kotlin.test.Test

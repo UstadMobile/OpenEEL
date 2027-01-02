@@ -1,10 +1,9 @@
-package org.openeel.sharedse.domain.account.authenticatepassword
+package org.openeel.shared.domain.account.authenticatepassword
 
 import io.github.aakira.napier.Napier
 import org.openeel.credentials.passkey.OpenEelPasswordCredential
 import org.openeel.datalayer.UidNumberMapper
 import org.openeel.datalayer.db.SchoolDatabase
-import org.openeel.shared.domain.account.authenticatepassword.AuthenticatePasswordUseCase
 import org.openeel.shared.domain.account.setpassword.EncryptPersonPasswordUseCase
 import io.ktor.util.decodeBase64Bytes
 import org.openeel.datalayer.db.school.adapters.toModel

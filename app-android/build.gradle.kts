@@ -144,7 +144,7 @@ dependencies {
     implementation(libs.openeel.thriftyhttp.cache)
 
     implementation(projects.libAppuiCompose)
-    implementation(projects.libSharedSe)
+    implementation(projects.libShared)
     implementation(projects.libXapiIpcServer)
     implementation(projects.libDatalayerRepository)
     implementation(libs.openeel.xapi.http.client)

@@ -46,7 +46,6 @@ dependencies {
     implementation(projects.libPrimarykeygen)
 
     implementation(libs.openeel.thriftyhttp.ihttp.core)
-    implementation(projects.libSharedSe)
 
     implementation(projects.libXapiPermissionManager)
 

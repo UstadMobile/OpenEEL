@@ -1,4 +1,4 @@
-package org.openeel.sharedse.domain.account.authenticatepassword
+package org.openeel.shared.domain.account.authenticatepassword
 
 import org.openeel.credentials.passkey.OpenEelQRBadgeCredential
 import org.openeel.datalayer.UidNumberMapper
@@ -6,7 +6,6 @@ import org.openeel.datalayer.db.SchoolDatabase
 import org.openeel.datalayer.db.school.adapters.toModel
 import org.openeel.datalayer.db.school.adapters.toPersonEntities
 import org.openeel.lib.dataloadstate.throwable.ForbiddenException
-import org.openeel.shared.domain.account.authenticatepassword.AuthenticateQrBadgeUseCase
 
 class AuthenticateQrBadgeUseCaseDbImpl(
     private val schoolDb: SchoolDatabase,

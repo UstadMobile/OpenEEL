@@ -73,7 +73,6 @@ kotlin {
     sourceSets {
         androidMain.dependencies {
             api(projects.libCredentials)
-            implementation(projects.libSharedSe)
             implementation(projects.libXapiIpcServer)
             //Uncomment to test running web based publications through HttpIpc
             // implementation(projects.libHttpIpcClient)
@@ -145,7 +144,6 @@ kotlin {
         jvmMain.dependencies {
             implementation(compose.desktop.currentOs)
             implementation(libs.kotlinx.coroutines.swing)
-            implementation(projects.libSharedSe)
         }
     }
 }
